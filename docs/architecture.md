@@ -71,8 +71,8 @@ flight-modes-lab/
 └─ docs/                     phases · adr · architecture · references · assets
 ```
 
-`src/core` must never import the GTM adapter directly; only the aircraft registry wires aircraft in, so a future
-aircraft lives in its own licence folder ([ADR-0004](adr/0004-aircraft-agnostic-engine.md)).
+`src/core` must never import the GTM adapter directly; the adapter is wired in at the application level, so the MIT
+engine stays free of NASA-derived code ([ADR-0004](adr/0004-aircraft-agnostic-engine.md)). The project is GTM-only.
 
 ## 3. Core interfaces (sketch)
 

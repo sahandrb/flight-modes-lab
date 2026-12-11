@@ -32,7 +32,7 @@ Use the **NASA GTM T2** as the default and reference aircraft. The project name 
   visible scale label and a full-scale-time toggle (see README, “5.5 % scale vs full scale”).
 - The Simulink EOM is not documented line-by-line; it must be reconstructed from the papers and a MATLAB audit (M1, M3).
 - NASA material must stay in a NOSA zone ([ADR-0003](0003-nosa-licence-zone.md)).
-- Other aircraft (e.g. the F-16 model) remain possible later as adapters ([ADR-0004](0004-aircraft-agnostic-engine.md)).
+- **GTM only.** No second aircraft is planned; the F-16 and 747 appear above only as the alternatives that were considered and rejected.
 
 ## References
 
