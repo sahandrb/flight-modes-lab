@@ -34,7 +34,7 @@ function fromTrace(tr: Trace, label: string): Playback {
   return { label, t: tr.t, alpha: tr.alpha, theta: tr.theta, q: tr.q, V: tr.V, de: tr.de, h: tr.h, xN: tr.xN, wg: tr.wg, deFb: tr.deFb, sat: tr.sat, CL: tr.CL };
 }
 function trimCL(p: LinPoint): number {
-  const ax = p.eom.aux(p.trim.x, { de: p.trim.de, thr: p.trim.thr }) as any, a = ax.alphaDeg * D2R;
+  const ax = p.eom.aux(p.trim.x, { de: p.trim.de, thr: p.trim.thr, da: p.trim.da ?? 0, dr: p.trim.dr ?? 0 }) as any, a = ax.alphaDeg * D2R;
   return -ax.CZ * Math.cos(a) + ax.CX * Math.sin(a);
 }
 function staticPlayback(p: LinPoint, dur = 4): Playback {

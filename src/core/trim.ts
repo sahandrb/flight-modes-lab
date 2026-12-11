@@ -8,6 +8,7 @@ export interface TrimResult {
   residual: number; // max |udot, wdot, qdot| (SI)
   lateralResidual: number[]; // vdot, pdot, rdot (not trimmed: lateral controls not modelled)
   iterations: number; converged: boolean;
+  da?: number; dr?: number; phiDeg?: number; // present when produced by the full trim
 }
 
 function solve3(A: number[][], b: number[]): number[] {

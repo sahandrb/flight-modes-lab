@@ -81,14 +81,14 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
       out.t[j] = t; out.V[j] = c.air.V; out.alpha[j] = c.air.alphaDeg; out.q[j] = x[4] * R2D; out.theta[j] = x[7] * R2D;
       out.de[j] = c.de; out.deCmd[j] = c.cmd; out.deFb[j] = c.fb; out.sat[j] = c.sat ? 1 : 0;
       out.h[j] = x[11]; out.xN[j] = x[9]; out.wg[j] = gustUp(run.gust, t, V0);
-      const ax = eom.aux(x, { de: c.de, thr: tr.thr, windNED: [0, 0, -out.wg[j]] }) as any, ar = ax.alphaDeg * D2R;
+      const ax = eom.aux(x, { de: c.de, thr: tr.thr, da: tr.da ?? 0, dr: tr.dr ?? 0, windNED: [0, 0, -out.wg[j]] }) as any, ar = ax.alphaDeg * D2R;
       out.CL[j] = -ax.CZ * Math.cos(ar) + ax.CX * Math.sin(ar);
       const vd = Math.hypot(x[0], x[2]); // γ ≈ θ − α_inertial (wings level)
       out.gamma[j] = (x[7] - Math.atan2(x[2], x[0])) * R2D; void vd;
       j++;
     }
     if (n === steps) break;
-    const u = (tt: number) => ({ de: c.de, thr: tr.thr, windNED: [0, 0, -gustUp(run.gust, tt, V0)] as [number, number, number] });
+    const u = (tt: number) => ({ de: c.de, thr: tr.thr, da: tr.da ?? 0, dr: tr.dr ?? 0, windNED: [0, 0, -gustUp(run.gust, tt, V0)] as [number, number, number] });
     fz(x, u(t), k1);
     for (let i = 0; i < NX; i++) xs[i] = x[i] + 0.5 * DT * k1[i];
     fz(xs, u(t + DT / 2), k2);
