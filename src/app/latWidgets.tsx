@@ -1,5 +1,6 @@
 // MIT — lateral-directional panels (lessons 7–8). Colours: Dutch roll = muted plum DR, roll subsidence and
 // spiral = steel blue RL (filled square = roll, hollow square = spiral). Same neutral greys as the rest.
+import { t as tl } from './i18n';
 import { useState } from 'react';
 import type { LatMode } from '../core/linear';
 import type { LatTrace } from '../core/lat';
@@ -31,7 +32,7 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
   const ticks: number[] = []; for (let v = step; v < R; v += step) ticks.push(+v.toFixed(2));
   return (
     <div className="panel">
-      <div className="panel-h">s-plane, lateral <span className="muted">· {zoom === 'all' ? 'all poles' : 'zoom near origin'} (click to switch)</span></div>
+      <div className="panel-h">{tl('s-plane, lateral')} <span className="muted">· {tl(zoom === 'all' ? 'all poles' : 'zoom near origin')} {tl('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'all' ? 'slow' : 'all')}>
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
@@ -68,7 +69,7 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   const cw = w / 3;
   return (
     <div className="panel">
-      <div className="panel-h">eigenvector shape <span className="muted">· |x̂|, x̂ = (β, p̂, r̂, φ), p̂ = pb/2V</span></div>
+      <div className="panel-h">{tl('eigenvector shape')} <span className="muted">· |x̂|, x̂ = (β, p̂, r̂, φ), p̂ = pb/2V</span></div>
       <svg width={w} height={150}>
         {rows.map((r, n) => (
           <g key={r.m.name} transform={`translate(${n * cw},0)`}>
@@ -99,7 +100,7 @@ export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#b9bcbf', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#d3d5d7', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#b9bcbf', label: `φ, ${cl}`, width: 3 }); }
   return (
     <div className="panel">
-      <div className="panel-h">time histories <span className="muted">· {d.lat!.label}</span></div>
+      <div className="panel-h">{tl('time histories')} <span className="muted">· {d.lat!.label}</span></div>
       <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="fast window 0–15 s" unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
     </div>
@@ -120,7 +121,7 @@ export function LatReadouts({ d }: { d: StepData }) {
 
 export function LatTrimCard({ d }: { d: StepData }) {
   const t = d.lat!.point.trim;
-  return <div className="card latTrim"><b>Full trim</b> (β = 0, γ = 0) at {fmt(t.V, 1)} m/s: α {fmt(t.alphaDeg, 3)}° · δe {fmt(t.de, 3)}° · throttle {fmt(t.thr, 2)} % · <b>aileron {fmt(t.da, 3)}°</b> · rudder {fmt(t.dr, 3)}° · φ {fmt(t.phiDeg, 3)}° <span className="muted">(unvalidated)</span></div>;
+  return <div className="card latTrim"><b>{tl('Full trim')}</b> (β = 0, γ = 0) at {fmt(t.V, 1)} m/s: α {fmt(t.alphaDeg, 3)}° · δe {fmt(t.de, 3)}° · throttle {fmt(t.thr, 2)} % · <b>aileron {fmt(t.da, 3)}°</b> · rudder {fmt(t.dr, 3)}° · φ {fmt(t.phiDeg, 3)}° <span className="muted">{tl('(unvalidated)')}</span></div>;
 }
 
 export function Example1Card({ d }: { d: StepData }) {
@@ -129,11 +130,11 @@ export function Example1Card({ d }: { d: StepData }) {
   const ours: Record<string, number> = { qmax: pk(tr.q, 2, 4, true), qmin: pk(tr.q, 2, 4, false), rmax: pk(tr.r, 7, 10, true), rmin: pk(tr.r, 7, 10, false), pmax: pk(tr.p, 7, 10, true), pamin: pk(tr.p, 12, 14, false) };
   return (
     <div className="card ex1">
-      <b>NASA Example-1 vs this engine</b> <span className="muted">(NASA values read by eye from example_plots.pdf p.1; NASA sim includes servo dynamics)</span>
+      <b>{tl('NASA Example-1 vs this engine')}</b> <span className="muted">{tl('(NASA values read by eye from example_plots.pdf p.1; NASA sim includes servo dynamics)')}</span>
       <table><thead><tr><th></th><th>NASA</th><th>engine</th></tr></thead><tbody>
         {NASA_EX1.map((r) => <tr key={r.key}><th>{r.label}</th><td>{r.nasa.toFixed(1)}</td><td>{ours[r.key].toFixed(2)}</td></tr>)}
       </tbody></table>
-      <div className="small muted">Unvalidated — MATLAB/Simulink validation pending. Full table: validation/COMPARISON_LAT.md</div>
+      <div className="small muted prose">{tl('Unvalidated — MATLAB/Simulink validation pending. Full table: validation/COMPARISON_LAT.md')}</div>
     </div>
   );
 }

@@ -54,3 +54,18 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .sbstatus{left:14px;bottom:76px;font-size:16px;max-width:1000px;padding:6px 12px}.sbstatus.refused{border-left-color:#8b2e2e}.sberr{color:#8b2e2e;font-weight:600}.sbwarn{color:#3A3F44}.sbstatus a{text-decoration:underline;cursor:pointer}
 .sbtabs{display:flex;gap:6px;align-items:center}.sbtabs button{font:inherit;font-size:16px;padding:2px 10px;border:1px solid var(--line);background:#f4f4f4;cursor:pointer}.sbtabs button.on{background:#3A3F44;color:#fff}
 .sbmodes table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}.sbmodes th,.sbmodes td{padding:0 4px;text-align:right}.sbmodes th:first-child{text-align:left}.sbshapes{display:flex;flex-direction:column;gap:4px;max-height:290px;overflow:hidden}
+/* ---- Persian (fa) UI: Vazirmatn (SIL OFL 1.1, bundled under src/assets/fonts/vazirmatn). Prose panels are RTL;
+   math, units, plots, axes, readouts and tables of numbers stay LTR. ---- */
+@font-face{font-family:Vazirmatn;src:url('../assets/fonts/vazirmatn/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('../assets/fonts/vazirmatn/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.lang-fa{font-family:Vazirmatn,"Segoe UI",system-ui,sans-serif}
+.lang-fa .prose{direction:rtl;text-align:right;unicode-bidi:isolate}
+.lang-fa .prose .katex,.lang-fa .prose svg,.lang-fa .prose code,.lang-fa .prose input,.lang-fa .prose th{direction:ltr;unicode-bidi:isolate}
+.lang-fa .help.prose th{text-align:left}
+.lang-fa .tb-l,.lang-fa .model{direction:rtl;unicode-bidi:isolate}
+.lang-fa .menu h1,.lang-fa .tabs,.lang-fa .panel-h{direction:rtl;text-align:right}
+.lang-fa .sbgrid label>span:first-child{direction:rtl}
+.lang-fa svg,.lang-fa .plot,.lang-fa .readouts,.lang-fa .sbmodes,.lang-fa .trimcmp,.lang-fa .katex{direction:ltr}
+.langbtn{margin-left:14px;font:inherit;font-size:18px;padding:2px 10px;border:1px solid var(--line);background:#fbfbfb;border-radius:3px;cursor:pointer;font-family:Vazirmatn,"Segoe UI",sans-serif}
+.fa-note{font-family:Vazirmatn,sans-serif}
+.lang-fa .badge{direction:ltr;unicode-bidi:isolate}

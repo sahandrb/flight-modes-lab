@@ -1,4 +1,5 @@
 // MIT — 2-D engineering widgets: s-plane, eigenvector bars, time plots, cards, gauges, controller diagram.
+import { t } from './i18n';
 import { useEffect, useMemo, useState } from 'react';
 import katex from 'katex';
 import type { Mode } from '../core/linear';
@@ -42,7 +43,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   };
   return (
     <div className="panel">
-      <div className="panel-h">s-plane <span className="muted">· {zoom} zoom (click to switch)</span></div>
+      <div className="panel-h">{t('s-plane')} <span className="muted">· {zoom} zoom {t('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
         {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
@@ -77,7 +78,7 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   const labels = ['V̂', 'α', 'q̂', 'θ'];
   return (
     <div className="panel">
-      <div className="panel-h">eigenvector shape <span className="muted">· |x̂ / θ|, phase dial · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
+      <div className="panel-h">{t('eigenvector shape')} <span className="muted">· |x̂ / θ|, phase dial · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
       <div className="eigrow">
         {rows.map(({ m, mag, ph }) => {
           const mx = Math.max(...mag, 1e-9);
@@ -147,7 +148,7 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   }
   return (
     <div className="panel">
-      <div className="panel-h">time histories <span className="muted">· {pb.label}</span></div>
+      <div className="panel-h">{t('time histories')} <span className="muted">· {pb.label}</span></div>
       <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
     </div>
@@ -184,7 +185,7 @@ export function EquationCard() {
   return (
     <div className="card eq">
       <Tex block src={String.raw`\dot{x} = A\,x + B\,u,\qquad x = \begin{bmatrix} V \\ \alpha \\ q \\ \theta \end{bmatrix},\quad u = \delta_e`} />
-      <div className="muted small">Linearised about the current trim (central differences of the 6-DOF model). Shift+E: numeric A.</div>
+      <div className="muted small prose">{t('Linearised about the current trim (central differences of the 6-DOF model). Shift+E: numeric A.')}</div>
     </div>
   );
 }
@@ -208,7 +209,7 @@ export function ElevatorInspector({ d }: { d: StepData }) {
   const cmd = s.de - trim - s.deFb;
   return (
     <div className="card inspector">
-      <div className="panel-h">elevator inspector <span className="muted">(I / Esc)</span></div>
+      <div className="panel-h">{t('elevator inspector ')}<span className="muted">(I / Esc)</span></div>
       <svg width={300} height={170}>
         <path d={`M ${150 + 120 * Math.cos(Math.PI)} 150 A 120 120 0 0 1 270 150`} fill="none" stroke="#c9ccce" strokeWidth={10} />
         {[-30, -20, -10, 0, 10, 20, 30].map((v) => { const a = ang(v) - Math.PI / 2; return <g key={v}><line x1={150 + 108 * Math.cos(a)} y1={150 + 108 * Math.sin(a)} x2={150 + 128 * Math.cos(a)} y2={150 + 128 * Math.sin(a)} stroke="#6b7075" /><text x={150 + 142 * Math.cos(a)} y={150 + 142 * Math.sin(a) + 5} textAnchor="middle" className="svgsmall">{v}</text></g>; })}
@@ -228,7 +229,7 @@ export function ControllerDiagram({ d }: { d: StepData }) {
   const s = sampleAt(d.playback, clock.t), K = d.sasDesign.K;
   return (
     <div className="card ctl">
-      <div className="panel-h">inside the controller {sas ? '(SAS ON)' : '(SAS OFF — press C)'}</div>
+      <div className="panel-h">{t('inside the controller')} {t(sas ? '(SAS ON)' : '(SAS OFF — press C)')}</div>
       <svg width={560} height={120}>
         <g className="svgsmall" fill="none" stroke={CTL} strokeWidth={1.5}>
           <text x={8} y={50} stroke="none" fill={CTL}>r = 0</text>

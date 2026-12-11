@@ -6,6 +6,8 @@ import comparisonLat from '../../validation/COMPARISON_LAT.md?raw';
 import comparisonCtl from '../../validation/COMPARISON_CTL.md?raw';
 import manifest from '../../data/gtm-nasa/generated/gtm_t2_aero.manifest.json';
 import { Tex } from './widgets';
+import { useUI } from './store';
+import { t } from './i18n';
 import { getLab } from './engine';
 import { LESSON_CONDITION } from '../core/lab';
 
@@ -28,6 +30,7 @@ export function Sources({ onClose }: { onClose: () => void }) {
     <div className="sources">
       <button className="close" onClick={onClose}>back (Esc / L)</button>
       <h2>Model & Sources</h2>
+      {useUI.getState().lang === 'fa' && <p className="prose fa-note" dir="rtl">{t('This page is in English (citations and licences are quoted verbatim).')}</p>}
       <p><b>Status:</b> the engine is cross-checked against NASA-published plots and a NASA-data paper, and against an independent Python re-implementation. <b>It has not yet been validated against NASA’s MATLAB/Simulink model</b> (planned: run NASA trimgtm/linmodel in MATLAB).</p>
       <h3>Equations (flat-Earth rigid body, NASA GTM structure)</h3>
       <Tex block src={String.raw`\dot{\mathbf v}_b=\frac{\mathbf F_{aero}+\mathbf F_{thrust}}{m}+C_{bn}\begin{bmatrix}0\\0\\g\end{bmatrix}-\boldsymbol\omega\times\mathbf v_b,\qquad I\dot{\boldsymbol\omega}=\mathbf M-\boldsymbol\omega\times I\boldsymbol\omega`} />

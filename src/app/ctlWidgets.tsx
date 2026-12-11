@@ -2,6 +2,7 @@
 // Colours (documented in docs/buildkit/00_architecture.md): LQR closed loop = control dark #3A3F44 (filled square),
 // SAS = mid grey #8a8f94 (×), open loop = hollow circle in the mode colour; KF estimate = muted olive #6B7F3A,
 // truth = control dark, raw measurements = light grey #b9bcbf. Nothing else is new.
+import { t as tl } from './i18n';
 import { useState } from 'react';
 import type { StepData, Pole } from './lessons';
 import { useUI } from './store';
@@ -27,7 +28,7 @@ export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepDat
   const off = c.poles.filter((p) => !inR(p));
   return (
     <div className="panel">
-      <div className="panel-h">s-plane <span className="muted">· {zoom ? 'zoom near origin' : 'all poles'} (click to switch)</span></div>
+      <div className="panel-h">{tl('s-plane')} <span className="muted">· {tl(zoom ? 'zoom near origin' : 'all poles')} {tl('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(!zoom)}>
         {[0.3, 0.5, 0.7].map((z) => { const L = R * 1.5, s = Math.sqrt(1 - z * z); return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * s)} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * s)} stroke="#d5d7d9" /><text x={X(-R * 1.05 * z)} y={Math.max(16, Y(R * 1.05 * s) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
         <line x1={20} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
@@ -54,7 +55,7 @@ export function LqrCard({ d, onChange }: { d: StepData; onChange: (s: number[]) 
   const rows = c.kind === 'lon' ? ['δe'] : ['δa', 'δr'];
   return (
     <div className={`card lqr ${c.kind === 'lat' ? 'top' : ''}`}>
-      <b>LQR weights</b> <span className="muted">(log₁₀ multipliers on Bryson’s rule)</span>
+      <b>{tl('LQR weights')}</b> <span className="muted">{tl('(log₁₀ multipliers on Bryson’s rule)')}</span>
       <div className="sliders">{c.labels.map((l, i) => <label key={l}><span>{l}</span><input type="range" min={-2} max={2} step={0.25} value={c.s[i]} onChange={(e) => { const s = c.s.slice(); s[i] = +e.target.value; onChange(s); }} /><span className="v">{c.s[i] >= 0 ? '+' : ''}{c.s[i].toFixed(2)}</span></label>)}</div>
       <table><tbody>
         <tr><th></th>{(c.kind === 'lon' ? ['ΔV', 'Δα', 'q', 'Δθ'] : ['β', 'p', 'r', 'Δφ']).map((h) => <th key={h}>{h}</th>)}</tr>
@@ -62,8 +63,8 @@ export function LqrCard({ d, onChange }: { d: StepData; onChange: (s: number[]) 
         <tr><th></th>{units.map((u, j) => <td key={j} className="muted">{u}</td>)}</tr>
       </tbody></table>
       <div>{c.peak.label}: LQR <b>{fmt(c.peak.lqr, 2)}</b> · {c.peak.refLabel} {fmt(c.peak.ref, 2)}</div>
-      {c.J && <div>cost J for {c.J.x0}: LQR <b>{fmt(c.J.lqr, 3)}</b> · SAS {fmt(c.J.sas, 3)} <span className="muted">(same Q, R)</span></div>}
-      <div className="muted small">Python/scipy cross-check in tests · unvalidated vs MATLAB</div>
+      {c.J && <div>cost J for {c.J.x0}: LQR <b>{fmt(c.J.lqr, 3)}</b> · SAS {fmt(c.J.sas, 3)} <span className="muted">{tl('(same Q, R)')}</span></div>}
+      <div className="muted small">{tl('Python/scipy cross-check in tests · unvalidated vs MATLAB')}</div>
     </div>
   );
 }
@@ -78,7 +79,7 @@ export function KfCard() {
   ];
   return (
     <div className="card kfc">
-      <b>Sensor model</b> <span className="muted">σ per sample, 50 Hz</span>
+      <b>{tl('Sensor model')}</b> <span className="muted">{tl('σ per sample, 50 Hz')}</span>
       <table><tbody>{rows.map((r) => <tr key={r[0]}><th>{r[0]}</th><td>{r[1]}</td><td className="muted">{r[2]}</td></tr>)}</tbody></table>
       <div className="small">Source: NASA GTM_DesignSim <code>NoiseParams_T2.m</code> (σ from AirSTAR T2 flight 3, card 3; biases from data-compatibility analysis). Lesson truth gyro bias: MAG3 value 0.1547°/s from the same file.
         Assumed: 50 Hz rate, light turbulence σ_w = {SIG_W.toFixed(2)} m/s, L_w = {L_W.toFixed(0)} m (MIL-F-8785C, 1st-order), model noise on V̇, α̇, q̇, θ̇, gyro-bias random walk, n_z at the CG, Δt = {KF_DT} s.</div>
@@ -125,7 +126,7 @@ export function KfPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   const h = Math.floor(820 / plots.length);
   return (
     <div className="panel">
-      <div className="panel-h">estimate vs truth <span className="muted">· KF on the linear model, truth = nonlinear 6-DOF</span></div>
+      <div className="panel-h">{tl('estimate vs truth')} <span className="muted">{tl('· KF on the linear model, truth = nonlinear 6-DOF')}</span></div>
       {plots.map((p) => <Plot key={p.title} series={p.s} tMax={p.tMax ?? T} w={w} h={h} title={p.title} unit="" />)}
     </div>
   );
