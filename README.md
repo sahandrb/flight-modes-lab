@@ -280,3 +280,30 @@ $$
 - **Predict.** *Move the CG aft: do the short-period poles move toward or away from the imaginary axis?*
 - **Watch.** An elevator pulse produces a fast wiggle plus a slow swell. Stepping the CG slider re-trims and re-linearises live; the poles animate on the s-plane. Hover any pole for $\lambda$, $\omega_n$, $\zeta$ and period.
 - **Takeaway.** *Each complex pole pair is one mode: further left = dies faster, higher = oscillates faster.*
+
+### Lesson 3 — Pure mode excitation
+
+<p align="center"><img src="docs/assets/lessons/03-pure-mode.jpg" width="880" alt="Lesson 3 mock-up: exciting a single mode by starting along its eigenvector"/></p>
+
+**Idea.** The free response is a sum of modes, $x(t) = \sum_i c_i\, v_i\, e^{\lambda_i t}$. Start *exactly along one eigenvector* and only that mode moves:
+
+$$
+x_0 = \operatorname{Re}\!\left(\varepsilon\, v_\text{SP}\right)
+\;\Rightarrow\;
+x(t) = \operatorname{Re}\!\left(\varepsilon\, v_\text{SP}\, e^{\lambda_\text{SP} t}\right)
+$$
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/anim/short-period.gif" alt="Animated: the model on its gimbal performs a decaying pitch oscillation while an orange alpha trace is drawn"/></td>
+<td width="50%"><img src="docs/assets/anim/phugoid.gif" alt="Animated: a teal flight path slowly oscillating in height with the aircraft glyph following it"/></td>
+</tr>
+<tr>
+<td><sub><b>Short period</b> — fast, well-damped pitch oscillation about the CG; V and θ barely move. Shown ×0.5 slow motion; the thin envelope is ±Δα₀·e<sup>σt</sup>. <i>Design preview; illustrative numbers.</i></sub></td>
+<td><sub><b>Phugoid</b> — a slow exchange of speed and height at almost constant α. Shown ×10; altitude axis stretched. <i>Design preview; illustrative numbers.</i></sub></td>
+</tr>
+</table>
+
+- **Predict.** *If we start exactly along the phugoid's eigenvector, will α oscillate much?*
+- **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is shown in the free-flight view or the trajectory inset, because a gimbal-mounted tunnel model cannot climb.
+- **Takeaway.** *Start along an eigenvector and only that mode moves.*
