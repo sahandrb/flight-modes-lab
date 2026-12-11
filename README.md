@@ -455,13 +455,13 @@ $$
 <td width="50%"><img src="docs/assets/anim/phugoid.gif" alt="Animated: a teal flight path slowly oscillating in height with the aircraft glyph following it"/></td>
 </tr>
 <tr>
-<td><sub><b>Short period</b> — fast, well-damped pitch oscillation about the CG; V and θ barely move. Shown ×0.5 slow motion; the thin envelope is ±Δα₀·e<sup>σt</sup>. <i>Design preview; illustrative numbers.</i></sub></td>
-<td><sub><b>Phugoid</b> — a slow exchange of speed and height at almost constant α. Shown ×10; altitude axis stretched. <i>Design preview; illustrative numbers.</i></sub></td>
+<td><sub><b>Short period</b> — fast, well-damped pitch oscillation about the CG; V and θ barely move. Shown ×0.5 slow motion; the thin envelope is ±Δα₀·e<sup>σt</sup>. <i>Design preview; early illustrative numbers, not the app's.</i></sub></td>
+<td><sub><b>Phugoid</b> — a slow exchange of speed and height at almost constant α. Shown ×10; altitude axis stretched. <i>Design preview; early illustrative numbers, not the app's.</i></sub></td>
 </tr>
 </table>
 
 - **Predict.** *If we start exactly along the phugoid's eigenvector, will α oscillate much?*
-- **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is shown in the free-flight view or the trajectory inset, because a gimbal-mounted tunnel model cannot climb.
+- **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is shown in the free-flight view (`T`; see the [app screenshot](docs/screenshots/05-L3-phugoid-free.png)), because a gimbal-mounted tunnel model cannot climb.
 - **Takeaway.** *Start along an eigenvector and only that mode moves.*
 
 ### Lesson 4 — Modal decomposition
@@ -513,13 +513,13 @@ K = \begin{bmatrix}0 & 0 & 0 & 1\end{bmatrix}\mathcal{C}^{-1}\,\phi_d(A)
 \mathcal{C} = \begin{bmatrix}B & AB & A^2B & A^3B\end{bmatrix}
 $$
 
-The planned default places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $\omega_{n,\text{SP}}$ and leaves the phugoid where it was. The mock-up shows the simplest special case, a **pitch damper** $\delta_e = -K_q\,q$, to build intuition before the full design.
+The app places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $\omega_{n,\text{SP}}$ and keeps the phugoid poles where they were. At the 45 m/s lesson point the Ackermann gain is $K = [0.000771,\ 0.207,\ -0.0795,\ 0.000883]$ in rad per (m/s, rad, rad/s, rad) — *engine output, unvalidated*. The older design preview shows only the simplest special case, a **pitch damper** $\delta_e = -K_q\,q$, to build intuition.
 
 - **Predict.** *With feedback on, will the elevator move more or less after the same pulse?*
 - **Watch.** Press `C`: poles animate from ○ (open loop) to × (closed loop); the controller block diagram shows live signals; the elevator gauge shows the extra feedback activity.
 - **Takeaway.** *Feedback rewrites the A matrix — the poles go where we place them.*
 
-<sub>Known mock-up artefact: a stray horizontal orange line in the s-plane panel of this image. It is an image-composition error, not a property of the design.</sub>
+<sub>Known artefact in the *design preview* above (not in the app): a stray horizontal orange line in its s-plane panel. It is an image-composition error, not a property of the design; the app screenshot has no such line.</sub>
 
 ### Lesson 6 — Gust response
 
