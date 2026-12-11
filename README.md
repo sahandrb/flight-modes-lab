@@ -481,3 +481,27 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | ![planned](https://img.shields.io/badge/DOI-planned-lightgrey?style=flat-square) | **Zenodo DOI** | an archived, citable release |
 
 **Later phases (deliberately out of the MVP):** lateral-directional modes (Dutch roll, roll, spiral), LQR, a Kalman-filter lesson, a sandbox mode, more camera presets, a bilingual UI, and optional additional aircraft through new adapters.
+
+---
+
+## 📚 References
+
+**Aircraft, testbed and data**
+
+- <a id="ref-j04"></a>**[J04]** T. Jordan, W. Langford, C. Belcastro, J. Foster, G. Shah, G. Howland, R. Kidd, “Development of a Dynamically Scaled Generic Transport Model Testbed for Flight Research Experiments,” AUVSI Unmanned Unlimited, Arlington, VA, 2004. [NTRS 20040085988](https://ntrs.nasa.gov/citations/20040085988)
+- <a id="ref-j05"></a>**[J05]** T. L. Jordan, W. M. Langford, J. S. Hill, “Airborne Subscale Transport Aircraft Research Testbed: Aircraft Model Development,” AIAA Guidance, Navigation, and Control Conference, AIAA 2005-6432, San Francisco, CA, 2005.
+- <a id="ref-j06"></a>**[J06]** T. L. Jordan, J. V. Foster, R. M. Bailey, C. M. Belcastro, “AirSTAR: A UAV Platform for Flight Dynamics and Control System Testing,” 25th AIAA Aerodynamic Measurement Technology and Ground Testing Conference, 2006.
+- <a id="ref-f05"></a>**[F05]** J. V. Foster, K. Cunningham, C. M. Fremaux, G. H. Shah, E. C. Stewart, R. A. Rivers, J. E. Wilborn, W. Gato, “Dynamics Modeling and Simulation of Large Transport Airplanes in Upset Conditions,” AIAA Atmospheric Flight Mechanics Conference, AIAA 2005-5933, San Francisco, CA, 2005.
+- <a id="ref-m07"></a>**[M07]** A. M. Murch, J. V. Foster, “Recent NASA Research on Aerodynamic Modeling of Post-Stall and Spin Dynamics of Large Transport Airplanes,” 45th AIAA Aerospace Sciences Meeting and Exhibit, AIAA 2007-463, Reno, NV, 2007.
+- <a id="ref-c11"></a>**[C11]** K. Cunningham, D. E. Cox, D. G. Murri, S. E. Riddick, “A Piloted Evaluation of Damage Accommodating Flight Control Using a Remotely Piloted Vehicle,” AIAA Guidance, Navigation, and Control Conference, Portland, OR, 2011.
+- <a id="ref-ch11"></a>**[Ch11]** A. Chakraborty, P. Seiler, G. J. Balas, “Nonlinear Region of Attraction Analysis for Flight Control Verification and Validation,” *Control Engineering Practice*, 19(4):335–345, 2011. — source of the literature cross-check (short period ≈ −3.80 ± 6.44i at 45 m/s, with a different model configuration).
+- <a id="ref-gtm"></a>**[GTM]** NASA, *GTM_DesignSim — Flight Dynamics Simulation of a Generic Transport Model* (LAR-17625-1), NOSA 1.3. <https://github.com/nasa/GTM_DesignSim>
+- NASA, “AirSTAR: For the Sake of Pilots and Passengers,” 2013. <https://www.nasa.gov/aeronautics/airstar-for-the-sake-of-pilots-and-passengers/>
+
+**Flight dynamics and numerics (background)**
+
+- B. L. Stevens, F. L. Lewis, E. N. Johnson, *Aircraft Control and Simulation*, 3rd ed., Wiley, 2016.
+- R. C. Nelson, *Flight Stability and Automatic Control*, 2nd ed., McGraw-Hill, 1998.
+- N. J. Higham, “The Scaling and Squaring Method for the Matrix Exponential Revisited,” *SIAM J. Matrix Anal. Appl.*, 26(4):1179–1193, 2005.
+
+Full annotated list: [`docs/references.md`](docs/references.md).
