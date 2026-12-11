@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use Flight Modes Lab in teaching or research, please cite it as below."
+title: "Flight Modes Lab: an interactive 6-DOF wind-tunnel simulator for teaching longitudinal flight modes on the NASA Generic Transport Model"
+type: software
+authors:
+  - given-names: Sahand
+    alias: sahandrb
+    affiliation: "University of Tehran (MSc student, Aerospace Engineering — Flight Dynamics and Control)"
+repository-code: "https://github.com/sahandrb/flight-modes-lab"
+url: "https://github.com/sahandrb/flight-modes-lab"
+abstract: >-
+  Flight Modes Lab is an educational, browser-based nonlinear 6-DOF simulator (in development) that shows the
+  short-period and phugoid modes, state-space linearisation, pole placement and gust response of the NASA
+  Generic Transport Model (AirSTAR T2, 5.5 % dynamically scaled) in a virtual wind tunnel. Validation against
+  NASA's MATLAB/Simulink GTM_DesignSim trim and linearisation is planned.
+keywords:
+  - flight dynamics
+  - flight control
+  - state space
+  - short period
+  - phugoid
+  - NASA Generic Transport Model
+  - AirSTAR
+  - education
+  - simulation
+license: MIT
+version: "0.0.0-design"
+date-released: "2026-12-11"
+references:
+  - type: software
+    title: "GTM_DesignSim: Flight Dynamics Simulation of a Generic Transport Model (LAR-17625-1)"
+    authors:
+      - name: "NASA Langley Research Center"
+    repository-code: "https://github.com/nasa/GTM_DesignSim"
+    license-url: "https://github.com/nasa/GTM_DesignSim/blob/master/lic.txt"
