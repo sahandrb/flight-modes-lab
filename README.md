@@ -307,3 +307,21 @@ $$
 - **Predict.** *If we start exactly along the phugoid's eigenvector, will α oscillate much?*
 - **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is shown in the free-flight view or the trajectory inset, because a gimbal-mounted tunnel model cannot climb.
 - **Takeaway.** *Start along an eigenvector and only that mode moves.*
+
+### Lesson 4 — Modal decomposition
+
+<p align="center"><img src="docs/assets/lessons/04-modal-decomposition.jpg" width="880" alt="Lesson 4 mock-up: total response split into short-period and phugoid ghosts"/></p>
+
+**Idea.** Any motion is the sum of modal contributions. With $V = [v_1 \cdots v_4]$ and modal coordinates $\eta = V^{-1}x$,
+
+$$
+x(t) = \underbrace{x_\text{SP}(t)}_{\text{fast}} + \underbrace{x_\text{PH}(t)}_{\text{slow}},
+\qquad
+\dot\eta = \Lambda\,\eta,\quad \Lambda = \operatorname{diag}(\lambda_i)
+$$
+
+Eigenvector *shapes* are shown as bars over $(\Delta V/V_0,\ \alpha,\ q\bar c/2V_0,\ \theta)$, normalised by the θ component, so you can read *which states each mode moves*.
+
+- **Predict.** *Which mode is still moving after 3 seconds?*
+- **Watch.** Two ghost aircraft — an orange SP ghost and a teal PH ghost — each move with their own modal part; the time plots split into SP + PH and the sum overlays the total exactly (linear model).
+- **Takeaway.** *Any motion is a sum of modes, each with its own shape and rhythm.*
