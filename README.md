@@ -644,14 +644,17 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 |---|---|---|
 | Design & specification | proposal, functional spec, architecture, validation plan, lesson scripts | ✅ done |
 | Visual development | GTM T2 rebuilt in Blender, tunnel concept renders, lesson mock-ups, animations | ✅ done (design previews) |
-| M0–M2 | repo/CI, MATLAB reference data, data conversion | ⏳ planned |
-| M3–M5 | nonlinear engine, trim/linearisation validated against NASA, modes/SAS/gust | ⏳ planned |
-| M6–M9 | plots, 3-D tunnel, UI shell, six lessons | ⏳ planned |
-| M10 | public release `v0.1.0` | ⏳ planned |
+| M0, M2 | repository and licence zones, aero-data conversion | ✅ built (no CI workflow yet) |
+| M3–M5 | nonlinear engine, trim / linearisation, modes / SAS / gust | ✅ built — **unvalidated** against MATLAB/Simulink |
+| M6–M9 | plots, 3-D tunnel, UI shell, six lessons | ✅ built — app screenshots above |
+| **M1** | **NASA MATLAB golden run (`trimgtm` / `linmodel`) and comparison** | ⏳ **pending** — needs MATLAB; decides the six flagged mismatches |
+| M10 | docs, Model & Sources page, screenshots | ✅ done |
+| M10 | public release `v0.1.0` (hosted demo, tag) | ⏳ planned |
+| Next engineering items | verify the elevator hinge sign visually; lateral trim; Web Worker; CI workflow; Playwright e2e; licence decision for the 3-D model | ⏳ planned |
 
 ### Planned extras
 
-> These are **planned** and do not exist yet. Badges below are placeholders and will be replaced by live ones when each item ships.
+> These are **planned** and do not exist yet. Badges below are placeholders and will be replaced by live ones when each item ships. (`validation/COMPARISON.md` is a cross-check against an independent Python reference and NASA's published plots; it is *not* the planned NASA-Simulink validation dashboard.)
 
 | | Item | What it will be |
 |---|---|---|
