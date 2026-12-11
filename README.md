@@ -505,3 +505,18 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 - N. J. Higham, “The Scaling and Squaring Method for the Matrix Exponential Revisited,” *SIAM J. Matrix Anal. Appl.*, 26(4):1179–1193, 2005.
 
 Full annotated list: [`docs/references.md`](docs/references.md).
+
+---
+
+## ⚖ Licensing
+
+This repository has **clearly separated licence zones**:
+
+| Zone | Licence | Contents |
+|---|---|---|
+| everything by default | **MIT** — [`LICENSE`](LICENSE) | engine, app, scripts, documentation, our own renders and the rebuilt 3-D model |
+| [`data/gtm-nasa/`](data/gtm-nasa/README.md) | **NASA Open Source Agreement 1.3** — full text, NASA notice and change log in that folder | NASA GTM data and anything derived from it (converted tables, GTM adapter, golden MATLAB outputs) |
+| [`docs/assets/nasa/`](docs/assets/nasa/CREDITS.md) | NASA media guidelines (US Government works) | NASA photographs, credited individually |
+
+Wording used everywhere: *“based on data from NASA's Generic Transport Model (GTM_DesignSim, LAR-17625-1)”*.
+**Flight Modes Lab is an independent educational project. It is not affiliated with or endorsed by NASA**, and no NASA logo is used as project branding. See [`NOTICE.md`](NOTICE.md) and [ADR-0003](docs/adr/0003-nosa-licence-zone.md). *(This is a conservative engineering choice, not legal advice.)*
