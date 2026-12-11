@@ -13,3 +13,4 @@ data/gtm-nasa/source/** -text
 *.mat  binary
 *.bin  binary
 *.pdf  binary
+*.woff2 binary
