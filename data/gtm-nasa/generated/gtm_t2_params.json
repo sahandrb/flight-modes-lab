@@ -1,0 +1,132 @@
+{
+ "imperial": {
+  "w0_lb": 57.75,
+  "Ixx0_slugft2": 1.221,
+  "Iyy0_slugft2": 4.655,
+  "Izz0_slugft2": 5.587,
+  "Ixz0_slugft2": 0.274,
+  "Iyz0_slugft2": 0.0,
+  "Ixy0_slugft2": 0.006,
+  "S_ft2": 5.9018,
+  "Cbar_ft": 0.9153,
+  "b_ft": 6.8488,
+  "le_mac_ft": 4.5462,
+  "cg_pos0_ft": [
+   -4.74747447,
+   -0.0118,
+   -0.9761
+  ],
+  "ref_cg_ft": [
+   -4.775024999999999,
+   0.0,
+   -0.9401
+  ],
+  "engl_pos_ft": [
+   -4.32525,
+   -1.1833333333333333,
+   -0.6425
+  ],
+  "engr_pos_ft": [
+   -4.32525,
+   1.1833333333333333,
+   -0.6425
+  ]
+ },
+ "si": {
+  "mass_kg": 26.1949593675,
+  "S_m2": 0.548295161472,
+  "cbar_m": 0.27898344,
+  "b_m": 2.08751424,
+  "Ixx": 1.6569138467941205,
+  "Iyy": 6.31418271368753,
+  "Izz": 7.57671951775878,
+  "Ixz": 0.37149411784280373,
+  "Iyz": 0.0,
+  "Ixy": 0.008134907689988402,
+  "cg_m": [
+   -1.4470302184560002,
+   -0.00359664,
+   -0.29751528
+  ],
+  "ref_m": [
+   -1.4554276199999998,
+   0.0,
+   -0.28654248000000004
+  ],
+  "le_mac_m": 1.38568176,
+  "engl_pos_m": [
+   -1.3183361999999998,
+   -0.36068,
+   -0.195834
+  ],
+  "engr_pos_m": [
+   -1.3183361999999998,
+   0.36068,
+   -0.195834
+  ],
+  "engl_ang_deg": [
+   0.0,
+   1.98,
+   2.22
+  ],
+  "engr_ang_deg": [
+   0.0,
+   1.95,
+   -1.18
+  ]
+ },
+ "cg_default_pct_mac": 21.99,
+ "ref_point_pct_mac": 25.0,
+ "frame": "positions are body-axis (x fwd, y right, z down) vectors relative to the NASA ARS datum",
+ "notes": [
+  "Inertia includes polyval(I*_model, fuel_used=0) constant terms (Inertia/Mass/CG Shift > FuelBurnEffects).",
+  "Mass is w0/32.17405 slug (lbm->kg 0.45359237 is exact equivalent)."
+ ],
+ "engine": {
+  "source": "gtm_design.slx mask of Left/Right_Engine Jetcat P70 + AC_calcparams_T2.m",
+  "Coeff_throttle": [
+   3.3035538475e-05,
+   -0.008354385314499,
+   1.191126728328792,
+   31.51895984710167
+  ],
+  "Coeff_thrust_lbf": [
+   1.4847593013e-05,
+   0,
+   0,
+   0.412662356277121
+  ],
+  "lbf_to_N": 4.4482216152605,
+  "ram_drag_coef": 0.01,
+  "rpm_reference": 123000,
+  "shaft_dia_ft": 0.0625,
+  "shaft_len_ft": 0.5208333333333334,
+  "shaft_density_slugft3": 15.2,
+  "lag_A": [
+   [
+    -1.336,
+    -0.7314
+   ],
+   [
+    1,
+    0
+   ]
+  ],
+  "lag_B": [
+   1,
+   0
+  ],
+  "lag_C": [
+   -0.1474,
+   0.7314
+  ],
+  "note": "thrust_each = max(0, polyval(Coeff_thrust, polyval(Coeff_throttle, thr%)) * pratio - ram_drag_coef*qbar*S)"
+ },
+ "environment": {
+  "g_ftps2": 32.17405,
+  "alt_ft_default": 800.0,
+  "atmosphere": "layer1atm (1976 std, layer 1)",
+  "hykal_knots2ft": 1.689,
+  "fps_to_kts": 0.592487
+ }
+}
