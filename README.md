@@ -120,6 +120,32 @@ The design previews use a dark control-room theme and a slightly different layou
 
 ---
 
+## 🚀 Run it
+
+Requirements: **Node.js** (tested with v24) and **pnpm** (tested with 10.x). No GPU is required; the 3-D scene runs on WebGL in any current browser.
+
+```bash
+git clone https://github.com/sahandrb/flight-modes-lab.git
+cd flight-modes-lab
+pnpm install
+pnpm dev            # http://localhost:5173 — pick a lesson from the menu
+```
+
+| Command | What it does |
+|---|---|
+| `pnpm test` | engine and lesson acceptance tests (Vitest): trim residuals, linearisation against SciPy fixtures and the Python reference, pure-mode and SAS checks, gust column |
+| `pnpm build` | type-check and build the static site into `dist/` (`pnpm preview` serves it) |
+| `python3 validation/gtm_ref.py` | independent Python re-implementation of the NASA model → `validation/reference_python.json` (needs `numpy`, `scipy`) |
+| `pnpm vitest run tests/validation-export.test.ts` | export the app engine's numbers → `validation/engine_output.json` |
+| `python3 validation/compare.py` | regenerate [`validation/COMPARISON.md`](validation/COMPARISON.md) |
+| `node tools/shoot.mjs http://localhost:4173/` | regenerate `docs/screenshots/` (needs Chrome; run `pnpm preview` first) |
+
+Useful keys in the app: `→` / `←` next / previous step, `Space` play / pause, `V` enter the tunnel, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `?` all shortcuts. Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`).
+
+> There is **no hosted demo yet** (GitHub Pages is [planned](#planned-extras)); today you run it locally.
+
+---
+
 ## ✈ The real aircraft: NASA AirSTAR GTM T2
 
 <p align="center">
