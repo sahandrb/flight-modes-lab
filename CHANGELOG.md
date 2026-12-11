@@ -15,10 +15,31 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 - Architecture Decision Records 0001–0004 and an ADR template (`docs/adr/`).
 - Licence zones: MIT (`LICENSE`), NOSA 1.3 scaffolding for NASA GTM data (`data/gtm-nasa/`), `NOTICE.md`.
 - `CITATION.cff`, `CONTRIBUTING.md`, issue and pull-request templates, GitHub social-preview image.
+- **Simulator (phase 1, M0 and M2–M10, unvalidated):** TypeScript 6-DOF engine (12 states, RK4 at 200 Hz) on NASA GTM T2
+  aero tables, Newton trim, 12-state numerical linearisation and the 4 × 4 longitudinal model, modal decomposition,
+  pure-mode excitation, Ackermann SAS (A → A − BK) and 1−cos gust; React + three.js app with a wind-tunnel scene,
+  free-flight view, s-plane, eigenvector bars, time plots and six lessons; GTM T2 glTF model with the nose pointing left.
+- NASA data zone `data/gtm-nasa/` populated: unmodified NASA sources (sha256-verified), converted tables, adapter, conversion tool.
+- Independent Python reference and comparison tables in `validation/` (app vs reference ≈ 1e-7; Chakraborty et al. 2011
+  short-period eigenvalue reproduced; agreement with NASA example plots at α = 2° and 4°).
+- Eight headless app screenshots in `docs/screenshots/`; README now separates *app screenshots* from *design previews*.
+- How-to-run section, validation status section, as-built architecture and phase notes.
+
+### Changed
+- README, roadmap, phase pages and architecture updated to the as-built state; rough illustrative numbers from the early
+  concept script (e.g. SP −2.64 ± 4.45 j at 33.5 m/s) are superseded by the engine's numbers (SP −2.341 ± 3.470 j).
+- The project is explicitly **GTM-only**; no second aircraft is planned (ADR-0001, ADR-0004).
+- `PROGRESS.md` moved to `docs/PROGRESS.md`.
+
+### Known issues
+- Six mismatches against NASA's example plots at α = 6°, 8°, 10° (SP frequency at 6°, 8°, 10°; SP ζ and phugoid
+  frequency at 8°; phugoid ζ at 10°). A breakpoint / one-sided-difference explanation is plausible but **not proven**.
+- Lateral trim and engine lag are not modelled; the engine runs on the main thread; the elevator hinge sign is not
+  yet verified in a large-deflection render.
 
 ### Planned
-- M0–M10 implementation (no simulator code exists yet).
-- Validation against NASA MATLAB/Simulink `trimgtm` / `linmodel`.
-- Live demo, validation dashboard with CI badge, LaTeX technical report, Colab notebook, instructor kit, Zenodo DOI.
+- **Phase M1: NASA MATLAB/Simulink `trimgtm` / `linmodel` golden run and comparison — pending, not started.**
+- CI workflow, Web Worker, Playwright end-to-end tests, public release `v0.1.0`.
+- Live demo (GitHub Pages), validation dashboard with CI badge, LaTeX technical report, Colab notebook, instructor kit, Zenodo DOI.
 
 [Unreleased]: https://github.com/sahandrb/flight-modes-lab/commits/main
