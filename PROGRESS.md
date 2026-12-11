@@ -1,4 +1,4 @@
-# PROGRESS — Flight Modes Lab (overnight build, 11–12 Dec 2026)
+# PROGRESS — Flight Modes Lab (build of 11–12 Dec 2026)
 
 Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against MATLAB/Simulink yet.
 
@@ -26,6 +26,9 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 | Phase 2 / chunk 3: actuator limits | DONE | NASA servo masks (5 Hz, 300 °/s, aileron ±20°, rudder ±30°), elevator ±30° (decision; NASA servo +20/−30 flagged); saturation shading on plots |
 | Phase 2 / chunk 3: layout fixes | DONE | L10 weights card top-left (rear view clear), L11 unmodelled-bias step plots estimate−truth ±2σ, sensor card only on steps 1–2, legend spacing |
 | Phase 2 / chunk 3: sandbox | DONE (unvalidated vs MATLAB) | `src/app/sandbox.ts`, `sbWidgets.tsx`; URL state; guard rails; `tests/sandbox.test.ts` (round-trip, refusal); screenshots 20–22 |
+| Phase 2 / chunk 4: bilingual UI | DONE | English default + Persian (`lang=fa`, `K` / top-bar button); RTL prose, LTR math/plots; Vazirmatn (OFL) bundled; `tests/i18n.test.ts` completeness; screenshot 23 |
+| Phase 2 / chunk 4: e2e smoke tests | DONE | `tests-e2e/smoke.mjs` (`pnpm test:e2e`): 12 lessons step through, sandbox refusal, language toggle, no console errors — passes locally |
+| Phase 2 / chunk 4: CI + Pages deploy | DONE (not run) | `.github/workflows/ci.yml`, `deploy.yml` (base `/flight-modes-lab/`); never executed because nothing has been pushed |
 | Push to `develop` | NOT DONE | no git credentials on the build box; the GitHub connector has no file-push tool |
 
 ## Deviations from the spec
@@ -37,8 +40,8 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 
 ## TODO
 - MATLAB golden run (NASA trimgtm/linmodel at 45 m/s and 33.5 m/s) and comparison — **validation pending**.
-- Web Worker; Playwright end-to-end tests; deployment.
-- Remaining roadmap: bilingual Persian/English UI; Playwright end-to-end tests; deploy. (Second aircraft removed from the roadmap — GTM only.)
+- Web Worker. Run the e2e smoke test in CI (needs a Playwright browser install step). First real Pages deploy after a push to `main` (Pages source = GitHub Actions). (Second aircraft removed from the roadmap — GTM only.)
+- Persian: independent review of the technical translations; translate plot titles/legends if wanted.
 - Lateral: washout yaw damper (classic r-feedback) lesson; lateral modal decomposition/ghosts; trace the linmodel aileron sign; MATLAB `example1.m` run to replace by-eye readings.
 - Decide licence/attribution for `public/models/gtm_t2.glb` (own build, flagged for review).
 - KF: EKF on the nonlinear model; baro-altitude / inertial velocity aiding to separate α and gust; accelerometer placement (NASA sensor position) instead of CG.
