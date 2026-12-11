@@ -74,7 +74,7 @@ flight-modes-lab/
 └─ docs/ model-derivation.md  validation-report.md  adr/0001-stack.md …  buildkit/ (copies of kit docs)
 ```
 
-TS imports from `data/gtm-nasa/adapter` go through the alias `@gtm` (Vite + tsconfig paths). `src/core` must never import `@gtm`. Only `src/core/aircraft/registry.ts` wires aircraft in, so a future F-16 adapter lives in its own licence folder.
+TS imports from `data/gtm-nasa/adapter` go through the alias `@gtm` (Vite + tsconfig paths). `src/core` must never import `@gtm`. Only `src/core/aircraft/registry.ts` wires the vehicle in. Scope decision (Dec 2026): GTM only — no second aircraft is planned.
 
 ## 3. Module responsibilities and interfaces
 

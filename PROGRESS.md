@@ -15,6 +15,11 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 | M8 views, drawer, dock | DONE | side/chase cameras, enter-tunnel orbit, drawer tabs, presenter dock, keyboard shortcuts, URL hash state |
 | M9 six lessons | DONE | all 6 lessons computed live from the engine; acceptance tests in `tests/lessons.test.ts` |
 | M10 docs, sources page, screenshots | DONE | README, Model & Sources page (renders `validation/COMPARISON.md` + NOSA notice), 8 headless screenshots in `docs/screenshots/` |
+| Phase 2 / chunk 1: elevator sign | DONE | `tools/check_elevator_sign.mjs`: +δe moves the trailing edge down on both hinges; also checked in an exaggerated (+25°) chase render (reverted) |
+| Phase 2 / chunk 1: s-plane labels | DONE | labels flip inside near the right edge; closed-loop labels below markers |
+| Phase 2 / chunk 1: lateral engine | DONE | aileron/rudder/rotary-balance aero as wired in the .slx; full trim (β=0, φ free); lateral model (β,p,r,φ); DR/roll/spiral; full 6-DOF lateral sim; tests vs Python |
+| Phase 2 / chunk 1: lateral validation | DONE (unvalidated vs MATLAB) | `validation/COMPARISON_LAT.md`: NASA Example-1 (example_plots.pdf p.1, read by eye) — all 16 compared quantities within reading tolerance |
+| Phase 2 / chunk 1: lateral lessons | DONE | lessons 7–8, rear/top views, screenshots 09–14 |
 | Push to `develop` | NOT DONE | no git credentials on the build box; the GitHub connector has no file-push tool |
 
 ## Deviations from the spec
@@ -22,10 +27,11 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 - Custom SVG plots instead of uPlot.
 - Smoke-line lift deflection exaggerated ×3 (labelled on screen).
 - Free-flight view: vertical axis auto-scaled to the run (labelled), horizontal compressed 1:60, aircraft not to scale.
-- Lateral trim and engine lag not modelled (see README).
+- Engine lag not modelled (see README). Longitudinal lessons keep the phase-1 wings-level trim (lateral lessons use the full trim).
 
 ## TODO
 - MATLAB golden run (NASA trimgtm/linmodel at 45 m/s and 33.5 m/s) and comparison — **validation pending**.
-- Verify elevator hinge rotation sign in a large-deflection render.
-- Lateral trim; Web Worker; Playwright end-to-end tests; deployment.
+- Web Worker; Playwright end-to-end tests; deployment.
+- Remaining roadmap: LQR, Kalman filter, sandbox, bilingual Persian/English UI. (Second aircraft removed from the roadmap — GTM only.)
+- Lateral: yaw damper lesson; lateral modal decomposition/ghosts; trace the linmodel aileron sign; MATLAB `example1.m` run to replace by-eye readings.
 - Decide licence/attribution for `public/models/gtm_t2.glb` (own build, flagged for review).
