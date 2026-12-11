@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { makeGtm, type Manifest, type Params } from '../data/gtm-nasa/adapter/gtm';
+import { makeEom } from '../src/core/eom';
+const G = new URL('../data/gtm-nasa/generated/', import.meta.url);
+export const manifest = JSON.parse(readFileSync(new URL('gtm_t2_aero.manifest.json', G), 'utf8')) as Manifest;
+export const params = JSON.parse(readFileSync(new URL('gtm_t2_params.json', G), 'utf8')) as Params;
+const b = readFileSync(new URL('gtm_t2_aero.bin', G));
+export const bin = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+export const fixtures = JSON.parse(readFileSync(new URL('interp_fixtures.json', G), 'utf8'));
+export const ref = JSON.parse(readFileSync(new URL('../validation/reference_python.json', import.meta.url), 'utf8'));
+export const gtm = (cg?: number) => makeGtm(manifest, bin, params, { cgPctMac: cg });
+export const eom = (cg?: number) => makeEom(gtm(cg));
