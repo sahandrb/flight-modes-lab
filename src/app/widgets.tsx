@@ -14,7 +14,7 @@ export function useTick(fps = 15) {
   useEffect(() => { const id = setInterval(() => set((k) => k + 1), 1000 / fps); return () => clearInterval(id); }, [fps]);
 }
 
-const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+export const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 
 // ---------------- s-plane ----------------
 export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: number }) {
@@ -32,7 +32,11 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
       <g key={key + sg} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)} style={{ cursor: 'default' }}>
         {kind === 'ol' ? <circle cx={X(m.re)} cy={Y(sg * m.im)} r={8} fill="none" stroke={c} strokeWidth={2.5} /> :
           <g stroke={c} strokeWidth={2.5}><line x1={X(m.re) - 7} y1={Y(sg * m.im) - 7} x2={X(m.re) + 7} y2={Y(sg * m.im) + 7} /><line x1={X(m.re) - 7} y1={Y(sg * m.im) + 7} x2={X(m.re) + 7} y2={Y(sg * m.im) - 7} /></g>}
-        {sg > 0 && <text x={X(m.re) + 11} y={Y(m.im) - 9} className="svgtxt" fill={c}>{m.name}{kind === 'cl' ? ' (CL)' : ''}</text>}
+        {sg > 0 && (() => {
+          // keep labels inside the plot: flip to the left near the right edge; closed-loop labels go below the marker
+          const right = X(m.re) > w - 130, lx = right ? X(m.re) - 12 : X(m.re) + 12, ly = kind === 'cl' ? Y(m.im) + 26 : Y(m.im) - 10;
+          return <text x={lx} y={ly} textAnchor={right ? 'end' : 'start'} className="svgtxt" fill={c}>{m.name}{kind === 'cl' ? ' (CL)' : ''}</text>;
+        })()}
       </g>
     ));
   };
@@ -40,11 +44,11 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
     <div className="panel">
       <div className="panel-h">s-plane <span className="muted">· {zoom} zoom (click to switch)</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
-        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 0.92 * z) - 4} y={Y(R * 0.92 * Math.sin(th)) - 4} className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
+        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#8d9297" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
-        <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 + 8} y={22} className="svgsmall">Im λ [rad/s]</text>
+        <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
         {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">dots: CG {d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → ')} % MAC</text>}
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
@@ -99,8 +103,8 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
 }
 
 // ---------------- time plots ----------------
-interface Series { y: ArrayLike<number>; t: ArrayLike<number>; color: string; dash?: string; label: string; width?: number; opacity?: number }
-function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string }) {
+export interface Series { y: ArrayLike<number>; t: ArrayLike<number>; color: string; dash?: string; label: string; width?: number; opacity?: number }
+export function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string }) {
   useTick(20);
   const fs = useUI((s) => s.fullScale);
   const k = fs ? FROUDE_K : 1;
