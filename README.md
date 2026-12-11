@@ -149,3 +149,43 @@ No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **
 - The three-view used for tracing (Foster et al. 2005) has non-NASA co-authors, so it is used **only as a private tracing reference** and is not redistributed here.
 
 </details>
+
+---
+
+## 🌬 Virtual wind tunnel
+
+The scene is a calm, lab-like **low-speed test section** (4.42 × 6.63 m, i.e. 14.5 × 21.75 ft) with the model on a **ventral sting and pitch gimbal at the CG**, just like the NASA photos above. A smoke rake upstream releases thin white filaments that bend around the model.
+
+<p align="center">
+  <img src="docs/assets/anim/alpha-sweep.gif" width="880" alt="Animated: angle of attack sweeping from 0 to 12 degrees while the smoke lines rise ahead of the wing and fall behind it"/>
+  <br/><sub>α sweep 0 → 12° at U∞ = 33.5 m/s: upwash ahead of the wing and downwash behind it grow with lift. Every frame re-traces the smoke. <i>Design preview — concept render (Blender).</i></sub>
+</p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/tunnel/01-tunnel-side-default.jpg" alt="Control-room tunnel camera: side view of the model with annotations"/></td>
+<td width="50%"><img src="docs/assets/tunnel/02-tunnel-3q-view.jpg" alt="Three-quarter tunnel camera view of the model and smoke lines"/></td>
+</tr>
+<tr>
+<td><sub><b>Tunnel camera 1 (side)</b> — default view: α arc, CG / gimbal axis, elevator hinge, body axes.</sub></td>
+<td><sub><b>Tunnel camera 2 (3/4)</b> — several smoke planes, spanwise.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/assets/tunnel/03-inside-tunnel-paused.jpg" alt="Enter-the-tunnel mode: paused, the camera is inside the test section"/></td>
+<td><img src="docs/assets/tunnel/05-control-room-monitor.jpg" alt="Control-room monitor view with the tunnel feed and plots"/></td>
+</tr>
+<tr>
+<td><sub><b>“Enter the tunnel”</b> — time pauses; orbit and zoom around the frozen model and frozen smoke.</sub></td>
+<td><sub><b>Control-room monitor</b> — the default way the app is presented.</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>α sweep and wing-tip vortex — static contact sheet</b></summary>
+<p align="center"><img src="docs/assets/tunnel/alpha-sweep.jpg" width="880" alt="Contact sheet: side views at alpha 0, 4, 8 and 12 degrees plus downstream views of the tip vortex roll-up"/></p>
+</details>
+
+> [!NOTE]
+> **The smoke is schematic, not CFD.** It is a *potential-flow surrogate* — a Rankine-type body for the fuselage plus horseshoe vortices for the wing and tail, with circulation set from the GTM $C_L(\alpha)$ table. It gets the qualitative picture right (stagnation and divergence at the nose, upwash/downwash growing with $C_L$, tip-vortex roll-up) but has **no separation, no viscous wake and no tunnel-wall effects**. Every streamline is automatically checked so that none passes through the aircraft surface. The app will always label it *“schematic flow, not CFD”*. A CFD-backed variant (pre-computed RANS fields interpolated in α) is a possible phase-2 extension — see [ADR-0002](docs/adr/0002-schematic-flow-not-cfd.md).
+
+**Why a tunnel at all?** In a tunnel the model is held on a gimbal, so it can only rotate in pitch: the picture shows **α** directly, which is exactly what the short period is about. The **phugoid** needs the aircraft to *move* (speed and height), so it is shown in a free-flight view or a trajectory inset instead (see [Lesson 3](#lesson-3--pure-mode-excitation)).
