@@ -260,3 +260,23 @@ The engine computes $A$ and $B$ numerically with central differences, $h_i = 10^
 - **Predict.** *If the tunnel speed drops 10 %, does the trim angle of attack go up or down?*
 - **Watch.** Re-trim at $0.9\,V_0$: the model rotates to a higher α, the elevator moves further trailing-edge-up, the smoke tilts with it ($L = \tfrac12\rho V^2 S C_L$ must stay equal to the weight).
 - **Takeaway.** *Trim is the operating point; the linear model only lives around it.*
+
+### Lesson 2 — Eigenvalues and the s-plane
+
+<p align="center"><img src="docs/assets/lessons/02-eigenvalues.jpg" width="880" alt="Lesson 2 mock-up: s-plane with short-period and phugoid pole pairs"/></p>
+
+**Idea.** The eigenvalues of $A$ are the aircraft's natural rhythms. A transport aircraft has two complex pairs in pitch: a fast, well-damped **short period** and a slow, lightly damped **phugoid**.
+
+$$
+\det(sI - A) = 0
+\quad\Longrightarrow\quad
+\lambda_{1,2} = -\zeta\,\omega_n \pm j\,\omega_n\sqrt{1-\zeta^2},
+\qquad
+T = \frac{2\pi}{\omega_n\sqrt{1-\zeta^2}},
+\qquad
+t_{1/2} = \frac{\ln 2}{\zeta\,\omega_n}
+$$
+
+- **Predict.** *Move the CG aft: do the short-period poles move toward or away from the imaginary axis?*
+- **Watch.** An elevator pulse produces a fast wiggle plus a slow swell. Stepping the CG slider re-trims and re-linearises live; the poles animate on the s-plane. Hover any pole for $\lambda$, $\omega_n$, $\zeta$ and period.
+- **Takeaway.** *Each complex pole pair is one mode: further left = dies faster, higher = oscillates faster.*
