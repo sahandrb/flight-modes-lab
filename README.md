@@ -261,6 +261,8 @@ No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **
 </tr>
 </table>
 
+**In the app:** the model ships as [`public/models/gtm_t2.glb`](public/models/ATTRIBUTION.md) (849 KB, MIT, see the attribution note), loaded by the three.js scene. **Convention (decided): the nose points to the left** in every side view, in the app and in the design previews alike; glTF axes are +X aft, +Y up, +Z left wing, origin at the CG.
+
 **Model contract for the app** — the exported glTF has named nodes (`fuselage`, `wing_L/R`, `nacelle_L/R`, `stabilizer_L/R`, `elevator_hinge_L/R → elevator_L/R`, `fin`, `rudder_hinge → rudder`), metres, origin at the CG, and hinge empties so the app can rotate each surface about its real hinge axis.
 
 <details>
