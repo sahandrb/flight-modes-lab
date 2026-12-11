@@ -348,3 +348,23 @@ The planned default places the short-period pair at $\zeta_\text{SP} = 0.7$ with
 - **Takeaway.** *Feedback rewrites the A matrix — the poles go where we place them.*
 
 <sub>Known mock-up artefact: a stray horizontal orange line in the s-plane panel of this image. It is an image-composition error, not a property of the design.</sub>
+
+### Lesson 6 — Gust response
+
+<p align="center"><img src="docs/assets/lessons/06-gust.jpg" width="880" alt="Lesson 6 mock-up: a vertical 1-cos gust passes and the smoke lines kink"/></p>
+
+**Idea.** A vertical gust changes the *air-relative* velocity, so it enters exactly like a sudden change in angle of attack. The classic discrete gust is the 1−cos shape:
+
+$$
+w_g(t) = \frac{W_g}{2}\left(1 - \cos\frac{2\pi V t}{L_g}\right),\quad 0 \le t \le \frac{L_g}{V},
+\qquad
+\Delta\alpha_g \approx \frac{w_g}{V},
+\qquad
+\dot{x} = A x + B\,\delta_e + B_g\, w_g
+$$
+
+In the engine the gust enters **only through the air-relative velocity** (no injected force), and the linear $B_g$ column is checked against finite differences of the nonlinear model.
+
+- **Predict.** *Will a short vertical gust wake up the short period, the phugoid, or both?*
+- **Watch.** Press `G`: the gust visibly travels along the smoke lines and kicks them; both modes respond. Then switch the SAS on and replay the same gust — off (light) vs on (dark).
+- **Takeaway.** *A disturbance wakes up the same modes; the controller decides how long they last.*
