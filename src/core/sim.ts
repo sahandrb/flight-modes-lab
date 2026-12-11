@@ -29,8 +29,9 @@ export function gustUp(g: Gust | undefined, t: number, V0: number): number {
 export interface Trace {
   t: Float64Array; V: Float64Array; alpha: Float64Array; q: Float64Array; theta: Float64Array; de: Float64Array;
   h: Float64Array; xN: Float64Array; gamma: Float64Array; wg: Float64Array; deCmd: Float64Array; deFb: Float64Array; sat: Uint8Array;
+  CL: Float64Array; // aerodynamic lift coefficient (wind axes, from the engine's CX, CZ)
 }
-const mk = (n: number): Trace => ({ t: new Float64Array(n), V: new Float64Array(n), alpha: new Float64Array(n), q: new Float64Array(n), theta: new Float64Array(n), de: new Float64Array(n), h: new Float64Array(n), xN: new Float64Array(n), gamma: new Float64Array(n), wg: new Float64Array(n), deCmd: new Float64Array(n), deFb: new Float64Array(n), sat: new Uint8Array(n) });
+const mk = (n: number): Trace => ({ t: new Float64Array(n), V: new Float64Array(n), alpha: new Float64Array(n), q: new Float64Array(n), theta: new Float64Array(n), de: new Float64Array(n), h: new Float64Array(n), xN: new Float64Array(n), gamma: new Float64Array(n), wg: new Float64Array(n), deCmd: new Float64Array(n), deFb: new Float64Array(n), sat: new Uint8Array(n), CL: new Float64Array(n) });
 
 export interface NonlinearRun {
   trim: TrimResult; duration: number; x0Delta?: number[]; // Δ[V, α(rad), q, θ] added to trim
@@ -80,6 +81,8 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
       out.t[j] = t; out.V[j] = c.air.V; out.alpha[j] = c.air.alphaDeg; out.q[j] = x[4] * R2D; out.theta[j] = x[7] * R2D;
       out.de[j] = c.de; out.deCmd[j] = c.cmd; out.deFb[j] = c.fb; out.sat[j] = c.sat ? 1 : 0;
       out.h[j] = x[11]; out.xN[j] = x[9]; out.wg[j] = gustUp(run.gust, t, V0);
+      const ax = eom.aux(x, { de: c.de, thr: tr.thr, windNED: [0, 0, -out.wg[j]] }) as any, ar = ax.alphaDeg * D2R;
+      out.CL[j] = -ax.CZ * Math.cos(ar) + ax.CX * Math.sin(ar);
       const vd = Math.hypot(x[0], x[2]); // γ ≈ θ − α_inertial (wings level)
       out.gamma[j] = (x[7] - Math.atan2(x[2], x[0])) * R2D; void vd;
       j++;

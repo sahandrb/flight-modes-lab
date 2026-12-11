@@ -1,0 +1,231 @@
+// MIT — 3-D wind-tunnel test section (wind frame) and free-flight view (Earth frame).
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useGLTF, OrbitControls, Line, Html } from '@react-three/drei';
+import * as THREE from 'three';
+import { useUI, clock } from '../app/store';
+import { sampleAt } from '../app/playback';
+import { streamlines } from './flow';
+import { D2R } from '../core/units';
+
+const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
+const SP = '#C8742B', PH = '#2F8C8C';
+
+function useModel(tint?: string) {
+  const { scene } = useGLTF(MODEL_URL) as any;
+  return useMemo(() => {
+    const s = scene.clone(true) as THREE.Object3D;
+    s.traverse((o: any) => {
+      if (o.isMesh) {
+        o.material = tint
+          ? new THREE.MeshBasicMaterial({ color: tint, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false })
+          : new THREE.MeshStandardMaterial({ color: o.material?.name === 'gtm_nozzle' || o.material?.name === 'gtm_fanface' ? '#55595e' : '#d9dbdd', roughness: 0.75, metalness: 0.0 });
+        o.castShadow = !tint;
+      }
+    });
+    return s;
+  }, [scene, tint]);
+}
+
+/** Aircraft with its elevator hinges driven by δe (deg, +TE down). Pitch is set by the parent group. */
+function Aircraft({ deRef, tint, onElevatorClick }: { deRef: React.MutableRefObject<number>; tint?: string; onElevatorClick?: () => void }) {
+  const model = useModel(tint);
+  const hinges = useMemo(() => ['elevator_hinge_L', 'elevator_hinge_R'].map((n) => model.getObjectByName(n)!).filter(Boolean), [model]);
+  const base = useMemo(() => hinges.map((h) => h.quaternion.clone()), [hinges]);
+  useFrame(() => {
+    hinges.forEach((h, i) => {
+      // glTF local −Z corresponds to Blender local +Y (README: +angle about local Y = TE down)
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, -1), deRef.current * D2R);
+      h.quaternion.copy(base[i]).multiply(q);
+    });
+  });
+  return (
+    <primitive object={model} onClick={(e: any) => { if (onElevatorClick && /elevator/.test(e.object.name)) { e.stopPropagation(); onElevatorClick(); } }} />
+  );
+}
+
+function TunnelRoom() {
+  const ticks = useMemo(() => {
+    const t: [number, number, number][][] = [];
+    for (let x = -4; x <= 4.001; x += 0.5) t.push([[x, -1.25, -1.5], [x, -1.15, -1.5]]);
+    return t;
+  }, []);
+  return (
+    <group>
+      <mesh position={[0, -1.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#c9cbcd" roughness={1} /></mesh>
+      <mesh position={[0, 0, -1.5]}><planeGeometry args={[9, 2.5]} /><meshStandardMaterial color="#e4e5e6" roughness={1} /></mesh>
+      <mesh position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#eeeeef" roughness={1} side={THREE.DoubleSide} /></mesh>
+      <gridHelper args={[9, 18, '#b3b6b9', '#bfc2c4']} position={[0, -1.249, 0]} />
+      {ticks.map((p, i) => <Line key={i} points={p} color="#6b7075" lineWidth={1} />)}
+      {/* sting from the floor to the CG gimbal */}
+      <mesh position={[0, -0.66, -0.0]}><cylinderGeometry args={[0.018, 0.03, 1.18, 16]} /><meshStandardMaterial color="#7b8086" roughness={0.6} /></mesh>
+      <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.14, 20]} /><meshStandardMaterial color="#5d6268" roughness={0.5} /></mesh>
+    </group>
+  );
+}
+
+function Smoke({ alphaRef, clRef }: { alphaRef: React.MutableRefObject<number>; clRef: React.MutableRefObject<number> }) {
+  const group = useRef<THREE.Group>(null);
+  const last = useRef({ a: NaN, cl: NaN });
+  const seeds = useMemo(() => Array.from({ length: 15 }, (_, i) => -0.84 + i * 0.12), []);
+  const geoms = useMemo(() => seeds.map(() => new THREE.BufferGeometry()), [seeds]);
+  const mat = useMemo(() => new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95 }), []);
+  useFrame(() => {
+    const a = alphaRef.current, cl = clRef.current;
+    if (Math.abs(a - last.current.a) < 0.01 && Math.abs(cl - last.current.cl) < 0.002) return;
+    last.current = { a, cl };
+    const lines = streamlines({ alphaDeg: a, CL: cl, cbar: 0.279, gain: 3 }, seeds);
+    lines.forEach((pts, i) => {
+      const arr = new Float32Array((pts.length / 2) * 3);
+      for (let k = 0; k < pts.length / 2; k++) { arr[3 * k] = pts[2 * k]; arr[3 * k + 1] = pts[2 * k + 1]; arr[3 * k + 2] = -0.32; }
+      geoms[i].setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      geoms[i].computeBoundingSphere();
+    });
+  });
+  return <group ref={group}>{geoms.map((g, i) => <primitive key={i} object={new THREE.Line(g, mat)} />)}</group>;
+}
+
+function AlphaArc({ alphaRef }: { alphaRef: React.MutableRefObject<number> }) {
+  const ref = useRef<any>(null);
+  const geo = useMemo(() => new THREE.BufferGeometry(), []);
+  useFrame(() => {
+    const a = alphaRef.current * D2R, n = 24, R = 1.55, pts = new Float32Array((n + 1) * 3);
+    for (let k = 0; k <= n; k++) { const s = (a * k) / n; pts[3 * k] = -R * Math.cos(s); pts[3 * k + 1] = R * Math.sin(s); pts[3 * k + 2] = 0.3; }
+    geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+  });
+  return (
+    <group>
+      <primitive ref={ref} object={new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#3A3F44' }))} />
+      <Line points={[[-1.9, 0, 0.3], [0, 0, 0.3]]} color="#8a8f94" lineWidth={1} dashed dashSize={0.06} gapSize={0.04} />
+    </group>
+  );
+}
+
+function BodyAxes() {
+  return (
+    <group position={[0, 0, 0.3]}>
+      <Line points={[[0, 0, 0], [-1.9, 0, 0]]} color="#3A3F44" lineWidth={1.2} />
+      <Line points={[[0, 0, 0], [0, -0.45, 0]]} color="#3A3F44" lineWidth={1.2} />
+      <Html position={[-1.95, 0.02, 0]} center className="lbl3d">x<sub>b</sub></Html>
+      <Html position={[0.04, -0.5, 0]} center className="lbl3d">z<sub>b</sub></Html>
+    </group>
+  );
+}
+
+function Player() {
+  // advances the clock; one place for time
+  const data = useUI((s) => s.data);
+  useFrame((_, dt) => {
+    const s = useUI.getState();
+    if (!s.data) return;
+    const pb = s.data.playback, T = pb.t[pb.t.length - 1];
+    if (s.playing && s.view === 'room') {
+      const base = [0.25, 0.5, 1, 2, 5, 10, 20][s.rateIdx];
+      const r = pb.autoRate ? base * (1 + 9 * Math.min(1, Math.max(0, (clock.t - 6) / 4))) : base;
+      clock.t = Math.min(T, clock.t + Math.min(dt, 0.05) * r);
+      if (clock.t >= T) useUI.getState().set({ playing: false });
+    }
+  });
+  void data;
+  return null;
+}
+
+function TunnelScene() {
+  const ui = useUI();
+  const pitch = useRef<THREE.Group>(null);
+  const ghostSP = useRef<THREE.Group>(null), ghostPH = useRef<THREE.Group>(null);
+  const deRef = useRef(0), aRef = useRef(0), clRef = useRef(0.5), zero = useRef(0);
+  useFrame(() => {
+    const d = useUI.getState().data; if (!d) return;
+    const s = sampleAt(d.playback, clock.t);
+    aRef.current = s.alpha; deRef.current = s.de; clRef.current = s.CL;
+    if (pitch.current) pitch.current.rotation.z = -s.alpha * D2R;
+    const g = d.playback.ghosts;
+    if (g) {
+      const i = s.i, f = s.f;
+      const lerp = (arr: Float64Array) => arr[i] + (arr[Math.min(i + 1, arr.length - 1)] - arr[i]) * f;
+      // ghosts: trim + modal contribution (same scale as the main model)
+      if (ghostSP.current) ghostSP.current.rotation.z = -lerp(g.sp.alpha) * D2R;
+      if (ghostPH.current) ghostPH.current.rotation.z = -lerp(g.ph.alpha) * D2R;
+    }
+  });
+  const showGhosts = !!ui.data?.ghostsAvailable;
+  return (
+    <>
+      <TunnelRoom />
+      {ui.smoke && <Smoke alphaRef={aRef} clRef={clRef} />}
+      <group ref={pitch}>
+        <Aircraft deRef={deRef} onElevatorClick={() => useUI.getState().set({ inspector: true })} />
+        {ui.axes && <BodyAxes />}
+      </group>
+      {showGhosts && ui.ghostSP && <group ref={ghostSP}><Aircraft deRef={zero} tint={SP} /></group>}
+      {showGhosts && ui.ghostPH && <group ref={ghostPH}><Aircraft deRef={zero} tint={PH} /></group>}
+      {ui.axes && <AlphaArc alphaRef={aRef} />}
+    </>
+  );
+}
+
+function FreeScene() {
+  const ac = useRef<THREE.Group>(null), vel = useRef<THREE.Group>(null);
+  const deRef = useRef(0);
+  const path = useMemo(() => new THREE.BufferGeometry(), []);
+  const SX = 1 / 60, SY = 0.25; // horizontal compressed ×1/60, vertical 0.25 scene-units per metre
+  useFrame(() => {
+    const d = useUI.getState().data; if (!d) return;
+    const pb = d.playback, s = sampleAt(pb, clock.t), h0 = pb.h[0];
+    deRef.current = s.de;
+    const y = (s.h - h0) * SY;
+    if (ac.current) { ac.current.position.set(0, y, 0); ac.current.rotation.z = -s.theta * D2R; }
+    if (vel.current) { vel.current.position.set(0, y, 0.2); vel.current.rotation.z = -(s.theta - s.alpha) * D2R; }
+    const n = s.i + 1, arr = new Float32Array(n * 3);
+    // the aircraft flies to the left (nose left), so the past path trails to the right
+    for (let k = 0; k < n; k++) { arr[3 * k] = (s.xN - pb.xN[k]) * SX; arr[3 * k + 1] = (pb.h[k] - h0) * SY; arr[3 * k + 2] = -0.1; }
+    path.setAttribute('position', new THREE.BufferAttribute(arr, 3)); path.computeBoundingSphere();
+  });
+  const ticks = [-4, -2, 0, 2, 4];
+  return (
+    <>
+      <mesh position={[0, 0, -3]}><planeGeometry args={[40, 20]} /><meshBasicMaterial color="#e9eaeb" /></mesh>
+      <Line points={[[-12, -1.6, -2.9], [12, -1.6, -2.9]]} color="#9aa0a5" lineWidth={1} />
+      <Html position={[5.2, -1.5, -2.9]} className="lbl3d small">horizon (schematic)</Html>
+      {ticks.map((t) => (
+        <group key={t}>
+          <Line points={[[-5.4, t * SY, -0.5], [-5.2, t * SY, -0.5]]} color="#6b7075" lineWidth={1} />
+          <Html position={[-5.75, t * SY, -0.5]} center className="lbl3d small">{t > 0 ? `+${t}` : t} m</Html>
+        </group>
+      ))}
+      <Html position={[-5.5, 1.35, -0.5]} className="lbl3d small">Δh (true scale ×0.25) · horizontal compressed 1:60</Html>
+      <primitive object={new THREE.Line(path, new THREE.LineBasicMaterial({ color: PH }))} />
+      <group ref={ac} scale={0.55}><Aircraft deRef={deRef} /></group>
+      <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#3A3F44" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
+    </>
+  );
+}
+
+function CameraRig() {
+  const { camera } = useThree();
+  const view = useUI((s) => s.view), cam = useUI((s) => s.cam), scene = useUI((s) => s.scene);
+  useEffect(() => {
+    if (view === 'tunnel') return;
+    if (scene === 'free') { camera.position.set(0, 0.2, 9); camera.lookAt(0, 0, 0); }
+    else if (cam === 'side') { camera.position.set(0, 0.05, 6.2); camera.lookAt(0, 0, 0); }
+    else { camera.position.set(3.6, 1.25, 3.4); camera.lookAt(-0.3, 0, 0); }
+    (camera as THREE.PerspectiveCamera).fov = 32; camera.updateProjectionMatrix();
+  }, [view, cam, scene, camera]);
+  return view === 'tunnel' ? <OrbitControls target={[0, 0, 0]} minDistance={2.2} maxDistance={9} enableDamping={false} /> : null;
+}
+
+export function SceneCanvas() {
+  const scene = useUI((s) => s.scene);
+  return (
+    <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#e9eaeb' }}>
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[-2, 4, 3]} intensity={1.6} castShadow />
+      <directionalLight position={[3, 1, 4]} intensity={0.4} />
+      <Player />
+      <CameraRig />
+      {scene === 'tunnel' ? <TunnelScene /> : <FreeScene />}
+    </Canvas>
+  );
+}
+useGLTF.preload(MODEL_URL);
