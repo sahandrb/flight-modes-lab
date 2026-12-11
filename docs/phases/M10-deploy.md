@@ -1,6 +1,6 @@
 # M10 — Polish, Model & Sources page, release
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~0.75 weeks part-time · **Runs on:** laptop (Cursor) + GitHub · **Depends on:** M9
+> **Status:** 🟡 partly built — docs and Sources page done, public release not done · **Estimate:** ~0.75 weeks part-time · **Runs on:** laptop (Cursor) + GitHub · **Depends on:** M9
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -31,6 +31,14 @@ The deliverable a professor actually opens.
 ## Risks and how they are handled
 
 - Publishing is externally visible → done only with the author's explicit approval.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- Done: README, Model & Sources page (renders `validation/COMPARISON.md` and the NASA notice), eight headless screenshots, `pnpm build`.
+- **Not done:** hosted demo (GitHub Pages), release tag, validation CI badge, end-to-end (Playwright) tests, LaTeX report.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M10). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>

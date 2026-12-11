@@ -1,6 +1,6 @@
 # M1 — MATLAB audit, sweep and golden data
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop (MATLAB R2018b+, Simulink, Control System Toolbox) · **Depends on:** M0
+> **Status:** ⏳ pending — needs a MATLAB run (not started) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop (MATLAB R2018b+, Simulink, Control System Toolbox) · **Depends on:** M0
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -53,6 +53,16 @@ $$
 - Pitch/roll-rate fields in `Trimcond` are swapped in the NASA code (A-10).
 - Wind shear is ON by default in NASA's init → must be disabled.
 - Every MATLAB run on the author's laptop is done only with his explicit approval.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- **Not done.** No NASA `trimgtm` / `linmodel` run exists yet, so there is no golden data and **no MATLAB/Simulink validation**.
+- Stand-in, *not* a substitute: `validation/gtm_ref.py` is an independent Python re-implementation read off `gtm_design.slx`; `validation/COMPARISON.md` compares it with the app, with values read by eye from NASA's example plots, and with Chakraborty et al. 2011.
+- Open question for this phase: NASA's perturbation scheme at table breakpoints (see the six flagged mismatches at α = 6/8/10° in the README).
+- Prompt, approval checklist and golden-file schema are in `docs/buildkit/matlab/`.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M1). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>
