@@ -26,7 +26,7 @@
 
 > [!IMPORTANT]
 > **Honest status (12 December 2026):** the simulator now **exists and runs** — a TypeScript 6-DOF engine, trim and linearisation, six lessons and a 3-D tunnel scene (phases M0 and M2–M10, see the [roadmap](#-roadmap)).
-> **It has _not_ been validated against NASA's MATLAB/Simulink model.** That run (phase M1: NASA `trimgtm` / `linmodel`) is **pending**, so every number the app shows is **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status--read-this-before-trusting-a-number).
+> **It has _not_ been validated against NASA's MATLAB/Simulink model.** That run (phase M1: NASA `trimgtm` / `linmodel`) is **pending**, so every number the app shows is **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status).
 > Images are labelled: **app screenshot** = captured from the running app; **design preview** = concept render or mock-up made *before* the app existed (its numbers are not the app's).
 
 ## Why this project
@@ -45,6 +45,9 @@ It is designed for two audiences at once: **students and professors** who want r
 
 ## Contents
 
+- [The app](#-the-app)
+- [Run it](#-run-it)
+- [Validation status](#-validation-status)
 - [The real aircraft](#-the-real-aircraft-nasa-airstar-gtm-t2)
 - [Our digital twin](#-our-digital-twin)
 - [Virtual wind tunnel](#-virtual-wind-tunnel)
@@ -54,6 +57,66 @@ It is designed for two audiences at once: **students and professors** who want r
 - [Architecture](#-architecture)
 - [Roadmap](#-roadmap)
 - [References](#-references) · [Licensing](#-licensing) · [Citing](#-citing) · [Author](#-author)
+
+---
+
+## 🖥 The app
+
+What exists today (all of it runs in the browser, no server):
+
+- **Engine** (`src/core`, MIT): flat-Earth 6-DOF rigid-body equations of motion, 12 states, RK4 at 200 Hz; GTM T2 aero tables, engine thrust model, NASA default mass / inertia / CG and an 800 ft atmosphere (adapter in the NASA zone `data/gtm-nasa/`).
+- **Analysis**: level-flight Newton trim, numerical linearisation (12 × 12 central differences, then the 4 × 4 longitudinal model $x=[V,\alpha,q,\theta]$, $u=\delta_e$), modal decomposition, pure-mode initial conditions, Ackermann pitch SAS ($A\to A-BK$) and a 1−cos vertical gust.
+- **Six lessons** computed live from the engine, a **3-D wind-tunnel scene** (model on a pitch gimbal at the CG, nose to the left, schematic smoke) and a **free-flight view** for the phugoid.
+- **Widgets**: s-plane with ζ rays, eigenvector bars, time plots, equation card, elevator inspector, controller diagram, presenter dock, drawer, keyboard shortcuts (`?`), URL state.
+
+> [!IMPORTANT]
+> **Known limitations of this first version:** lateral-directional trim is not modelled (the nonlinear runs freeze the lateral states); engine spool lag is not modelled (throttle is held at trim); the engine runs on the main thread (no Web Worker yet); the elevator hinge sign has **not** been verified in a large-deflection render; and the smoke is a schematic surrogate, not CFD. Full list: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
+### App screenshots
+
+Captured headlessly from the built app at 1920 × 1080 by [`tools/shoot.mjs`](tools/shoot.mjs). **These are the real UI** (light theme); the dark mock-ups further down are earlier design previews.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/01-menu.png" alt="App screenshot: lesson menu"/></td>
+<td width="50%"><img src="docs/screenshots/02-L1-trim.png" alt="App screenshot: Lesson 1, trim and state space"/></td>
+</tr>
+<tr>
+<td><sub><b>App screenshot</b> — lesson menu.</sub></td>
+<td><sub><b>App screenshot</b> — Lesson 1, the trimmed model in the tunnel.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/03-L2-splane.png" alt="App screenshot: Lesson 2, the s-plane with short-period and phugoid poles"/></td>
+<td><img src="docs/screenshots/04-L3-pure-sp.png" alt="App screenshot: Lesson 3, pure short-period excitation"/></td>
+</tr>
+<tr>
+<td><sub><b>App screenshot</b> — Lesson 2, eigenvalues on the s-plane.</sub></td>
+<td><sub><b>App screenshot</b> — Lesson 3, pure short-period start (linear model).</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/05-L3-phugoid-free.png" alt="App screenshot: Lesson 3, pure phugoid in the free-flight view"/></td>
+<td><img src="docs/screenshots/06-L4-modal.png" alt="App screenshot: Lesson 4, modal decomposition with short-period and phugoid ghosts"/></td>
+</tr>
+<tr>
+<td><sub><b>App screenshot</b> — Lesson 3, pure phugoid in the free-flight view (altitude axis stretched, aircraft not to scale).</sub></td>
+<td><sub><b>App screenshot</b> — Lesson 4, modal decomposition with SP / PH ghosts.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/08-L6-gust-chase.png" alt="App screenshot: Lesson 6, vertical gust response in the chase camera"/></td>
+</tr>
+<tr>
+<td colspan="2"><sub><b>App screenshot</b> — Lesson 6, 1−cos gust, chase camera.</sub></td>
+</tr>
+</table>
+
+### App screenshot vs design preview
+
+| Label used in this README | What it is | Numbers shown |
+|---|---|---|
+| **App screenshot** | captured from the running app (`docs/screenshots/`) | computed by the engine; **unvalidated** |
+| **Design preview** | Blender concept render, animation or UI mock-up (`docs/assets/`) made before the app existed | illustrative only (from an early rough script); **superseded** by the app's numbers |
+
+The design previews use a dark control-room theme and a slightly different layout; the built app is lighter and simpler. Both are kept on purpose: the previews document the original design intent.
 
 ---
 
