@@ -7,7 +7,7 @@
 
 Repository: https://github.com/nasa/GTM_DesignSim
 Commit: 9717143270144aca1f5d38d7c24c0fce678d1589 (2019-08-22)
-Retrieved: _pending (files are added in M2)_
+Retrieved: 2026-12-11 by sahandrb (copied from a clean clone of the reference commit; sha256 verified)
 Files are byte-identical to the originals (verify with `certutil -hashfile <file> SHA256` on Windows).
 
 Important: mark `data/gtm-nasa/source/** -text` in `.gitattributes`, so Git on Windows never converts line endings (that would change the `.m` file hash).

@@ -1,0 +1,527 @@
+{
+ "source_mat_sha256": "7f34845a54bcecdd788f91226b6be6b386612b3cb691a42538854b4c49466f5c",
+ "ver": "Polynominal Fit Aero database (unlimited distribution), Version 0.2 with damage",
+ "converter": "1.0",
+ "order": "C (row-major, last index fastest)",
+ "dtype": "float64-le",
+ "tables": [
+  {
+   "name": "C6_bas",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -5.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0
+     ]
+    },
+    {
+     "name": "beta",
+     "unit": "deg",
+     "breakpoints": [
+      -45.0,
+      -40.0,
+      -35.0,
+      -30.0,
+      -25.0,
+      -20.0,
+      -15.0,
+      -12.0,
+      -10.0,
+      -8.0,
+      -6.0,
+      -4.0,
+      -2.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0
+     ]
+    }
+   ],
+   "outputs": [
+    "CX",
+    "CY",
+    "CZ",
+    "Cl",
+    "Cm",
+    "Cn"
+   ],
+   "shape": [
+    32,
+    27,
+    6
+   ],
+   "offset": 0,
+   "length": 5184,
+   "doc": "Dimensions are [alpha_vec] x [beta_vec] x [CX CY CZ Cl Cm Cn]"
+  },
+  {
+   "name": "dC3_sym",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -5.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0
+     ]
+    },
+    {
+     "name": "beta",
+     "unit": "deg",
+     "breakpoints": [
+      -45.0,
+      -40.0,
+      -35.0,
+      -30.0,
+      -25.0,
+      -20.0,
+      -15.0,
+      -12.0,
+      -10.0,
+      -8.0,
+      -6.0,
+      -4.0,
+      -2.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0
+     ]
+    }
+   ],
+   "outputs": [
+    "CY",
+    "Cl",
+    "Cn"
+   ],
+   "shape": [
+    32,
+    27,
+    3
+   ],
+   "offset": 5184,
+   "length": 2592,
+   "doc": "Dimensions are [alpha_vec] x [beta_vec] x [CY Cl Cn]"
+  },
+  {
+   "name": "dC3_ele",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -5.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0
+     ]
+    },
+    {
+     "name": "beta",
+     "unit": "deg",
+     "breakpoints": [
+      -45.0,
+      -40.0,
+      -35.0,
+      -30.0,
+      -25.0,
+      -20.0,
+      -15.0,
+      -12.0,
+      -10.0,
+      -8.0,
+      -6.0,
+      -4.0,
+      -2.0,
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0
+     ]
+    },
+    {
+     "name": "stab",
+     "unit": "deg",
+     "breakpoints": [
+      -12.0,
+      -8.0,
+      0.0,
+      4.0
+     ]
+    },
+    {
+     "name": "elev",
+     "unit": "deg",
+     "breakpoints": [
+      -30.0,
+      -20.0,
+      -10.0,
+      0.0,
+      10.0,
+      20.0
+     ]
+    }
+   ],
+   "outputs": [
+    "CX",
+    "CZ",
+    "Cm"
+   ],
+   "shape": [
+    32,
+    27,
+    4,
+    6,
+    3
+   ],
+   "offset": 7776,
+   "length": 62208,
+   "doc": "Dimensions are: [alpha_vec] x [beta_vec] x  [stab_vec] x [elev_vec] x [CX CZ Cm]"
+  },
+  {
+   "name": "dC3_q",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -30.0,
+      -25.0,
+      -20.0,
+      -15.0,
+      -10.0,
+      -5.0,
+      0.0,
+      4.0,
+      8.0,
+      10.0,
+      12.0,
+      14.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0
+     ]
+    },
+    {
+     "name": "qhat",
+     "unit": "nondim",
+     "breakpoints": [
+      -0.0075,
+      -0.005,
+      -0.0038,
+      -0.0032,
+      -0.0025,
+      -0.0016,
+      -0.0013,
+      0.0,
+      0.0013,
+      0.0016,
+      0.0025,
+      0.0032,
+      0.0038,
+      0.005,
+      0.0075
+     ]
+    }
+   ],
+   "outputs": [
+    "CX",
+    "CZ",
+    "Cm"
+   ],
+   "shape": [
+    24,
+    15,
+    3
+   ],
+   "offset": 69984,
+   "length": 1080,
+   "doc": "qhat is normalized pitch rate,=q_osc*c/v^2; outputs are dCX,dCZ,dCm"
+  },
+  {
+   "name": "dC3_p",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -10.0,
+      -5.0,
+      0.0,
+      4.0,
+      8.0,
+      10.0,
+      12.0,
+      14.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      60.0,
+      70.0,
+      80.0,
+      90.0
+     ]
+    },
+    {
+     "name": "phat",
+     "unit": "nondim",
+     "breakpoints": [
+      -0.107,
+      -0.075,
+      -0.056,
+      -0.038,
+      -0.027,
+      -0.019,
+      -0.009,
+      0.0,
+      0.009,
+      0.019,
+      0.027,
+      0.038,
+      0.056,
+      0.075,
+      0.107
+     ]
+    }
+   ],
+   "outputs": [
+    "CY",
+    "Cl",
+    "Cn"
+   ],
+   "shape": [
+    24,
+    15,
+    3
+   ],
+   "offset": 71064,
+   "length": 1080,
+   "doc": "phat is normalized roll rate,=p_osc*b/v^2; outputs are dCY,dCl,dCn"
+  },
+  {
+   "name": "dC3_r",
+   "dims": [
+    {
+     "name": "alpha",
+     "unit": "deg",
+     "breakpoints": [
+      -30.0,
+      -25.0,
+      -20.0,
+      -15.0,
+      -10.0,
+      -5.0,
+      0.0,
+      4.0,
+      8.0,
+      10.0,
+      12.0,
+      14.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      60.0
+     ]
+    },
+    {
+     "name": "rhat",
+     "unit": "nondim",
+     "breakpoints": [
+      -0.112,
+      -0.075,
+      -0.056,
+      -0.038,
+      -0.028,
+      -0.019,
+      -0.009,
+      0.0,
+      0.009,
+      0.019,
+      0.028,
+      0.038,
+      0.056,
+      0.075,
+      0.112
+     ]
+    }
+   ],
+   "outputs": [
+    "CY",
+    "Cl",
+    "Cn"
+   ],
+   "shape": [
+    25,
+    15,
+    3
+   ],
+   "offset": 72144,
+   "length": 1125,
+   "doc": "rhat is normalized yaw rate,=r_osc*b/v^2; outputs are dCY,dCl,dCn"
+  }
+ ],
+ "excluded": {
+  "dC6_damage": "damage cases out of scope",
+  "dC6_ail": "lateral controls deferred (MVP is longitudinal)",
+  "dC6_rud": "lateral controls deferred",
+  "dC6_spo": "spoilers deferred",
+  "dC3_flp": "flaps deferred",
+  "dC3_lgr": "gear deferred",
+  "dC6_w": "rotary-balance term is zero on the omega=0 path used for p=r=0 (hykal case 3); deferred",
+  "flaps": "flaps deferred"
+ },
+ "notes": [
+  "dC3_q doc says qhat = q_osc*c/v^2, but the Simulink hykal block uses c/(2*V_kts*1.689 ft/s/kt).",
+  "NASA AeroTable spreadsheet lists dC3_q outputs as [Cy,Cl,Cn]; the .mat doc and the Simulink wiring use dCX,dCZ,dCm.",
+  "Main tables use linear extrapolation; rate tables (dC3_p/q/r) clip at the grid edge (Simulink extrapMethod)."
+ ],
+ "bin_sha256": "2ba2525279cd50ae4645705689b72f758e7d516405b4c07f595a3ef5f5aecf46"
+}

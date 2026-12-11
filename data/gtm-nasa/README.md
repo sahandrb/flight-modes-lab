@@ -15,6 +15,7 @@ Model notes: GTM = AirSTAR T2, a 5.5 % dynamically scaled twin-jet transport res
 Aero data cover α −5°…85° and β ±45° (`C6_bas` breakpoints); lessons use α ≲ 8°.
 Flight Modes Lab is independent and not endorsed by NASA.
 
-> **Current state (December 2026):** only the legal scaffolding is here. The NASA original files,
-> converted tables, adapter and golden outputs are added in milestones M1–M3
-> (see `docs/phases/`). Nothing from NASA has been modified yet.
+> **Current state (December 2026):** `source/`, `tools/`, `generated/` and `adapter/` are present and used by the app.
+> `golden/` does **not** exist yet: it needs a MATLAB run of NASA `trimgtm`/`linmodel` (phase M1, pending).
+> In its place, `validation/` at the repository root holds an independent Python re-implementation and comparison tables.
+
