@@ -530,3 +530,14 @@ If this project helps your teaching or research, please cite it via [`CITATION.c
 ## 🤝 Contributing
 
 Physics discrepancies are the most valuable contribution: if a number disagrees with NASA's model or a textbook, please open a [physics-discrepancy issue](../../issues/new?template=physics_discrepancy.yml). See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [architecture decision records](docs/adr/README.md).
+
+---
+
+## 👤 Author
+
+**Sahand** — MSc student in Aerospace Engineering (Flight Dynamics and Control), University of Tehran.
+Interests: flight dynamics, flight control, state estimation, simulation and AI for aerospace.
+
+GitHub: [@sahandrb](https://github.com/sahandrb)
+
+<sub>Flight Modes Lab is a personal educational project. It is not affiliated with or endorsed by NASA or the University of Tehran.</sub>
