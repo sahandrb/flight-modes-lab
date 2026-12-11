@@ -41,3 +41,4 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .sources .close{position:sticky;top:0;float:right}.sources table{border-collapse:collapse;font-size:18px;margin:6px 0}.sources td,.sources th{border:1px solid #d3d5d7;padding:2px 8px}
 .sources tr.mis td{background:#f3ece6}.notice{white-space:pre-wrap;font-size:17px;background:#fff;border:1px solid var(--line);padding:10px}
 .lbl3d{font-size:18px;color:#3A3F44;white-space:nowrap;font-family:"Segoe UI",system-ui,sans-serif}.lbl3d.small{font-size:16px;color:#5a5f64}
+.latTrim{left:14px;bottom:118px;max-width:1000px;font-size:20px}.ex1{left:14px;top:12px;font-size:18px;max-width:600px}.ex1 td,.ex1 th{padding:1px 10px;text-align:right;font-variant-numeric:tabular-nums}.ex1 th{text-align:left;font-weight:400}

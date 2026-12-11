@@ -7,6 +7,7 @@ import { SceneCanvas } from '../scene/Scene';
 import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInspector, ControllerDiagram, useTick } from './widgets';
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
+import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -20,7 +21,7 @@ function recompute() {
   setTimeout(() => {
     const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex });
     clock.t = 0;
-    useUI.getState().set({ data, computing: false, scene: data.viewHint === 'free' ? 'free' : 'tunnel', showEq: !!data.showEquation });
+    useUI.getState().set({ data, computing: false, scene: data.viewHint === 'free' ? 'free' : 'tunnel', showEq: !!data.showEquation, ...(data.lat?.camHint ? { cam: data.lat.camHint } : !data.lat && ['rear', 'top'].includes(useUI.getState().cam) ? { cam: 'side' as const } : {}) });
     writeHash();
   }, 0);
 }
@@ -36,7 +37,7 @@ function readHash() {
   if (!m) return false;
   const q = new URLSearchParams(m[3] ?? '');
   const cg = Number(q.get('cg')); const ci = CG_STEPS.findIndex((c) => Math.abs(c - cg) < 1e-6);
-  useUI.getState().set({ menu: false, lesson: Math.min(5, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: q.get('cam') === 'chase' ? 'chase' : 'side', fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1' });
+  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1' });
   return true;
 }
 
@@ -52,8 +53,8 @@ function onKey(e: KeyboardEvent) {
   const L = LESSONS[s.lesson];
   const k = e.key;
   if (s.menu) {
-    if (k === 'ArrowRight' || k === 'ArrowDown') set({ lesson: (s.lesson + 1) % 6 });
-    else if (k === 'ArrowLeft' || k === 'ArrowUp') set({ lesson: (s.lesson + 5) % 6 });
+    if (k === 'ArrowRight' || k === 'ArrowDown') set({ lesson: (s.lesson + 1) % LESSONS.length });
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') set({ lesson: (s.lesson + LESSONS.length - 1) % LESSONS.length });
     else if (k === 'Enter') go(s.lesson, 0);
     return;
   }
@@ -73,6 +74,8 @@ function onKey(e: KeyboardEvent) {
   else if (k === 't' || k === 'T') set({ scene: s.scene === 'tunnel' ? 'free' : 'tunnel' });
   else if (k === '1') set({ cam: 'side', view: 'room' });
   else if (k === '2') set({ cam: 'chase', view: 'room' });
+  else if (k === '3' && s.data?.lat) set({ cam: 'top', view: 'room' });
+  else if (k === '4' && s.data?.lat) set({ cam: 'rear', view: 'room' });
   else if (k === 'c' || k === 'C') { set({ sas: !s.sas }); recompute(); }
   else if (k === 'g' || k === 'G') { if (s.lesson === 5) { clock.t = 0; set({ playing: true }); } }
   else if (k === 'd' || k === 'D') set({ drawer: !s.drawer });
@@ -94,7 +97,7 @@ function TopBar() {
   const eff = pb?.autoRate ? base * (1 + 9 * Math.min(1, Math.max(0, (clock.t - 6) / 4))) : base;
   return (
     <div className="topbar">
-      <div className="tb-l"><b>Flight Modes Lab</b>{!s.menu && !s.sources && <> · Lesson {L.n}/6 — {L.title} · step {s.step + 1}/{L.steps.length}</>}</div>
+      <div className="tb-l"><b>Flight Modes Lab</b>{!s.menu && !s.sources && <> · Lesson {L.n}/{LESSONS.length} — {L.title} · step {s.step + 1}/{L.steps.length}</>}</div>
       <div className="tb-r">
         {!s.menu && !s.sources && <span className="badge">×{eff.toFixed(eff < 1 ? 2 : 0)} {s.playing ? '▶' : '⏸'}</span>}
         {s.fullScale && <span className="badge">≈ full-scale time (Froude ×{(Math.sqrt(1 / 0.055)).toFixed(3)})</span>}
@@ -112,10 +115,13 @@ function Monitor() {
   return (
     <div className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
       <SceneCanvas />
-      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE'}</div>
-      {s.scene === 'tunnel' && s.smoke && <div className="smokelbl">schematic flow, not CFD <span className="muted">(potential-flow surrogate, lift deflection ×3)</span></div>}
-      {s.scene === 'tunnel' && <div className="gimbal">pitch gimbal at CG ({d.point.cond.cgPctMac.toFixed(2)} % MAC) · freestream horizontal</div>}
-      <Readouts d={d} />
+      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : d.lat ? ({ rear: 'CAM 4 · REAR VIEW', top: 'CAM 3 · TOP VIEW', side: 'CAM 1 · SIDE', chase: 'CAM 2 · CHASE' } as const)[s.cam] : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE'}</div>
+      {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl">schematic flow, not CFD <span className="muted">(potential-flow surrogate, lift deflection ×3)</span></div>}
+      {d.lat && <div className="gimbal">free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale</div>}
+      {!d.lat && s.scene === 'tunnel' && <div className="gimbal">pitch gimbal at CG ({d.point.cond.cgPctMac.toFixed(2)} % MAC) · freestream horizontal</div>}
+      {d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
+      {d.lat && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
+      {d.lat?.showExample1 && <Example1Card d={d} />}
       {(st.predict) && <div className="card predict"><b>Predict:</b> {st.predict}</div>}
       {st.answer && <div className="card answer"><b>Answer:</b> {st.answer}</div>}
       {st.takeaway && <div className="card takeaway">{st.takeaway}</div>}
@@ -141,7 +147,7 @@ function Dock() {
     <div className="dock">
       {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
       {b('−', '[', 'slower ([)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', ']', 'faster (])')}
-      {b('1', '1', 'side camera')}{b('2', '2', 'chase camera')}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
+      {b('1', '1', 'side camera')}{b('2', '2', 'chase camera')}{s.data?.lat && <>{b('3', '3', 'top view')}{b('4', '4', 'rear view')}</>}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
       {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b('SAS ' + (s.sas ? 'on' : 'off'), 'c', 'C')}{b('drawer', 'd', 'D')}{b('?', '?', 'shortcuts')}
     </div>
   );
@@ -181,7 +187,7 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['Esc', 'leave tunnel / close']];
+  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['Esc', 'leave tunnel / close']];
   return <div className="card help"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table></div>;
 }
 
@@ -207,7 +213,7 @@ export function App() {
         {ready && !s.sources && s.menu && <Menu />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></div>}
+          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
           <Drawer />
           <Dock />
           {s.help && <Help />}

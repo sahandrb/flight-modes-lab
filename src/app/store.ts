@@ -9,7 +9,7 @@ export type Scene = 'tunnel' | 'free';
 export interface UIState {
   lesson: number; step: number; // 0-based
   menu: boolean; sources: boolean;
-  view: View; scene: Scene; cam: 'side' | 'chase';
+  view: View; scene: Scene; cam: 'side' | 'chase' | 'rear' | 'top';
   sas: boolean; cgIndex: number; fullScale: boolean;
   showEq: boolean; showACard: boolean; drawer: boolean; drawerTab: string; inspector: boolean; help: boolean; focus: boolean;
   ghostSP: boolean; ghostPH: boolean; smoke: boolean; axes: boolean; rec: boolean;

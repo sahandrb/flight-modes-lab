@@ -1,6 +1,9 @@
 // MIT — the six MVP lessons. Every number shown comes from the engine (Lab); only lesson *settings*
 // (pulse size, gust size, CG steps, targets) are defined here.
-import type { Lab, LinPoint, SasDesign } from '../core/lab';
+import type { Lab, LinPoint, SasDesign, LatPoint } from '../core/lab';
+import type { LatTrace, SurfaceCmd } from '../core/lat';
+import { trimFull } from '../core/trim';
+import { lateralModel, latModes } from '../core/linear';
 import { LESSON_CONDITION, PULSE, GUST, CG_STEPS } from '../core/lab';
 import type { Mode } from '../core/linear';
 import type { Trace } from '../core/sim';
@@ -19,6 +22,10 @@ export interface StepData {
   point: LinPoint; poles: Mode[]; polesCl?: Mode[]; poleTrail?: { cg: number; modes: Mode[] }[];
   sasDesign?: SasDesign; playback: Playback; trimCompare?: LinPoint; showEquation?: boolean; showController?: boolean; viewHint?: 'tunnel' | 'free';
   ghostsAvailable?: boolean;
+  lat?: LatData; // lateral-directional lessons (7–8)
+}
+export interface LatData {
+  point: LatPoint; trace: LatTrace; label: string; camHint?: 'rear' | 'top' | 'side'; showExample1?: boolean;
 }
 export interface Step { title: string; text: string; predict?: string; answer?: string; takeaway?: string; compute: (c: StepCtx) => StepData }
 export interface Lesson { n: number; title: string; promise: string; minutes: string; steps: Step[] }
@@ -61,6 +68,9 @@ const pt = (c: StepCtx, extra: Partial<typeof LESSON_CONDITION> = {}) => {
   const p = c.lab.point({ ...LESSON_CONDITION, ...extra }); (p as any).__lab = c.lab; return p;
 };
 const sasFor = (c: StepCtx, p: LinPoint) => c.lab.sas(p, 0.7, 1.0);
+
+export const RUD_DOUBLET: SurfaceCmd = { kind: 'doublet', ampDeg: 1, widthS: 0.5, t0: 0.5 };
+export const AIL_STEP: SurfaceCmd = { kind: 'step', ampDeg: 1, widthS: 2, t0: 0.5 };
 
 export const LESSONS: Lesson[] = [
   {
@@ -132,4 +142,65 @@ export const LESSONS: Lesson[] = [
       } },
     ],
   },
+  {
+    n: 7, title: 'Lateral trim and the Dutch roll', promise: 'Yaw and roll are coupled: the nose wags and the wings rock.', minutes: '≈ 3 min',
+    steps: [
+      { title: 'Full trim', text: 'Straight, level flight with β = 0 (NASA trimgtm defaults): the solver now also finds the aileron, rudder and bank angle. The aileron trims out the rolling moment from NASA’s lateral CG offset (0.14 in left) times the lift.', compute: (c) => latStep(c, staticLat, 'trim (static)', 'rear') },
+      { title: 'Predict', text: `A ${RUD_DOUBLET.ampDeg}° rudder doublet (${RUD_DOUBLET.widthS} s each way).`, predict: 'After the doublet, does the nose simply swing back, or does it wag?', compute: (c) => latStep(c, staticLat, 'trim (static)', 'top') },
+      { title: 'Rudder doublet', text: 'Nonlinear 6-DOF, all states free. Watch β and r oscillate together while the wings rock (p, φ). Top view: the nose wags about the flight path.', answer: 'It wags: that is the Dutch roll.', compute: (c) => latStep(c, (lab, p) => lab.latRun(p, { duration: 12, rudder: RUD_DOUBLET }), 'nonlinear 6-DOF, rudder doublet', 'top') },
+      { title: 'Rear view', text: 'Same run from behind: the roll part of the Dutch roll is large on this model (|p| ≈ 2 |r|). The eigenvector bars show it: β, r̂ and p̂ in fixed ratios with fixed phase.', takeaway: 'The Dutch roll is one complex pole pair: yaw and roll oscillate together.', compute: (c) => latStep(c, (lab, p) => lab.latRun(p, { duration: 12, rudder: RUD_DOUBLET }), 'nonlinear 6-DOF, rudder doublet', 'rear') },
+      { title: 'NASA Example-1 check', text: 'NASA’s own example: trim at α = 3°, 1° doublets of 0.5 s on elevator (2 s), rudder (7 s) and aileron (12 s). The card compares our peaks with values read by eye from NASA example_plots.pdf p.1. Unvalidated: MATLAB run pending.', compute: (c) => example1Step(c) },
+    ],
+  },
+  {
+    n: 8, title: 'Roll subsidence and the spiral', promise: 'Two real poles: one fast, one very slow.', minutes: '≈ 3 min',
+    steps: [
+      { title: 'Predict', text: `Hold ${AIL_STEP.ampDeg}° of aileron for ${AIL_STEP.widthS} s.`, predict: 'Does the roll rate keep growing while the aileron is held?', compute: (c) => latStep(c, staticLat, 'trim (static)', 'rear') },
+      { title: 'Aileron step', text: 'Roll damping balances the aileron moment almost at once: p settles to a steady value within a few tenths of a second. The time constant is the roll-subsidence pole.', answer: 'No: p levels off (roll subsidence).', compute: (c) => latStep(c, (lab, p) => lab.latRun(p, { duration: 6, aileron: AIL_STEP }), 'nonlinear 6-DOF, aileron step', 'rear') },
+      { title: 'Hands off at 10° bank', text: 'Start at 10° bank with controls at trim and let go. The slow spiral pole decides whether the bank creeps back (stable) or grows (unstable). Top view shows the turning ground track (schematic scale).', compute: (c) => latStep(c, (lab, p) => lab.latRun(p, { duration: 60, x0Delta: { phiRad: 10 * D2R } }), 'nonlinear 6-DOF, released at φ₀ = 10°', 'top', true) },
+      { title: 'Three lateral modes', text: 'Dutch roll (complex pair), roll subsidence (fast real pole) and spiral (slow real pole, close to the origin). At this condition the spiral is weakly stable.', takeaway: 'Lateral motion = Dutch roll + roll subsidence + spiral, read straight off the s-plane.', compute: (c) => latStep(c, (lab, p) => lab.latRun(p, { duration: 60, x0Delta: { phiRad: 10 * D2R } }), 'nonlinear 6-DOF, released at φ₀ = 10°', 'rear', true) },
+    ],
+  },
 ];
+
+// ---------------- lateral helpers ----------------
+/** NASA example_plots.pdf p.1 (Example-1, nonlinear 'Simulation' curves), read by eye; see validation/COMPARISON_LAT.md. */
+export const NASA_EX1 = [
+  { label: 'elevator doublet: q max [deg/s]', nasa: 10.0, key: 'qmax' }, { label: 'elevator doublet: q min [deg/s]', nasa: -5.8, key: 'qmin' },
+  { label: 'rudder doublet: r max [deg/s]', nasa: 9.8, key: 'rmax' }, { label: 'rudder doublet: r min [deg/s]', nasa: -9.7, key: 'rmin' },
+  { label: 'rudder doublet: p max [deg/s]', nasa: 22.0, key: 'pmax' }, { label: 'aileron doublet: p min [deg/s]', nasa: -8.5, key: 'pamin' },
+] as const;
+
+type LatRunFn = (lab: Lab, p: LatPoint) => LatTrace;
+function staticLat(_lab: Lab, p: LatPoint): LatTrace {
+  const t = Float64Array.from([0, 4]), f = (v: number) => new Float64Array(2).fill(v), tr = p.trim;
+  return { t, beta: f(0), p: f(0), r: f(0), phi: f(tr.phiDeg), psi: f(0), V: f(tr.V), alpha: f(tr.alphaDeg), q: f(0), theta: f(tr.thetaDeg), da: f(tr.da), dr: f(tr.dr), de: f(tr.de),
+    h: f(tr.x[11]), xN: Float64Array.from([0, tr.V * 4]), yE: f(0), ub: f(tr.x[0]), vb: f(0), wb: f(tr.x[2]) };
+}
+/** Longitudinal playback view of a lateral trace (drives the shared clock, timecode and longitudinal readouts). */
+function lonFromLat(lp: LinPoint, tr: LatTrace, label: string): Playback {
+  const n = tr.t.length;
+  return { label, t: tr.t, alpha: tr.alpha, theta: tr.theta, q: tr.q, V: tr.V, de: tr.de, h: tr.h, xN: tr.xN, wg: new Float64Array(n), deFb: new Float64Array(n), sat: new Uint8Array(n), CL: new Float64Array(n).fill(trimCL(lp)) };
+}
+function latStep(c: StepCtx, run: LatRunFn, label: string, cam: 'rear' | 'top' | 'side', autoRate = false): StepData {
+  const lp = pt(c), p = c.lab.latPoint(LESSON_CONDITION);
+  const trace = run(c.lab, p);
+  const pb = lonFromLat(lp, trace, label); pb.autoRate = autoRate;
+  return { point: lp, poles: lp.modes, playback: pb, lat: { point: p, trace, label, camHint: cam } };
+}
+let ex1Cache: { p: LatPoint; trace: LatTrace } | null = null;
+function example1Step(c: StepCtx): StepData {
+  const lp = pt(c);
+  if (!ex1Cache) {
+    const eom = lp.eom;
+    // NASA example1.m: trimgtm(alpha = 3, gamma = 0) → find V by bisection on the full trim
+    let lo = 45, hi = 55, t = trimFull(eom, { V: 50 });
+    for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; t = trimFull(eom, { V: mid }); if (t.alphaDeg > 3) lo = mid; else hi = mid; }
+    const L = lateralModel(eom, t.x, { de: t.de, thr: t.thr, da: t.da, dr: t.dr });
+    const p: LatPoint = { cond: { V0: t.V, cgPctMac: LESSON_CONDITION.cgPctMac }, trim: t, A: L.A4, B: L.B4, modes: latModes(L.A4), eom };
+    const trace = c.lab.latRun(p, { duration: 15, elevator: { kind: 'doublet', ampDeg: 1, widthS: 0.5, t0: 2 }, rudder: { kind: 'doublet', ampDeg: 1, widthS: 0.5, t0: 7 }, aileron: { kind: 'doublet', ampDeg: 1, widthS: 0.5, t0: 12 } });
+    ex1Cache = { p, trace };
+  }
+  const pb = lonFromLat(lp, ex1Cache.trace, 'nonlinear 6-DOF, NASA Example-1 sequence (α = 3°)');
+  return { point: lp, poles: lp.modes, playback: pb, lat: { point: ex1Cache.p, trace: ex1Cache.trace, label: pb.label, camHint: 'rear', showExample1: true } };
+}

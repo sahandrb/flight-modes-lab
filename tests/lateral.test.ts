@@ -55,3 +55,27 @@ describe('lateral-directional engine vs independent Python reference', () => {
     for (const m of p.modes) expect(m.re).toBeLessThan(0);
   });
 });
+
+describe('lateral lessons (acceptance)', () => {
+  const lab = new Lab((cg) => gtm(cg));
+  const p = lab.latPoint({ V0: 45, cgPctMac: 21.99 });
+  it('L8 aileron step: p levels off within ~3 roll time constants (roll subsidence)', () => {
+    const tau = p.modes.find((m) => m.name === 'ROLL')!.tau;
+    const tr = lab.latRun(p, { duration: 3, aileron: { kind: 'step', ampDeg: 1, widthS: 2, t0: 0.5 } });
+    const at = (t: number) => tr.p[tr.t.findIndex((x) => x >= t)];
+    expect(Math.abs(at(0.5 + 3 * tau) - at(1.5)) / Math.abs(at(1.5))).toBeLessThan(0.15);
+    expect(at(1.5)).toBeLessThan(0); // +da (right aileron TE down) rolls left, as in NASA Example-1
+  });
+  it('L8 hands-off bank: stable spiral → |phi| decays', () => {
+    const tr = lab.latRun(p, { duration: 40, x0Delta: { phiRad: 10 * Math.PI / 180 } });
+    expect(Math.abs(tr.phi[tr.phi.length - 1])).toBeLessThan(5);
+    expect(p.modes.find((m) => m.name === 'SPIRAL')!.re).toBeLessThan(0);
+  });
+  it('L7 rudder doublet: r oscillates at the Dutch-roll period', () => {
+    const tr = lab.latRun(p, { duration: 8, rudder: { kind: 'doublet', ampDeg: 1, widthS: 0.5, t0: 0.5 } });
+    const peaks: number[] = [];
+    for (let i = 1; i < tr.t.length - 1; i++) if (tr.t[i] > 1.5 && tr.r[i] > tr.r[i - 1] && tr.r[i] >= tr.r[i + 1] && tr.r[i] > 0.2) peaks.push(tr.t[i]);
+    const T = p.modes.find((m) => m.name === 'DR')!.period;
+    expect(Math.abs((peaks[2] - peaks[0]) / 2 - T) / T).toBeLessThan(0.08);
+  });
+});
