@@ -192,8 +192,10 @@ export function App() {
   useEffect(() => {
     loadLab().then(() => { setReady(true); if (readHash() && !useUI.getState().sources) recompute(); });
     window.addEventListener('keydown', onKey);
+    const onHash = () => { if (getLab() && readHash() && !useUI.getState().sources) recompute(); };
+    window.addEventListener('hashchange', onHash);
     (window as any).__fml = { useUI, clock, go };
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onHash); };
   }, []);
   void params;
   return (

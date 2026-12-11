@@ -18,7 +18,7 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .steptext{position:absolute;left:12px;right:200px;bottom:110px;display:none}
 .trimcmp{left:14px;top:200px}.trimcmp td,.trimcmp th,.acard td,.acard th,.help th,.help td{padding:2px 12px;text-align:right;font-variant-numeric:tabular-nums}
 .eq{left:14px;top:300px}.acard{left:14px;top:420px;font-size:19px}
-.inspector{right:200px;top:50px;width:320px}.ctl{left:14px;top:520px}
+.inspector{right:200px;top:50px;width:320px}.ctl{left:14px;top:170px}
 .help{left:50%;top:120px;transform:translateX(-50%);z-index:20}
 .computing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:8px 16px;border:1px solid var(--line)}
 .right{position:absolute;left:1214px;top:84px;width:660px;height:880px;display:flex;flex-direction:column;gap:8px}
@@ -27,7 +27,7 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .tip{position:absolute;left:10px;top:34px;background:#fff;border:1px solid var(--line);padding:4px 8px;font-size:19px;z-index:5}
 .svgtxt{font-size:20px;font-weight:600}.svgsmall{font-size:17px;fill:#4a4f54}
 .eigrow{display:flex;gap:8px}
-.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:48px;height:44px;display:flex;gap:6px;align-items:center;background:rgba(214,216,218,.92);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.dock{position:absolute;left:623px;transform:translateX(-50%);bottom:48px;height:44px;display:flex;gap:6px;align-items:center;background:rgba(214,216,218,.92);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
 .dock button,.drawer button,.sources .close{font:inherit;font-size:19px;background:#fafafa;border:1px solid #b9bcbf;border-radius:4px;padding:2px 10px;cursor:pointer;color:var(--ink)}
 .rate{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .drawer{position:absolute;left:48px;right:48px;bottom:100px;height:150px;background:#f4f4f4;border:1px solid var(--line);border-radius:6px;padding:8px 14px;z-index:8}

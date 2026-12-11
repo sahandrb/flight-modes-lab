@@ -169,7 +169,17 @@ function FreeScene() {
   const ac = useRef<THREE.Group>(null), vel = useRef<THREE.Group>(null);
   const deRef = useRef(0);
   const path = useMemo(() => new THREE.BufferGeometry(), []);
-  const SX = 1 / 60, SY = 0.25; // horizontal compressed ×1/60, vertical 0.25 scene-units per metre
+  const data = useUI((st) => st.data);
+  // horizontal compressed 1:60; vertical scale chosen so the whole Δh history fits (shown on screen)
+  const SX = 1 / 60;
+  const { SY, ticks } = useMemo(() => {
+    const pb = data?.playback; const h0 = pb?.h[0] ?? 0;
+    const m = pb ? Math.max(1, ...Array.from(pb.h, (h) => Math.abs(h - h0))) : 4;
+    const step = [1, 2, 5, 10, 20, 50].find((st) => m / st <= 2.5) ?? 50;
+    const top = Math.ceil(m / step) * step;
+    const t: number[] = []; for (let v = -top; v <= top + 1e-9; v += step) t.push(v);
+    return { SY: 1.7 / top, ticks: t };
+  }, [data]);
   useFrame(() => {
     const d = useUI.getState().data; if (!d) return;
     const pb = d.playback, s = sampleAt(pb, clock.t), h0 = pb.h[0];
@@ -182,19 +192,18 @@ function FreeScene() {
     for (let k = 0; k < n; k++) { arr[3 * k] = (s.xN - pb.xN[k]) * SX; arr[3 * k + 1] = (pb.h[k] - h0) * SY; arr[3 * k + 2] = -0.1; }
     path.setAttribute('position', new THREE.BufferAttribute(arr, 3)); path.computeBoundingSphere();
   });
-  const ticks = [-4, -2, 0, 2, 4];
   return (
     <>
       <mesh position={[0, 0, -3]}><planeGeometry args={[40, 20]} /><meshBasicMaterial color="#e9eaeb" /></mesh>
-      <Line points={[[-12, -1.6, -2.9], [12, -1.6, -2.9]]} color="#9aa0a5" lineWidth={1} />
-      <Html position={[5.2, -1.5, -2.9]} className="lbl3d small">horizon (schematic)</Html>
+      <Line points={[[-12, 0, -0.6], [12, 0, -0.6]]} color="#b5b9bc" lineWidth={1} dashed dashSize={0.1} gapSize={0.08} />
+      <Html position={[2.2, -0.05, -0.6]} className="lbl3d small">trim altitude (800 ft)</Html>
       {ticks.map((t) => (
         <group key={t}>
-          <Line points={[[-5.4, t * SY, -0.5], [-5.2, t * SY, -0.5]]} color="#6b7075" lineWidth={1} />
-          <Html position={[-5.75, t * SY, -0.5]} center className="lbl3d small">{t > 0 ? `+${t}` : t} m</Html>
+          <Line points={[[-2.95, t * SY, -0.5], [-2.75, t * SY, -0.5]]} color="#6b7075" lineWidth={1} />
+          <Html position={[-3.2, t * SY, -0.5]} center className="lbl3d small">{t > 0 ? `+${t}` : t} m</Html>
         </group>
       ))}
-      <Html position={[-5.5, 1.35, -0.5]} className="lbl3d small">Δh (true scale ×0.25) · horizontal compressed 1:60</Html>
+      <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed 1:60 · aircraft size not to scale</Html>
       <primitive object={new THREE.Line(path, new THREE.LineBasicMaterial({ color: PH }))} />
       <group ref={ac} scale={0.55}><Aircraft deRef={deRef} /></group>
       <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#3A3F44" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>

@@ -55,7 +55,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   );
 }
 function niceTicks(R: number) {
-  const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5].find((s) => R / s <= 5) ?? 5;
+  const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((s) => R / s <= 6) ?? 100;
   const t: number[] = []; for (let v = step; v < R; v += step) t.push(+v.toFixed(3)); return t;
 }
 
@@ -115,7 +115,7 @@ function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: num
       <text x={L} y={17} className="svgsmall">{title}</text>
       <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#fafafa" stroke="#c9ccce" />
       {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#e3e5e6" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
-      {[0, ...tt].map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
+      {[0, ...tt].filter((t) => X(t) < w - Rr - 44).map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
       <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? 's ≈ full-scale' : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
@@ -216,12 +216,12 @@ export function ControllerDiagram({ d }: { d: StepData }) {
       <svg width={560} height={120}>
         <g className="svgsmall" fill="none" stroke={CTL} strokeWidth={1.5}>
           <text x={8} y={50} stroke="none" fill={CTL}>r = 0</text>
-          <line x1={60} y1={45} x2={100} y2={45} /><circle cx={112} cy={45} r={12} /><text x={106} y={50} stroke="none" fill={CTL}>Σ</text>
-          <line x1={124} y1={45} x2={200} y2={45} /><text x={130} y={36} stroke="none" fill={CTL}>−K·Δx = {fmt(s.deFb, 2)}°</text>
-          <rect x={200} y={25} width={150} height={40} /><text x={215} y={50} stroke="none" fill={CTL}>aircraft (6-DOF)</text>
+          <line x1={60} y1={45} x2={100} y2={45} /><circle cx={112} cy={45} r={12} style={{ fill: "none" }} /><text x={106} y={50} stroke="none" fill={CTL}>Σ</text>
+          <line x1={124} y1={45} x2={200} y2={45} /><text x={60} y={16} stroke="none" fill={CTL}>δe − δe_trim = −K·Δx = {fmt(s.deFb, 2)}°</text>
+          <rect x={200} y={25} width={150} height={40} style={{ fill: "none" }} /><text x={215} y={50} stroke="none" fill={CTL}>aircraft (6-DOF)</text>
           <line x1={350} y1={45} x2={430} y2={45} /><text x={360} y={36} stroke="none" fill={CTL}>x</text>
           <line x1={430} y1={45} x2={430} y2={95} /><line x1={430} y1={95} x2={330} y2={95} strokeDasharray={sas ? undefined : '5 4'} />
-          <rect x={230} y={80} width={100} height={30} strokeDasharray={sas ? undefined : '5 4'} /><text x={273} y={100} stroke="none" fill={CTL}>K</text>
+          <rect x={230} y={80} width={100} height={30} style={{ fill: "none" }} strokeDasharray={sas ? undefined : '5 4'} /><text x={273} y={100} stroke="none" fill={CTL}>K</text>
           <line x1={230} y1={95} x2={112} y2={95} strokeDasharray={sas ? undefined : '5 4'} /><line x1={112} y1={95} x2={112} y2={57} strokeDasharray={sas ? undefined : '5 4'} /><text x={118} y={75} stroke="none" fill={CTL}>−</text>
         </g>
       </svg>
