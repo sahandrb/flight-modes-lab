@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+# NASA originals must stay byte-identical (sha256 recorded in data/gtm-nasa/source/SOURCE.md)
+data/gtm-nasa/source/** -text
+
+# binary assets
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.mp4  binary
+*.glb  binary
+*.blend binary
+*.mat  binary
+*.bin  binary
+*.pdf  binary

@@ -1,0 +1,39 @@
+# dependencies / build output
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# test artefacts
+playwright-report/
+test-results/
+
+# Python (data/gtm-nasa/tools)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# MATLAB
+*.asv
+*.autosave
+slprj/
+*.slxc
+matlab/fml_paths.m
+matlab/out/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# local env
+.env
+.env.*
