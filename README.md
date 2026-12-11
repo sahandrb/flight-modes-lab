@@ -567,7 +567,7 @@ flowchart TB
 **Design rules**
 
 - `src/core` has no DOM, React or three.js imports (lint-enforced) → the physics is testable in Node and reusable outside the browser.
-- The engine is **aircraft-agnostic**; the GTM enters only through an adapter in the NOSA zone ([ADR-0004](docs/adr/0004-aircraft-agnostic-engine.md)). A second aircraft later is a new adapter, not a new engine.
+- The engine core is **separate from the aircraft data**: the GTM enters only through an adapter in the NOSA zone ([ADR-0004](docs/adr/0004-aircraft-agnostic-engine.md)), which keeps the MIT code free of NASA-derived files. The project is **GTM-only**; no second aircraft is planned.
 - Heavy work (trim, linearisation, trajectories) runs in a Web Worker; the 60 fps render loop never waits for it.
 - Every number on screen comes from the engine or from golden data — never hard-coded.
 
@@ -609,7 +609,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | ![planned](https://img.shields.io/badge/instructor%20kit-planned-lightgrey?style=flat-square) | **Instructor kit** | one exercise sheet + solutions per lesson |
 | ![planned](https://img.shields.io/badge/DOI-planned-lightgrey?style=flat-square) | **Zenodo DOI** | an archived, citable release |
 
-**Later phases (deliberately out of the MVP):** lateral-directional modes (Dutch roll, roll, spiral), LQR, a Kalman-filter lesson, a sandbox mode, more camera presets, a bilingual UI, and optional additional aircraft through new adapters.
+**Later phases (deliberately out of the MVP):** lateral-directional modes (Dutch roll, roll, spiral), LQR, a Kalman-filter lesson, a sandbox mode, more camera presets, and a bilingual UI. The project stays **GTM-only**.
 
 ---
 
