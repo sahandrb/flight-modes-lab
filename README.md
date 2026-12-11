@@ -390,3 +390,66 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 | **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | ⏳ planned |
 
 Estimated effort: **≈ 14.75 weeks part-time** (range 13–16) at ~15 h/week, with two advisor checkpoints — after M1 (NASA reference data) and after M4 (engine matches NASA).
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TB
+  subgraph NASA["NASA GTM_DesignSim · NOSA 1.3 (external)"]
+    MAT["T2_polynomial_aerodatabase.mat<br/>AC_baseparams_T2.m"]
+    SIM["gtm_design.slx<br/>trimgtm · linmodel"]
+  end
+
+  subgraph ZONE["data/gtm-nasa/ · NOSA 1.3 zone"]
+    CONV["tools/convert_aero.py"]
+    BIN[("generated/<br/>aero .bin + manifest<br/>params.json")]
+    ADP["adapter/<br/>GTM aero + propulsion"]
+    GOLD[("golden/<br/>sweep · probes · audit")]
+  end
+
+  subgraph CORE["src/core · MIT · framework-free"]
+    EOM["6-DOF EOM<br/>13 states · RK4 200 Hz"]
+    TRIM["trim (LM)"]
+    LIN["linearise → A₄, B₄"]
+    MODAL["modal · Ackermann K<br/>expm ZOH · 1−cos gust"]
+    SCN["scenario runner"]
+  end
+
+  subgraph WORKER["Web Worker (Comlink)"]
+    API["sim API"]
+  end
+
+  subgraph APP["src/app · React + Zustand"]
+    SCENE["3-D tunnel<br/>three.js / r3f"]
+    PLOTS["s-plane · bars · uPlot"]
+    UI["drawer · dock · lessons"]
+  end
+
+  MAT --> CONV --> BIN --> ADP --> EOM
+  SIM -. "MATLAB on author's laptop (M1)" .-> GOLD
+  EOM --> TRIM --> LIN --> MODAL --> SCN --> API
+  API --> SCENE & PLOTS & UI
+  GOLD -. "golden tests (Vitest)" .-> LIN
+  GOLD -. "validation table" .-> UI
+```
+
+**Design rules**
+
+- `src/core` has no DOM, React or three.js imports (lint-enforced) → the physics is testable in Node and reusable outside the browser.
+- The engine is **aircraft-agnostic**; the GTM enters only through an adapter in the NOSA zone ([ADR-0004](docs/adr/0004-aircraft-agnostic-engine.md)). A second aircraft later is a new adapter, not a new engine.
+- Heavy work (trim, linearisation, trajectories) runs in a Web Worker; the 60 fps render loop never waits for it.
+- Every number on screen comes from the engine or from golden data — never hard-coded.
+
+| Layer | Planned choice |
+|---|---|
+| Language / build | TypeScript (strict) + Vite, pnpm |
+| UI / state | React 18 + Zustand |
+| 3-D | three.js via @react-three/fiber + drei |
+| Plots / maths | uPlot, custom SVG, KaTeX, ml-matrix behind a `LinAlg` interface, own `expm` |
+| Integration | fixed-step RK4, Δt = 1/200 s (as NASA's sim) |
+| Tests | Vitest (unit, numeric, golden), Playwright (e2e, screenshots) |
+| Deploy | GitHub Actions → GitHub Pages |
+
+More detail: [`docs/architecture.md`](docs/architecture.md).
