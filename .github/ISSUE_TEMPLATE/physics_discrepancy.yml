@@ -1,0 +1,62 @@
+name: Physics discrepancy
+description: A number, equation, sign convention or lesson claim that disagrees with NASA's model, a paper or a textbook.
+title: "physics: "
+labels: ["physics", "validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports are the most valuable contribution to the project. Please be as quantitative as you can.
+        Reminder: renders and mock-ups in the README are *design previews* with illustrative numbers — a discrepancy
+        there is still worth reporting if the **method** or an **equation** is wrong.
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does Flight Modes Lab show or state?
+      description: Quote the number/equation and where it appears (file, lesson + step, screenshot).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What do you expect instead, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: NASA GTM_DesignSim output (trimgtm/linmodel), paper, textbook page, or a derivation.
+    validations:
+      required: true
+  - type: input
+    id: condition
+    attributes:
+      label: Flight condition
+      placeholder: "TAS 45 m/s, CG 21.99 % MAC, h = 800 ft, flaps 0"
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer seems affected?
+      options:
+        - Data / interpolation
+        - Equations of motion
+        - Trim
+        - Linearisation (A, B)
+        - Modes / eigenvectors
+        - Controller (A − BK)
+        - Gust model
+        - Scaling (5.5 % ↔ full scale)
+        - Flow visualisation (schematic)
+        - Lesson text / takeaway
+        - Not sure
+  - type: dropdown
+    id: magnitude
+    attributes:
+      label: Size of the discrepancy
+      options:
+        - "< 1 %"
+        - "1–10 %"
+        - "> 10 %"
+        - Wrong sign / qualitatively wrong
+        - Not numeric (equation or wording)

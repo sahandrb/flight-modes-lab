@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a lesson, view, control or teaching improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What teaching or engineering problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it look and behave? Keep the engineering look in mind (neutral greys, two accents, no game styling).
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - MVP (longitudinal, six lessons)
+        - Later phase (lateral modes, LQR, Kalman filter, sandbox, other aircraft)
+        - Not sure
+  - type: textarea
+    id: refs
+    attributes:
+      label: References
+      description: Papers, textbook sections or courses that support the idea.
