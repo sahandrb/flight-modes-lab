@@ -83,7 +83,7 @@ export function sandboxCompute(lab: Lab, sb: SbState): StepData {
   if (!p || errs.length) {
     // refuse: show the default lesson point, frozen, with the reasons
     const lp0 = lab.point(LESSON_CONDITION), la0 = lab.latPoint(LESSON_CONDITION), tr = staticLat(lab, la0);
-    return { point: lp0, poles: lp0.modes, playback: lonFromLat(lp0, tr, 'no run — condition refused'), lat: { point: la0, trace: tr, label: 'trim (static)', camHint: 'side' }, sandbox: res };
+    return { point: lp0, poles: lp0.modes, playback: lonFromLat(lp0, tr, 'no run — condition refused'), lat: { point: la0, trace: tr, label: 'trim (static)' }, sandbox: res };
   }
   const la: LatPoint = lab.latPoint(cond);
   const t = p.trim;
@@ -114,7 +114,7 @@ export function sandboxCompute(lab: Lab, sb: SbState): StepData {
   res.limitPct = { de: pct(tr.satE), da: pct(tr.satA), dr: pct(tr.satR) };
   res.ok = res.errors.length === 0;
   const label = `nonlinear 6-DOF · ${res.ctlNote}`;
-  return { point: p, poles: p.modes, playback: lonFromLat(p, tr, label), lat: { point: la, trace: tr, label, camHint: 'side' }, sandbox: res };
+  return { point: p, poles: p.modes, playback: lonFromLat(p, tr, label), lat: { point: la, trace: tr, label }, sandbox: res };
 }
 
 export const SANDBOX_N = 12;

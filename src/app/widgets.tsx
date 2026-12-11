@@ -125,7 +125,7 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
       <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? 's ≈ full-scale' : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
       {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#3A3F44" opacity={0.10} />))}
-      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr - 4} y={T + 14} textAnchor="end" className="svgsmall" fill="#3A3F44">shaded: {sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', ')} at limit</text>}
+      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">shaded: {sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', ')} at limit (pos./rate)</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
       <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
       <g>{legendX(series.filter((s) => s.label)).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>

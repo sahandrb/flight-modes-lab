@@ -9,6 +9,8 @@ import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
+import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
+import { SbForm, SbStatus, SbPanel } from './sbWidgets';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -20,7 +22,7 @@ function recompute() {
   const s = useUI.getState(); const L = LESSONS[s.lesson]; const st = L.steps[s.step];
   useUI.getState().set({ computing: true });
   setTimeout(() => {
-    const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex, lqrS: s.lqrS });
+    const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex, lqrS: s.lqrS, sb: s.sb });
     clock.t = 0;
     useUI.getState().set({ data, computing: false, scene: data.viewHint === 'free' ? 'free' : 'tunnel', showEq: !!data.showEquation, ...(data.lat?.camHint ? { cam: data.lat.camHint } : !data.lat && ['rear', 'top'].includes(useUI.getState().cam) ? { cam: 'side' as const } : {}) });
     writeHash();
@@ -29,7 +31,7 @@ function recompute() {
 function writeHash() {
   const s = useUI.getState();
   if (s.menu || s.sources) return;
-  const h = `#/l/${s.lesson + 1}/s/${s.step + 1}?view=${s.view}&scene=${s.scene}&cam=${s.cam}&fs=${+s.fullScale}&ctl=${+s.sas}&cg=${CG_STEPS[s.cgIndex]}`;
+  const h = `#/l/${s.lesson + 1}/s/${s.step + 1}?view=${s.view}&scene=${s.scene}&cam=${s.cam}&fs=${+s.fullScale}&ctl=${+s.sas}&cg=${CG_STEPS[s.cgIndex]}${LESSONS[s.lesson].n === SANDBOX_N ? '&' + encodeSb(s.sb).replace(/(^|&)cg=/, '$1sbcg=') : ''}`;
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 function readHash() {
@@ -38,9 +40,12 @@ function readHash() {
   if (!m) return false;
   const q = new URLSearchParams(m[3] ?? '');
   const cg = Number(q.get('cg')); const ci = CG_STEPS.findIndex((c) => Math.abs(c - cg) < 1e-6);
-  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1', lqrS: null });
+  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1', lqrS: null, sb: decodeSb(sbParams(q)) });
   return true;
 }
+
+/** sandbox CG is stored as sbcg (the lesson hash already uses cg for the lesson CG steps) */
+function sbParams(q: URLSearchParams) { const p = new URLSearchParams(q); p.set('cg', q.get('sbcg') ?? ''); return p; }
 
 function go(lesson: number, step: number) {
   const L = LESSONS[lesson]; const st = Math.max(0, Math.min(L.steps.length - 1, step));
@@ -120,10 +125,12 @@ function Monitor() {
       {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl">schematic flow, not CFD <span className="muted">(potential-flow surrogate, lift deflection ×3)</span></div>}
       {d.lat && <div className="gimbal">free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale</div>}
       {!d.lat && s.scene === 'tunnel' && <div className="gimbal">pitch gimbal at CG ({d.point.cond.cgPctMac.toFixed(2)} % MAC) · freestream horizontal</div>}
-      {d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
-      {d.lat && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
+      {d.sandbox && !d.sandbox.ok ? null : d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
+      {d.lat && !d.sandbox && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
       {d.lat?.showExample1 && <Example1Card d={d} />}
       {d.ctl && <LqrCard d={d} onChange={(v) => { useUI.getState().set({ lqrS: v }); recompute(); }} />}
+      {d.sandbox && <SbForm sb={s.sb} onChange={(sb) => { useUI.getState().set({ sb }); recompute(); }} />}
+      {d.sandbox && <SbStatus d={d} />}
       {d.kf && (d.kf.view === 'sensors' || d.kf.view === 'filter') && <KfCard />}
       {(st.predict) && <div className="card predict"><b>Predict:</b> {st.predict}</div>}
       {st.answer && <div className="card answer"><b>Answer:</b> {st.answer}</div>}
@@ -137,7 +144,7 @@ function Monitor() {
       {s.inspector && <ElevatorInspector d={d} />}
       {d.showController && <ControllerDiagram d={d} />}
       <div className="steptext"><b>{st.title}.</b> {st.text}</div>
-      {!s.rec && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
+      {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">computing (engine)…</div>}
     </div>
   );
@@ -216,7 +223,7 @@ export function App() {
         {ready && !s.sources && s.menu && <Menu />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.kf ? <KfPanel d={s.data} /> : s.data.ctl ? <><CtlSPlane d={s.data} />{s.data.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
+          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.sandbox ? <SbPanel d={s.data} /> : s.data.kf ? <KfPanel d={s.data} /> : s.data.ctl ? <><CtlSPlane d={s.data} />{s.data.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
           <Drawer />
           <Dock />
           {s.help && <Help />}

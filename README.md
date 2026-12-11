@@ -43,6 +43,16 @@ tables of NASA's open-source GTM_DesignSim.
     model-noise intensities, gyro-bias random walk, initial covariance, n_z at the CG.
   - Gains, poles, covariances and NEES are checked in `tests/ctl.test.ts` against `validation/gtm_ctl.py` (scipy).
   - Colours: LQR = control dark filled square, SAS = grey ×, KF estimate muted olive `#6B7F3A`, raw measurements light grey.
+- **Sandbox (free mode, menu tile 12)**: airspeed 20–80 m/s, altitude 0–10 000 ft, CG 15–35 % MAC (sandbox bounds, project
+  choices); step/doublet/pulse on elevator, aileron, rudder or throttle, or a 1−cos vertical gust; open loop / pitch SAS /
+  LQR (lon + lat); optional NASA 5 Hz servo lag. Shows trim, all open/closed-loop poles, mode table, mode shapes, time
+  histories and the 3-D view. The whole set-up lives in the URL (shareable). Guard rails: refuses non-converged or
+  non-finite trims and trims needing throttle outside 0–100 % or surfaces beyond their limits; warns above α 8° / 10°,
+  when the elevator table (−30…+20°) or the α/β tables are extrapolated, aft CG, altitude > 3000 ft, open-loop instability.
+- **Actuator limits in every run** (`src/core/actuators.ts`), from NASA GTM_DesignSim `GTM_T2.slx` → Actuators → servo
+  masks: first-order servo, freq = 5 Hz, rate limit RL = 300 °/s, aileron ±20°, rudder ±30° (also `trimgtm.m` bounds
+  AilLim ±20, RudLim ±30, ThrLim 0–100 %). Position and rate limits are always on; the 5 Hz lag is off in the lessons and
+  selectable in the sandbox. Plots shade intervals where a surface sits at a position or rate limit.
 - 3-D wind-tunnel test section (model on a pitch gimbal at the CG, nose left, elevator limited to ±30°,
   smoke lines are a *schematic potential-flow surrogate, not CFD*) and a free-flight view for the phugoid.
 - S-plane with ζ rays, eigenvector bars, time plots, presenter dock, drawer, keyboard shortcuts (press `?`).
@@ -77,7 +87,8 @@ NOSA 1.3 licence; changes are recorded in `data/gtm-nasa/CHANGELOG-MODIFICATIONS
 
 - All lessons now use the full trim (aileron/rudder trimmed, roll free). The longitudinal lessons still hold the lateral states at trim in their nonlinear runs. Difference to the old wings-level trim at 45 m/s: Δα = −0.007°, Δδe = −0.052° (COMPARISON.md §D).
 - KF: inertial α and the vertical gust are only weakly separable from these sensors (no inertial velocity/position input); the filter shows this honestly rather than hiding it.
-- LQR: actuator rate limits and sensor noise are not in the LQR runs (only the ±30° elevator clamp); lateral surface limits are not clamped.
+- Elevator limit is ±30° by project decision (`trimgtm.m` EleLim). NASA's elevator servo mask allows only −30…+20°, and the elevator aero table also ends at +20°: deflections above +20° trailing-edge-down are extrapolated (the sandbox warns).
+- Servo lag is off in lessons 1–11 (Example-1 replay and lesson numbers unchanged); sensor noise is not fed to SAS/LQR (lesson 11 is open-loop estimation only).
 - Rotary-balance table extrapolation is assumed to clip (library PreLookup block not traced).
 - Engine spool lag not modelled; throttle is held at trim.
 - Linearisation at table breakpoints: central differences; NASA's scheme may be one-sided (see COMPARISON.md §B).

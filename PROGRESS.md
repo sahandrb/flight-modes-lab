@@ -23,6 +23,9 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 | Phase 2 / chunk 2: full trim for longitudinal lessons | DONE | `Lab.point` uses `trimFull`; lateral residual −0.574 rad/s² → 1e-14; COMPARISON.md §D |
 | Phase 2 / chunk 2: LQR | DONE (unvalidated vs MATLAB) | `src/core/ctl.ts` CARE; lessons 9 (longitudinal, sliders, SAS comparison, cost J) and 10 (lateral); gains match scipy to ~1e-8 (COMPARISON_CTL.md §A) |
 | Phase 2 / chunk 2: Kalman filter | DONE (unvalidated vs MATLAB) | `src/core/kf.ts`; NASA NoiseParams_T2.m sensor σ; lesson 11 (5 steps); steady-state σ vs scipy DARE ~1e-9; MC NEES 5.90 (TS) / 6.03 (Python) vs 6 |
+| Phase 2 / chunk 3: actuator limits | DONE | NASA servo masks (5 Hz, 300 °/s, aileron ±20°, rudder ±30°), elevator ±30° (decision; NASA servo +20/−30 flagged); saturation shading on plots |
+| Phase 2 / chunk 3: layout fixes | DONE | L10 weights card top-left (rear view clear), L11 unmodelled-bias step plots estimate−truth ±2σ, sensor card only on steps 1–2, legend spacing |
+| Phase 2 / chunk 3: sandbox | DONE (unvalidated vs MATLAB) | `src/app/sandbox.ts`, `sbWidgets.tsx`; URL state; guard rails; `tests/sandbox.test.ts` (round-trip, refusal); screenshots 20–22 |
 | Push to `develop` | NOT DONE | no git credentials on the build box; the GitHub connector has no file-push tool |
 
 ## Deviations from the spec
@@ -35,7 +38,8 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 ## TODO
 - MATLAB golden run (NASA trimgtm/linmodel at 45 m/s and 33.5 m/s) and comparison — **validation pending**.
 - Web Worker; Playwright end-to-end tests; deployment.
-- Remaining roadmap: sandbox, bilingual Persian/English UI. (Second aircraft removed from the roadmap — GTM only.)
+- Remaining roadmap: bilingual Persian/English UI; Playwright end-to-end tests; deploy. (Second aircraft removed from the roadmap — GTM only.)
 - Lateral: washout yaw damper (classic r-feedback) lesson; lateral modal decomposition/ghosts; trace the linmodel aileron sign; MATLAB `example1.m` run to replace by-eye readings.
 - Decide licence/attribution for `public/models/gtm_t2.glb` (own build, flagged for review).
 - KF: EKF on the nonlinear model; baro-altitude / inertial velocity aiding to separate α and gust; accelerometer placement (NASA sensor position) instead of CG.
+- Sandbox: sweep/trim-map view; climb/turn trims (γ, turn rate); sensor noise and KF in the loop.

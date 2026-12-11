@@ -48,3 +48,9 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .sliders{display:grid;grid-template-columns:1fr;gap:0;margin:4px 0}.sliders label{display:grid;grid-template-columns:44px 1fr 50px;align-items:center;gap:8px}.sliders input{accent-color:#3A3F44}.sliders .v{text-align:right;font-variant-numeric:tabular-nums}
 .kfc code{font-size:16px}
 .lqr.top{top:12px;bottom:auto}
+/* sandbox */
+.sbform{left:14px;top:12px;font-size:16px;width:380px;padding:6px 12px}.sbh{cursor:pointer}.sbgrid{display:grid;gap:3px;margin-top:4px}
+.sbgrid label{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:8px}.sbgrid input[type=number],.sbgrid select{font:inherit;font-size:15px;padding:1px 4px;border:1px solid var(--line);background:#fff;width:100%;box-sizing:border-box}
+.sbstatus{left:14px;bottom:76px;font-size:16px;max-width:1000px;padding:6px 12px}.sbstatus.refused{border-left-color:#8b2e2e}.sberr{color:#8b2e2e;font-weight:600}.sbwarn{color:#3A3F44}.sbstatus a{text-decoration:underline;cursor:pointer}
+.sbtabs{display:flex;gap:6px;align-items:center}.sbtabs button{font:inherit;font-size:16px;padding:2px 10px;border:1px solid var(--line);background:#f4f4f4;cursor:pointer}.sbtabs button.on{background:#3A3F44;color:#fff}
+.sbmodes table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}.sbmodes th,.sbmodes td{padding:0 4px;text-align:right}.sbmodes th:first-child{text-align:left}.sbshapes{display:flex;flex-direction:column;gap:4px;max-height:290px;overflow:hidden}
