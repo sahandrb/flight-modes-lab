@@ -325,3 +325,26 @@ Eigenvector *shapes* are shown as bars over $(\Delta V/V_0,\ \alpha,\ q\bar c/2V
 - **Predict.** *Which mode is still moving after 3 seconds?*
 - **Watch.** Two ghost aircraft — an orange SP ghost and a teal PH ghost — each move with their own modal part; the time plots split into SP + PH and the sum overlays the total exactly (linear model).
 - **Takeaway.** *Any motion is a sum of modes, each with its own shape and rhythm.*
+
+### Lesson 5 — Stability augmentation: A → A − BK
+
+<p align="center"><img src="docs/assets/lessons/05-sas.jpg" width="880" alt="Lesson 5 mock-up: switching on feedback moves the short-period poles"/></p>
+
+**Idea.** Feedback rewrites the dynamics matrix. With state feedback $\delta_e = \delta_{e,\text{trim}} - K\,\Delta x$,
+
+$$
+\dot{x} = (A - BK)\,x,
+\qquad
+K = \begin{bmatrix}0 & 0 & 0 & 1\end{bmatrix}\mathcal{C}^{-1}\,\phi_d(A)
+\quad\text{(Ackermann)},
+\qquad
+\mathcal{C} = \begin{bmatrix}B & AB & A^2B & A^3B\end{bmatrix}
+$$
+
+The planned default places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $\omega_{n,\text{SP}}$ and leaves the phugoid where it was. The mock-up shows the simplest special case, a **pitch damper** $\delta_e = -K_q\,q$, to build intuition before the full design.
+
+- **Predict.** *With feedback on, will the elevator move more or less after the same pulse?*
+- **Watch.** Press `C`: poles animate from ○ (open loop) to × (closed loop); the controller block diagram shows live signals; the elevator gauge shows the extra feedback activity.
+- **Takeaway.** *Feedback rewrites the A matrix — the poles go where we place them.*
+
+<sub>Known mock-up artefact: a stray horizontal orange line in the s-plane panel of this image. It is an image-composition error, not a property of the design.</sub>
