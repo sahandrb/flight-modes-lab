@@ -1,7 +1,9 @@
 // MIT — the "lab": computes everything a lesson step needs from the engine (no hard-coded physics).
 import type { VehicleModel } from './vehicle';
 import { makeEom, type Eom } from './eom';
-import { trimLevel, type TrimResult } from './trim';
+import { trimLevel, trimFull, type TrimResult, type FullTrimResult } from './trim';
+import { lateralModel, latModes, type LatMode } from './linear';
+import { simulateLateral, type LatRun, type LatTrace } from './lat';
 import { longitudinal, modes, ackermann, closedLoop, type Mode, type M4 } from './linear';
 import { simulateNonlinear, modalFreeResponse, pureModeIC, simulateLinear, type Trace, type ElevatorCmd, type Gust } from './sim';
 import { D2R } from './units';
@@ -10,10 +12,14 @@ export interface Condition { V0: number; cgPctMac: number }
 export interface LinPoint {
   cond: Condition; trim: TrimResult; A: M4; B: number[]; Bg: number[]; modes: Mode[]; eom: Eom;
 }
+export interface LatPoint {
+  cond: Condition; trim: FullTrimResult; A: M4; B: number[][]; modes: LatMode[]; eom: Eom;
+}
 export interface SasDesign { K: number[]; targets: { re: number; im: number }[]; Acl: M4; modesCl: Mode[]; zetaTarget: number; wnTarget: number }
 
 export class Lab {
   private cache = new Map<string, LinPoint>();
+  private latCache = new Map<string, LatPoint>();
   constructor(private vehicleFactory: (cgPctMac: number) => VehicleModel) {}
 
   point(c: Condition): LinPoint {
@@ -25,6 +31,18 @@ export class Lab {
     const p: LinPoint = { cond: c, trim, A: L.A4, B: L.B4, Bg: L.Bg4, modes: modes(L.A4), eom };
     this.cache.set(key, p); return p;
   }
+
+  /** Full trim (NASA trimgtm defaults: β = 0, γ = 0, φ free; aileron & rudder trimmed) and lateral model. */
+  latPoint(c: Condition): LatPoint {
+    const key = `${c.V0.toFixed(6)}|${c.cgPctMac.toFixed(4)}`;
+    const hit = this.latCache.get(key); if (hit) return hit;
+    const eom = this.point(c).eom;
+    const trim = trimFull(eom, { V: c.V0 });
+    const L = lateralModel(eom, trim.x, { de: trim.de, thr: trim.thr, da: trim.da, dr: trim.dr });
+    const p: LatPoint = { cond: c, trim, A: L.A4, B: L.B4, modes: latModes(L.A4), eom };
+    this.latCache.set(key, p); return p;
+  }
+  latRun(p: LatPoint, run: Omit<LatRun, 'trim'>): LatTrace { return simulateLateral(p.eom, { ...run, trim: p.trim }); }
 
   /** SAS by Ackermann: SP to (ζ, ωn) target, PH kept at open-loop position. */
   sas(p: LinPoint, zeta = 0.7, wnScale = 1.0): SasDesign {

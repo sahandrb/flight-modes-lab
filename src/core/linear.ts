@@ -100,3 +100,51 @@ export function ackermann(A: M4, B: number[], poles: { re: number; im: number }[
 export function closedLoop(A: M4, B: number[], K: number[]): M4 {
   return A.map((row, i) => row.map((a, j) => a - B[i] * K[j]));
 }
+
+/**
+ * Lateral-directional 4x4 with x = [beta, p, r, phi], u = [da, dr] (per rad), by truncation of {v, p, r, phi}
+ * of the 12-state Jacobian (NASA linmodel Xlat = [2 4 6 10]) and beta = v / V (exact at v = 0).
+ */
+export function lateralModel(eom: Eom, x0: Float64Array, u0: Inputs) {
+  const { A } = jacobians(eom, x0, u0);
+  const fp = new Float64Array(NX), fm = new Float64Array(NX);
+  const col = (key: 'da' | 'dr') => {
+    const h = 1e-4;
+    eom.f(x0, { ...u0, [key]: (u0[key] ?? 0) + h }, fp); eom.f(x0, { ...u0, [key]: (u0[key] ?? 0) - h }, fm);
+    return Array.from(fp, (v, i) => (v - fm[i]) / (2 * h) / D2R);
+  };
+  const Bda = col('da'), Bdr = col('dr');
+  const k = [1, 3, 5, 6];
+  const V = Math.hypot(x0[0], x0[1], x0[2]);
+  const s = [1 / V, 1, 1, 1];
+  const A4 = k.map((i, r) => k.map((j, c) => (A[i][j] * s[r]) / s[c]));
+  const B4 = k.map((i, r) => [Bda[i] * s[r], Bdr[i] * s[r]]);
+  return { A4, B4, A12: A };
+}
+
+export interface LatMode {
+  name: 'DR' | 'ROLL' | 'SPIRAL';
+  re: number; im: number; wn: number; zeta: number; period: number; tau: number; tHalf: number; tDouble: number;
+  vecRe: number[]; vecIm: number[]; // right eigenvector, x = [beta, p, r, phi]
+}
+
+/** Dutch roll = complex pair; roll subsidence = fastest real root; spiral = slowest real root. */
+export function latModes(A: M4): LatMode[] {
+  const { re, im, V } = eig4(A);
+  const ci = [0, 1, 2, 3].filter((i) => im[i] > 1e-9);
+  const ri = [0, 1, 2, 3].filter((i) => Math.abs(im[i]) <= 1e-9).sort((a, b) => re[a] - re[b]);
+  const out: LatMode[] = [];
+  const vec = (i: number, cplx: boolean) => {
+    // ml-matrix stores a complex pair (i, i+1) as columns Re, Im
+    const vr = V.map((row) => row[i]), vi = cplx ? V.map((row) => row[i + 1]) : [0, 0, 0, 0];
+    return { vecRe: vr, vecIm: vi };
+  };
+  if (ci.length) {
+    const i = ci[0], wn = Math.hypot(re[i], im[i]);
+    out.push({ name: 'DR', re: re[i], im: im[i], wn, zeta: -re[i] / wn, period: (2 * Math.PI) / im[i], tau: -1 / re[i], tHalf: Math.log(2) / -re[i], tDouble: NaN, ...vec(i, true) });
+  }
+  const names: ('ROLL' | 'SPIRAL')[] = ['ROLL', 'SPIRAL'];
+  ri.slice(0, 2).forEach((i, n) => out.push({ name: names[n], re: re[i], im: 0, wn: Math.abs(re[i]), zeta: 1, period: NaN, tau: -1 / re[i],
+    tHalf: re[i] < 0 ? Math.log(2) / -re[i] : NaN, tDouble: re[i] > 0 ? Math.log(2) / re[i] : NaN, ...vec(i, false) }));
+  return out;
+}

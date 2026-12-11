@@ -15,11 +15,13 @@ TABLES = [('C6_bas', ['alpha', 'beta'], ['CX', 'CY', 'CZ', 'Cl', 'Cm', 'Cn']),
           ('dC3_ele', ['alpha', 'beta', 'stab', 'elev'], ['CX', 'CZ', 'Cm']),
           ('dC3_q', ['alpha', 'qhat'], ['CX', 'CZ', 'Cm']),
           ('dC3_p', ['alpha', 'phat'], ['CY', 'Cl', 'Cn']),
-          ('dC3_r', ['alpha', 'rhat'], ['CY', 'Cl', 'Cn'])]
-EXCLUDED = {'dC6_damage': 'damage cases out of scope', 'dC6_ail': 'lateral controls deferred (MVP is longitudinal)',
-            'dC6_rud': 'lateral controls deferred', 'dC6_spo': 'spoilers deferred', 'dC3_flp': 'flaps deferred',
-            'dC3_lgr': 'gear deferred', 'dC6_w': 'rotary-balance term is zero on the omega=0 path used for p=r=0 (hykal case 3); deferred',
-            'flaps': 'flaps deferred'}
+          ('dC3_r', ['alpha', 'rhat'], ['CY', 'Cl', 'Cn']),
+          ('dC6_ail', ['alpha', 'beta', 'ail'], ['CX', 'CY', 'CZ', 'Cl', 'Cm', 'Cn']),
+          ('dC6_rud', ['alpha', 'beta', 'rud'], ['CX', 'CY', 'CZ', 'Cl', 'Cm', 'Cn']),
+          ('dC6_w', ['alpha', 'what', 'beta'], ['CX', 'CY', 'CZ', 'Cl', 'Cm', 'Cn'])]
+EXCLUDED = {'dC6_damage': 'damage cases out of scope', 
+            'dC6_spo': 'spoilers deferred', 'dC3_flp': 'flaps deferred',
+            'dC3_lgr': 'gear deferred', 'flaps': 'flaps deferred'}
 FT, SLUGFT2, LB, LBF = 0.3048, 1.3558179483314004, 0.45359237, 4.4482216152605
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -31,14 +33,15 @@ def main(out=OUT):
     os.makedirs(out, exist_ok=True)
     m = sio.loadmat(os.path.join(SRC, 'T2_polynomial_aerodatabase.mat'), struct_as_record=False, squeeze_me=True)
     blobs, off = [], 0
-    man = {'source_mat_sha256': SHA['T2_polynomial_aerodatabase.mat'], 'ver': m['ver'], 'converter': '1.0',
+    man = {'source_mat_sha256': SHA['T2_polynomial_aerodatabase.mat'], 'ver': m['ver'], 'converter': '1.1',
                           'order': 'C (row-major, last index fastest)', 'dtype': 'float64-le', 'tables': [], 'excluded': EXCLUDED,
                           'notes': ['dC3_q doc says qhat = q_osc*c/v^2, but the Simulink hykal block uses c/(2*V_kts*1.689 ft/s/kt).',
                                     'NASA AeroTable spreadsheet lists dC3_q outputs as [Cy,Cl,Cn]; the .mat doc and the Simulink wiring use dCX,dCZ,dCm.',
-                                    'Main tables use linear extrapolation; rate tables (dC3_p/q/r) clip at the grid edge (Simulink extrapMethod).']}
+                                    'Main tables use linear extrapolation; rate tables (dC3_p/q/r) clip at the grid edge (Simulink extrapMethod).',
+                                    'dC6_ail is the RIGHT aileron only (left = NegateLateral * T(alpha,-beta,AILL)); dC6_rud covers negative rudder only (mirrored for positive); dC6_w is the rotary-balance table, omega_hat saturated to +-0.5 (assumed clip, PreLookup library block).']}
     for name, axes, outs in TABLES:
         t = m[name]; data = np.ascontiguousarray(t.data, dtype='<f8')
-        dims = [{'name': a, 'unit': ('deg' if a in ('alpha', 'beta', 'stab', 'elev') else 'nondim'),
+        dims = [{'name': a, 'unit': ('deg' if a in ('alpha', 'beta', 'stab', 'elev', 'ail', 'rud') else 'nondim'),
                  'breakpoints': [float(v) for v in np.asarray(getattr(t, a), float)]} for a in axes]
         assert list(data.shape) == [len(d['breakpoints']) for d in dims] + [len(outs)], name
         man['tables'].append({'name': name, 'dims': dims, 'outputs': outs, 'shape': list(data.shape), 'offset': off, 'length': int(data.size),
