@@ -520,3 +520,13 @@ This repository has **clearly separated licence zones**:
 
 Wording used everywhere: *“based on data from NASA's Generic Transport Model (GTM_DesignSim, LAR-17625-1)”*.
 **Flight Modes Lab is an independent educational project. It is not affiliated with or endorsed by NASA**, and no NASA logo is used as project branding. See [`NOTICE.md`](NOTICE.md) and [ADR-0003](docs/adr/0003-nosa-licence-zone.md). *(This is a conservative engineering choice, not legal advice.)*
+
+---
+
+## 📝 Citing
+
+If this project helps your teaching or research, please cite it via [`CITATION.cff`](CITATION.cff) (GitHub shows a “Cite this repository” button). A Zenodo DOI is **planned** for the first release.
+
+## 🤝 Contributing
+
+Physics discrepancies are the most valuable contribution: if a number disagrees with NASA's model or a textbook, please open a [physics-discrepancy issue](../../issues/new?template=physics_discrepancy.yml). See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [architecture decision records](docs/adr/README.md).
