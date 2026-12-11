@@ -54,3 +54,46 @@ It is designed for two audiences at once: **students and professors** who want r
 - [Architecture](#-architecture)
 - [Roadmap](#-roadmap)
 - [References](#-references) · [Licensing](#-licensing) · [Citing](#-citing) · [Author](#-author)
+
+---
+
+## ✈ The real aircraft: NASA AirSTAR GTM T2
+
+<p align="center">
+  <img src="docs/assets/nasa/airstar-t2-mobile-ops-station.jpg" width="880" alt="NASA's AirSTAR GTM T2 subscale jet transport model on the tarmac in front of the AirSTAR Mobile Operations Station truck"/>
+  <br/><sub>The AirSTAR GTM T2, a 5.5 % dynamically scaled, remotely piloted twin-jet transport model, with the AirSTAR Mobile Operations Station. <b>Credit: NASA/Sean Smith</b> (NASA, <a href="https://www.nasa.gov/aeronautics/airstar-for-the-sake-of-pilots-and-passengers/">“AirSTAR: For the Sake of Pilots and Passengers”</a>, 2013).</sub>
+</p>
+
+The **Generic Transport Model (GTM)** is a NASA Langley Research Center research configuration representative of a twin-engine, swept-wing commercial transport. It was flown as part of **AirSTAR** (*Airborne Subscale Transport Aircraft Research*), a testbed built to study flight **beyond the normal envelope** — stall, upset and loss of control — conditions that are too dangerous to explore with full-scale manned aircraft [[J04](#ref-j04), [J05](#ref-j05)].
+
+| | GTM T2 (AirSTAR) |
+|---|---|
+| Scale | 5.5 % **dynamically scaled** twin-jet transport [[J04](#ref-j04)] |
+| Wingspan | 82 in (≈ 2.08 m) [[NASA GTM_DesignSim](https://github.com/nasa/GTM_DesignSim)] |
+| Propulsion | two small turbojets |
+| Piloting | remotely piloted from a mobile ground station with synthetic vision [[C11](#ref-c11)] |
+| Research use | upset modelling, damage-tolerant and adaptive control laws; 58 research flights in 2010–2011 evaluating 10 control laws ([NASA, 2013](https://www.nasa.gov/aeronautics/airstar-for-the-sake-of-pilots-and-passengers/)) |
+| Public model | **GTM_DesignSim** (LAR-17625-1), a MATLAB/Simulink simulation with the aerodynamic database, released by NASA under NOSA 1.3 |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/nasa/LRC-2013-00796.jpg" alt="GTM wind-tunnel model on a ventral sting in the NASA Langley 12-Foot Low-Speed Tunnel, a technician adjusting the roll mechanism"/></td>
+<td width="50%"><img src="docs/assets/nasa/LRC-2013-00797.jpg" alt="Close-up of the dark GTM wind-tunnel model tail and its bent ventral sting in the tunnel"/></td>
+</tr>
+<tr>
+<td><sub>GTM wind-tunnel model on a ventral sting in the Langley 12-Foot Low-Speed Tunnel, roll-angle positioning. <b>NASA photo LRC-2013-00796</b>, Lee Pollard (NASA Image and Video Library).</sub></td>
+<td><sub>Aft fuselage, tail and the ventral sting. <b>NASA photo LRC-2013-00797</b>, Lee Pollard (NASA Image and Video Library).</sub></td>
+</tr>
+<tr>
+<td><img src="docs/assets/nasa/LRC-2013-00799.jpg" alt="Fluorescent tufts on the upper surface of the GTM wind-tunnel model wing"/></td>
+<td><img src="docs/assets/nasa/airstar-pilot-station.jpg" alt="NASA research pilot flying the AirSTAR model from the mobile control station with synthetic-vision displays"/></td>
+</tr>
+<tr>
+<td><sub>Fluorescent tufts on the wing — real flow visualisation, the idea our schematic smoke lines echo. <b>NASA photo LRC-2013-00799</b>, Lee Pollard.</sub></td>
+<td><sub>Research pilot Dan Murri flies AirSTAR from the mobile station; flight test director Kevin Cunningham looks on. <b>Credit: NASA/Sean Smith</b> (<a href="https://archive.org/details/466197main_IOTW-airstar">NASA image, 2010</a>).</sub></td>
+</tr>
+</table>
+
+**Why the GTM for this project?** It is one of very few aircraft with a *complete, public, research-grade* dynamic model — aerodynamic tables over α −5…85° and β ±45°, mass properties, and NASA's own trim and linearisation scripts to check against — and it is unambiguously **civil**. See [ADR-0001](docs/adr/0001-gtm-as-reference-aircraft.md).
+
+> NASA photographs are used under NASA's media usage guidelines (generally not subject to copyright in the United States). Their use here does **not** imply endorsement by NASA. Full credits: [`docs/assets/nasa/CREDITS.md`](docs/assets/nasa/CREDITS.md).
