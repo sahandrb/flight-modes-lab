@@ -368,3 +368,25 @@ In the engine the gust enters **only through the air-relative velocity** (no inj
 - **Predict.** *Will a short vertical gust wake up the short period, the phugoid, or both?*
 - **Watch.** Press `G`: the gust visibly travels along the smoke lines and kicks them; both modes respond. Then switch the SAS on and replay the same gust — off (light) vs on (dark).
 - **Takeaway.** *A disturbance wakes up the same modes; the controller decides how long they last.*
+
+---
+
+## 🧱 Phases as super-projects
+
+The build is split into eleven milestones. Each one is a self-contained engineering project with its own goal, method, equations, deliverables and a hard **definition of done** — and each has its own page in [`docs/phases/`](docs/phases/README.md).
+
+| | Phase | What it delivers | Key idea | Status |
+|---|---|---|---|---|
+| **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ⏳ planned |
+| **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | ⏳ planned |
+| **M2** | [Aero database conversion](docs/phases/M2-data-conversion.md) | bit-reproducible `.bin` + manifest | exact doubles → 1e-12 lookups | ⏳ planned |
+| **M3** | [6-DOF EOM + aero build-up](docs/phases/M3-eom-aero.md) | 13-state nonlinear model in TypeScript | rebuilt from papers, not copied | ⏳ planned |
+| **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ matching NASA | golden tolerances (SP λ within 1 %) | ⏳ planned |
+| **M5** | [Modal analysis, SAS, gust](docs/phases/M5-modal-sas-gust.md) | eigen-structure, $A-BK$, 1−cos gust, worker | exact ZOH via `expm` | ⏳ planned |
+| **M6** | [s-plane & plots](docs/phases/M6-plots-splane.md) | lab-report-grade 2-D widgets | two accents, units everywhere | ⏳ planned |
+| **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, hinge-true elevator, smoke | calm engineering look | 🎨 visual design done (renders above) · code planned |
+| **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | control room / enter tunnel / free flight | one key per action, URL state | ⏳ planned |
+| **M9** | [Six lessons](docs/phases/M9-lessons.md) | Predict → watch → takeaway | physics claims as tests | 📝 specified (mock-ups above) · code planned |
+| **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | ⏳ planned |
+
+Estimated effort: **≈ 14.75 weeks part-time** (range 13–16) at ~15 h/week, with two advisor checkpoints — after M1 (NASA reference data) and after M4 (engine matches NASA).
