@@ -1,6 +1,6 @@
 # M3 — 6-DOF equations of motion and aero build-up
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~2.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M1, M2
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~2.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M1, M2
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -50,6 +50,15 @@ with $\hat q = q\bar c/(2V)$ for the rate derivatives and $x = [u, v, w, p, q, r
 ## Risks and how they are handled
 
 - Hidden Simulink details (extrapolation mode, sign of moment transfer) → resolved by the M1 audit before coding.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- `src/core/eom.ts` (flat-Earth 6-DOF, **12 states**: u v w p q r φ θ ψ xN yE h) and the GTM adapter `data/gtm-nasa/adapter/gtm.ts` (aero, propulsion, mass).
+- The plan said 13 states; no separate engine state was built (engine lag is not modelled, throttle is held at trim).
+- Matches the independent Python reference (A₄ to 1e-5 relative in `tests/engine.test.ts`); **not** compared with NASA's MATLAB model.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M3). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>

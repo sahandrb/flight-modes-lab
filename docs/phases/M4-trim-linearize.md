@@ -1,6 +1,6 @@
 # M4 — Trim and numerical linearisation — matching NASA
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M3
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M3
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -45,6 +45,15 @@ Golden tolerances: trim α 0.05°, δe 0.10°, throttle 0.5 %-pt; A₄ entries 2
 ## Risks and how they are handled
 
 - Model differences (flat vs NASA Earth model; truncated actuator/engine states) documented rather than tuned away.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- Newton trim (residual < 1e-11), 12-state central-difference linearisation (h = 1e-5(1+|x|)) and the 4 × 4 longitudinal model with (u, w) → (V, α).
+- Lesson point 45 m/s: α 3.932°, δe 1.607°, SP −3.335 ± 6.948 j, phugoid 24.41 s, ζ 0.103 — **unvalidated**.
+- Open: central differences average the two sides at table breakpoints; NASA's scheme may be one-sided (six flagged mismatches, see README).
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M4). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>
