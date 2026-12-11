@@ -132,9 +132,11 @@ Reading: with the paper’s own polynomial coefficients our equations reproduce 
 
 V₀ = 45 m/s TAS, 800 ft, CG 21.99 % MAC: α = 3.932°, δe = 1.607°, throttle = 34.84 %, SP λ = -3.335 ± 6.948j (ζ = 0.433, 1.227 Hz), PH period = 24.41 s (ζ = 0.103).
 
-SAS (Ackermann, ζ_SP = 0.7, same ω_n, PH kept): K = [0.0007708, 0.207, -0.07948, 0.0008831] (units rad/(m/s), rad/rad, rad/(rad/s), rad/rad).
+SAS (Ackermann, ζ_SP = 0.7, same ω_n, PH kept): K = [0.000771, 0.2073, -0.07949, 0.0008813] (units rad/(m/s), rad/rad, rad/(rad/s), rad/rad).
 
-Untrimmed lateral residual at this point (v̇, ṗ, ṙ) = (-0.00041, -0.574, -0.0327) SI — NASA trims these with aileron/rudder, which this MVP does not model; the nonlinear runs freeze the lateral states.
+Since chunk 2 the lessons use the **full trim** (NASA trimgtm defaults β = 0, γ = 0, φ free): α = 3.925°, δe = 1.556°, throttle = 34.71 %, δa = -0.499°, δr = -0.003°, φ = -0.019°. Open-loop SP -3.336 ± 6.950j (ζ 0.433), PH period 24.40 s (ζ 0.103). Difference to the wings-level row above: Δα = -0.0068°, Δδe = -0.0516°, Δζ_SP = +0.0000 — small, as expected for a 0.5° aileron trim.
+
+Remaining lateral residual at the lesson point (v̇, ṗ, ṙ) = (1.4e-14, -2.3e-14, -1.4e-14) SI (was −0.574 rad/s² in ṗ before the full trim).
 
 Previous rough numbers at 33.5 m/s (α 6.57°, δe −0.71°, SP −2.64 ± 4.45j) came from an earlier simplified script (22.5 kg, no thrust/CG offsets) and are **superseded** by row tas_33.5 above.
 

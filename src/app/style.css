@@ -35,9 +35,37 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .menu{position:absolute;left:48px;right:48px;top:84px;bottom:48px;padding:30px 40px}
 .menu h1{font-size:54px;margin:0}.sub{font-size:26px;color:var(--mute);margin-bottom:34px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.tile{display:flex;gap:18px;background:#f8f8f8;border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer}
-.tile.sel{border-color:#3A3F44;box-shadow:inset 4px 0 0 #3A3F44}.tile .n{font-size:44px;color:#8a8f94;width:40px}
+.tile.sel{border-color:#3A3F44;box-shadow:inset 4px 0 0 #3A3F44}.tile .n{font-size:44px;color:#8a8f94;min-width:56px}
 .menufoot{position:absolute;bottom:0;left:40px;right:40px;color:var(--mute);font-size:20px}.menufoot a{color:var(--ink);text-decoration:underline;cursor:pointer}
 .sources{position:absolute;left:48px;right:48px;top:84px;bottom:30px;overflow:auto;padding:10px 30px;background:#f7f7f7;border:1px solid var(--line)}
 .sources .close{position:sticky;top:0;float:right}.sources table{border-collapse:collapse;font-size:18px;margin:6px 0}.sources td,.sources th{border:1px solid #d3d5d7;padding:2px 8px}
 .sources tr.mis td{background:#f3ece6}.notice{white-space:pre-wrap;font-size:17px;background:#fff;border:1px solid var(--line);padding:10px}
 .lbl3d{font-size:18px;color:#3A3F44;white-space:nowrap;font-family:"Segoe UI",system-ui,sans-serif}.lbl3d.small{font-size:16px;color:#5a5f64}
+.latTrim{left:14px;bottom:118px;max-width:1000px;font-size:20px}.ex1{left:14px;top:12px;font-size:18px;max-width:600px}.ex1 td,.ex1 th{padding:1px 10px;text-align:right;font-variant-numeric:tabular-nums}.ex1 th{text-align:left;font-weight:400}
+
+/* LQR / KF cards (lessons 9–11) */
+.lqr,.kfc{left:14px;bottom:76px;font-size:16px;width:410px;padding:6px 12px}.kfc{width:430px;font-size:15px}.kfc .small{font-size:14px}.lqr .small{font-size:14px}.lqr table,.kfc table{margin:4px 0}.lqr td,.lqr th,.kfc td,.kfc th{padding:1px 8px;text-align:right;font-variant-numeric:tabular-nums}.kfc th{text-align:left;font-weight:400}
+.sliders{display:grid;grid-template-columns:1fr;gap:0;margin:4px 0}.sliders label{display:grid;grid-template-columns:44px 1fr 50px;align-items:center;gap:8px}.sliders input{accent-color:#3A3F44}.sliders .v{text-align:right;font-variant-numeric:tabular-nums}
+.kfc code{font-size:16px}
+.lqr.top{top:12px;bottom:auto}
+/* sandbox */
+.sbform{left:14px;top:12px;font-size:16px;width:380px;padding:6px 12px}.sbh{cursor:pointer}.sbgrid{display:grid;gap:3px;margin-top:4px}
+.sbgrid label{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:8px}.sbgrid input[type=number],.sbgrid select{font:inherit;font-size:15px;padding:1px 4px;border:1px solid var(--line);background:#fff;width:100%;box-sizing:border-box}
+.sbstatus{left:14px;bottom:76px;font-size:16px;max-width:1000px;padding:6px 12px}.sbstatus.refused{border-left-color:#8b2e2e}.sberr{color:#8b2e2e;font-weight:600}.sbwarn{color:#3A3F44}.sbstatus a{text-decoration:underline;cursor:pointer}
+.sbtabs{display:flex;gap:6px;align-items:center}.sbtabs button{font:inherit;font-size:16px;padding:2px 10px;border:1px solid var(--line);background:#f4f4f4;cursor:pointer}.sbtabs button.on{background:#3A3F44;color:#fff}
+.sbmodes table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}.sbmodes th,.sbmodes td{padding:0 4px;text-align:right}.sbmodes th:first-child{text-align:left}.sbshapes{display:flex;flex-direction:column;gap:4px;max-height:290px;overflow:hidden}
+/* ---- Persian (fa) UI: Vazirmatn (SIL OFL 1.1, bundled under src/assets/fonts/vazirmatn). Prose panels are RTL;
+   math, units, plots, axes, readouts and tables of numbers stay LTR. ---- */
+@font-face{font-family:Vazirmatn;src:url('../assets/fonts/vazirmatn/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('../assets/fonts/vazirmatn/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.lang-fa{font-family:Vazirmatn,"Segoe UI",system-ui,sans-serif}
+.lang-fa .prose{direction:rtl;text-align:right;unicode-bidi:isolate}
+.lang-fa .prose .katex,.lang-fa .prose svg,.lang-fa .prose code,.lang-fa .prose input,.lang-fa .prose th{direction:ltr;unicode-bidi:isolate}
+.lang-fa .help.prose th{text-align:left}
+.lang-fa .tb-l,.lang-fa .model{direction:rtl;unicode-bidi:isolate}
+.lang-fa .menu h1,.lang-fa .tabs,.lang-fa .panel-h{direction:rtl;text-align:right}
+.lang-fa .sbgrid label>span:first-child{direction:rtl}
+.lang-fa svg,.lang-fa .plot,.lang-fa .readouts,.lang-fa .sbmodes,.lang-fa .trimcmp,.lang-fa .katex{direction:ltr}
+.langbtn{margin-left:14px;font:inherit;font-size:18px;padding:2px 10px;border:1px solid var(--line);background:#fbfbfb;border-radius:3px;cursor:pointer;font-family:Vazirmatn,"Segoe UI",sans-serif}
+.fa-note{font-family:Vazirmatn,sans-serif}
+.lang-fa .badge{direction:ltr;unicode-bidi:isolate}

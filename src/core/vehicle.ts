@@ -11,7 +11,8 @@ export interface ForceMoment {
   M: number[]; // body-axis moment about the CG, N·m
   extra: Record<string, number>;
 }
-export interface Controls { de: number; thr: number } // elevator deg (+TE down), throttle %
+/** elevator deg (+TE down), throttle %, aileron deg (NASA bias convention: right aileron +TE down, left = −da), rudder deg (+TE left). */
+export interface Controls { de: number; thr: number; da?: number; dr?: number }
 export interface VehicleModel {
   name: string;
   mass: number; // kg

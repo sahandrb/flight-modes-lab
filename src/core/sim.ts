@@ -3,6 +3,7 @@ import { NX, IX, type Eom, airState } from './eom';
 import { D2R, R2D } from './units';
 import { eig4, type M4 } from './linear';
 import type { TrimResult } from './trim';
+import { ACT, servoStep } from './actuators';
 
 export const DT = 1 / 200;
 
@@ -38,10 +39,15 @@ export interface NonlinearRun {
   elevator?: ElevatorCmd; gust?: Gust; feedback?: Feedback;
   longitudinalOnly?: boolean; // freeze v,p,r,φ,ψ,yE (lateral trim with aileron/rudder not modelled)
   sampleEvery?: number;
+  deFn?: (t: number) => number; // optional extra elevator schedule [deg] (added to `elevator`)
+  servoLag?: boolean; // NASA 5 Hz first-order servo (default off; position ±30° and 300 °/s rate limits always on)
+  gustFn?: (t: number) => number; // optional extra vertical gust [m/s, up], e.g. random turbulence (added to `gust`)
+  onSample?: (t: number, x: Float64Array, de: number, windNED: [number, number, number]) => void; // called at every sample
 }
 
 /** Nonlinear 6-DOF simulation. Elevator clamps at the vehicle limit; δe is held per RK4 step (zero-order hold). */
 export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
+  const gu = (g: Gust | undefined, t: number, V: number) => gustUp(g, t, V) + (run.gustFn ? run.gustFn(t) : 0);
   const tr = run.trim, V0 = tr.V, lim = eom.veh.elevatorLimitDeg;
   const x = Float64Array.from(tr.x);
   const a0 = tr.alphaDeg * D2R;
@@ -59,9 +65,10 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
     if (lonOnly) { d[IX.v] = 0; d[IX.p] = 0; d[IX.r] = 0; d[IX.phi] = 0; d[IX.psi] = 0; d[IX.yE] = 0; }
     return d;
   };
+  let dePos = tr.de;
   const control = (t: number, xx: Float64Array) => {
-    const air = airState(xx, [0, 0, -gustUp(run.gust, t, V0)]);
-    const cmd = elevatorCmdDeg(run.elevator, t);
+    const air = airState(xx, [0, 0, -gu(run.gust, t, V0)]);
+    const cmd = elevatorCmdDeg(run.elevator, t) + (run.deFn ? run.deFn(t) : 0);
     let fb = 0;
     if (run.feedback) {
       // feedback uses inertial-frame states (sensor-free idealisation): V, α from body velocity (no gust), q, θ
@@ -70,8 +77,9 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
       fb = -run.feedback.K.reduce((s, k, i) => s + k * dx[i], 0) * R2D;
     }
     const raw = tr.de + cmd + fb;
-    const de = Math.max(-lim, Math.min(lim, raw));
-    return { de, cmd, fb, sat: raw !== de, air };
+    const sv = servoStep(dePos, raw, { lo: -lim, hi: lim, rateDegS: ACT.elevator.rateDegS }, DT, !!run.servoLag);
+    dePos = sv.y;
+    return { de: sv.y, cmd, fb, sat: sv.posSat || sv.rateSat, air };
   };
   let j = 0;
   for (let n = 0; n <= steps; n++) {
@@ -80,15 +88,16 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
     if (n % every === 0) {
       out.t[j] = t; out.V[j] = c.air.V; out.alpha[j] = c.air.alphaDeg; out.q[j] = x[4] * R2D; out.theta[j] = x[7] * R2D;
       out.de[j] = c.de; out.deCmd[j] = c.cmd; out.deFb[j] = c.fb; out.sat[j] = c.sat ? 1 : 0;
-      out.h[j] = x[11]; out.xN[j] = x[9]; out.wg[j] = gustUp(run.gust, t, V0);
-      const ax = eom.aux(x, { de: c.de, thr: tr.thr, windNED: [0, 0, -out.wg[j]] }) as any, ar = ax.alphaDeg * D2R;
+      out.h[j] = x[11]; out.xN[j] = x[9]; out.wg[j] = gu(run.gust, t, V0);
+      const ax = eom.aux(x, { de: c.de, thr: tr.thr, da: tr.da ?? 0, dr: tr.dr ?? 0, windNED: [0, 0, -out.wg[j]] }) as any, ar = ax.alphaDeg * D2R;
+      run.onSample?.(t, x, c.de, [0, 0, -out.wg[j]]);
       out.CL[j] = -ax.CZ * Math.cos(ar) + ax.CX * Math.sin(ar);
       const vd = Math.hypot(x[0], x[2]); // γ ≈ θ − α_inertial (wings level)
       out.gamma[j] = (x[7] - Math.atan2(x[2], x[0])) * R2D; void vd;
       j++;
     }
     if (n === steps) break;
-    const u = (tt: number) => ({ de: c.de, thr: tr.thr, windNED: [0, 0, -gustUp(run.gust, tt, V0)] as [number, number, number] });
+    const u = (tt: number) => ({ de: c.de, thr: tr.thr, da: tr.da ?? 0, dr: tr.dr ?? 0, windNED: [0, 0, -gu(run.gust, tt, V0)] as [number, number, number] });
     fz(x, u(t), k1);
     for (let i = 0; i < NX; i++) xs[i] = x[i] + 0.5 * DT * k1[i];
     fz(xs, u(t + DT / 2), k2);

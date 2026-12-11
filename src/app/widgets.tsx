@@ -1,4 +1,5 @@
 // MIT — 2-D engineering widgets: s-plane, eigenvector bars, time plots, cards, gauges, controller diagram.
+import { t } from './i18n';
 import { useEffect, useMemo, useState } from 'react';
 import katex from 'katex';
 import type { Mode } from '../core/linear';
@@ -14,7 +15,7 @@ export function useTick(fps = 15) {
   useEffect(() => { const id = setInterval(() => set((k) => k + 1), 1000 / fps); return () => clearInterval(id); }, [fps]);
 }
 
-const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+export const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 
 // ---------------- s-plane ----------------
 export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: number }) {
@@ -32,19 +33,23 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
       <g key={key + sg} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)} style={{ cursor: 'default' }}>
         {kind === 'ol' ? <circle cx={X(m.re)} cy={Y(sg * m.im)} r={8} fill="none" stroke={c} strokeWidth={2.5} /> :
           <g stroke={c} strokeWidth={2.5}><line x1={X(m.re) - 7} y1={Y(sg * m.im) - 7} x2={X(m.re) + 7} y2={Y(sg * m.im) + 7} /><line x1={X(m.re) - 7} y1={Y(sg * m.im) + 7} x2={X(m.re) + 7} y2={Y(sg * m.im) - 7} /></g>}
-        {sg > 0 && <text x={X(m.re) + 11} y={Y(m.im) - 9} className="svgtxt" fill={c}>{m.name}{kind === 'cl' ? ' (CL)' : ''}</text>}
+        {sg > 0 && (() => {
+          // keep labels inside the plot: flip to the left near the right edge; closed-loop labels go below the marker
+          const right = X(m.re) > w - 130, lx = right ? X(m.re) - 12 : X(m.re) + 12, ly = kind === 'cl' ? Y(m.im) + 26 : Y(m.im) - 10;
+          return <text x={lx} y={ly} textAnchor={right ? 'end' : 'start'} className="svgtxt" fill={c}>{m.name}{kind === 'cl' ? ' (CL)' : ''}</text>;
+        })()}
       </g>
     ));
   };
   return (
     <div className="panel">
-      <div className="panel-h">s-plane <span className="muted">· {zoom} zoom (click to switch)</span></div>
+      <div className="panel-h">{t('s-plane')} <span className="muted">· {zoom} zoom {t('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
-        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 0.92 * z) - 4} y={Y(R * 0.92 * Math.sin(th)) - 4} className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
+        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#8d9297" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
-        <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 + 8} y={22} className="svgsmall">Im λ [rad/s]</text>
+        <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
         {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">dots: CG {d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → ')} % MAC</text>}
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
@@ -73,7 +78,7 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   const labels = ['V̂', 'α', 'q̂', 'θ'];
   return (
     <div className="panel">
-      <div className="panel-h">eigenvector shape <span className="muted">· |x̂ / θ|, phase dial · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
+      <div className="panel-h">{t('eigenvector shape')} <span className="muted">· |x̂ / θ|, phase dial · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
       <div className="eigrow">
         {rows.map(({ m, mag, ph }) => {
           const mx = Math.max(...mag, 1e-9);
@@ -99,8 +104,10 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
 }
 
 // ---------------- time plots ----------------
-interface Series { y: ArrayLike<number>; t: ArrayLike<number>; color: string; dash?: string; label: string; width?: number; opacity?: number }
-function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string }) {
+export interface Series { y: ArrayLike<number>; t: ArrayLike<number>; color: string; dash?: string; label: string; width?: number; opacity?: number }
+/** sat: shaded intervals where a surface is at its position/rate limit (NASA servo limits, src/core/actuators.ts). */
+export interface SatBand { t: ArrayLike<number>; m: ArrayLike<number>; label: string }
+export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string; sat?: SatBand[] }) {
   useTick(20);
   const fs = useUI((s) => s.fullScale);
   const k = fs ? FROUDE_K : 1;
@@ -118,9 +125,11 @@ function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: num
       {[0, ...tt].filter((t) => X(t) < w - Rr - 44).map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
       <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? 's ≈ full-scale' : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
+      {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#3A3F44" opacity={0.10} />))}
+      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">shaded: {sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', ')} at limit (pos./rate)</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
       <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
-      <g>{series.filter((s) => s.label).map((s, i) => <g key={i} transform={`translate(${L + 8 + i * 120},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
+      <g>{legendX(series.filter((s) => s.label)).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
     </svg>
   );
 }
@@ -132,18 +141,26 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   const T = pb.t[pb.t.length - 1];
   const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#8a8f94', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
   const s2: Series[] = [{ t: pb.t, y: rel(pb.V, V0), color: CTL, label: 'ΔV [m/s]' }, { t: pb.t, y: rel(pb.theta, th0), color: '#8a8f94', label: 'Δθ [deg]', width: 1.5 }];
-  if (pb.compare) { const c = pb.compare; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#b9bcbf', label: 'Δα, SAS off', width: 3 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#b9bcbf', label: 'ΔV, SAS off', width: 3 }); }
+  if (pb.compare) { const c = pb.compare, cl = pb.compareLabel ?? 'SAS off'; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#b9bcbf', label: `Δα, ${cl}`, width: 3 }, { t: c.t, y: rel(c.de, de0), color: '#b9bcbf', dash: '6 4', label: `Δδe, ${cl}`, width: 2 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#b9bcbf', label: `ΔV, ${cl}`, width: 3 }); }
   if (pb.ghosts && d.ghostsAvailable && ghosts) {
     s1.push({ t: pb.t, y: rel(pb.ghosts.sp.alpha, a0), color: SP, dash: '2 3', label: 'SP part' }, { t: pb.t, y: rel(pb.ghosts.ph.alpha, a0), color: PH, dash: '8 4', label: 'PH part' });
     s2.push({ t: pb.t, y: rel(pb.ghosts.sp.V, V0), color: SP, dash: '2 3', label: '' }, { t: pb.t, y: rel(pb.ghosts.ph.V, V0), color: PH, dash: '8 4', label: '' });
   }
   return (
     <div className="panel">
-      <div className="panel-h">time histories <span className="muted">· {pb.label}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" />
+      <div className="panel-h">{t('time histories')} <span className="muted">· {pb.label}</span></div>
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
     </div>
   );
+}
+
+function legendX(ss: Series[]): [Series, number][] { let x = 0; return ss.map((s) => { const r: [Series, number] = [s, x]; x += 36 + 8.2 * s.label.length; return r; }); }
+function satRuns(b: SatBand, tMax: number): [number, number][] {
+  const r: [number, number][] = []; let st = -1;
+  for (let i = 0; i < b.t.length && b.t[i] <= tMax; i++) { if (b.m[i] && st < 0) st = b.t[i]; if (!b.m[i] && st >= 0) { r.push([st, b.t[i]]); st = -1; } }
+  if (st >= 0) r.push([st, Math.min(tMax, b.t[b.t.length - 1])]);
+  return r;
 }
 
 // ---------------- readouts / cards ----------------
@@ -168,7 +185,7 @@ export function EquationCard() {
   return (
     <div className="card eq">
       <Tex block src={String.raw`\dot{x} = A\,x + B\,u,\qquad x = \begin{bmatrix} V \\ \alpha \\ q \\ \theta \end{bmatrix},\quad u = \delta_e`} />
-      <div className="muted small">Linearised about the current trim (central differences of the 6-DOF model). Shift+E: numeric A.</div>
+      <div className="muted small prose">{t('Linearised about the current trim (central differences of the 6-DOF model). Shift+E: numeric A.')}</div>
     </div>
   );
 }
@@ -192,7 +209,7 @@ export function ElevatorInspector({ d }: { d: StepData }) {
   const cmd = s.de - trim - s.deFb;
   return (
     <div className="card inspector">
-      <div className="panel-h">elevator inspector <span className="muted">(I / Esc)</span></div>
+      <div className="panel-h">{t('elevator inspector ')}<span className="muted">(I / Esc)</span></div>
       <svg width={300} height={170}>
         <path d={`M ${150 + 120 * Math.cos(Math.PI)} 150 A 120 120 0 0 1 270 150`} fill="none" stroke="#c9ccce" strokeWidth={10} />
         {[-30, -20, -10, 0, 10, 20, 30].map((v) => { const a = ang(v) - Math.PI / 2; return <g key={v}><line x1={150 + 108 * Math.cos(a)} y1={150 + 108 * Math.sin(a)} x2={150 + 128 * Math.cos(a)} y2={150 + 128 * Math.sin(a)} stroke="#6b7075" /><text x={150 + 142 * Math.cos(a)} y={150 + 142 * Math.sin(a) + 5} textAnchor="middle" className="svgsmall">{v}</text></g>; })}
@@ -212,7 +229,7 @@ export function ControllerDiagram({ d }: { d: StepData }) {
   const s = sampleAt(d.playback, clock.t), K = d.sasDesign.K;
   return (
     <div className="card ctl">
-      <div className="panel-h">inside the controller {sas ? '(SAS ON)' : '(SAS OFF — press C)'}</div>
+      <div className="panel-h">{t('inside the controller')} {t(sas ? '(SAS ON)' : '(SAS OFF — press C)')}</div>
       <svg width={560} height={120}>
         <g className="svgsmall" fill="none" stroke={CTL} strokeWidth={1.5}>
           <text x={8} y={50} stroke="none" fill={CTL}>r = 0</text>

@@ -238,3 +238,13 @@ Placing the GTM adapter code and the golden outputs under NOSA is a **conservati
 - Trim: < 20 ms. Linearize 13×13: < 10 ms. 120 s nonlinear trajectory at 200 Hz: < 250 ms.
 - Render: 60 fps at 1920×1080 with the smoke lines on (integrated GPU).
 - Main bundle (excluding the GLB and the .bin) < 900 kB gzip. GLB ≤ 5 MB.
+
+## 9. Control and estimation modules (chunk 2)
+
+- `src/core/ctl.ts` — CARE (matrix sign function on the Hamiltonian + Kleinman–Newton), Lyapunov (Kronecker),
+  `expm` (scaling and squaring, Taylor), Van Loan discretisation, Joseph-form discrete KF, filter DARE by doubling, seeded RNG.
+- `src/core/kf.ts` — lesson-11 model: x = [ΔV, Δα, q, Δθ, w_g, b_q]; y = [V_air, α_air, q + b_q, θ, n_z];
+  NASA `NoiseParams_T2.m` σ; nonlinear-truth run and linear Monte-Carlo NEES/NIS.
+- `validation/gtm_ctl.py` — independent scipy reference; `tests/ctl.test.ts` compares.
+- Accent colours added (restrained): KF estimate muted olive `#6B7F3A`; SAS poles grey `#8a8f94` (×);
+  LQR poles control dark `#3A3F44` (filled square); raw measurements `#b9bcbf`.

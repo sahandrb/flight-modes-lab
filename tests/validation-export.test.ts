@@ -24,7 +24,9 @@ it('export engine outputs for validation/COMPARISON.md', () => {
     out.cases[`alpha_${a}`] = pack(trimLevel(E, { V: V2 }));
   }
   const lab = new Lab((cg) => gtm(cg)); const p = lab.point(LESSON_CONDITION); const s = lab.sas(p);
-  out.lesson = { condition: LESSON_CONDITION, K: s.K, closedLoop: s.modesCl.map((m) => ({ name: m.name, re: m.re, im: m.im, zeta: m.zeta, wn: m.wn })), lateralResidual: p.trim.lateralResidual };
+  out.lesson = { condition: LESSON_CONDITION, K: s.K, closedLoop: s.modesCl.map((m) => ({ name: m.name, re: m.re, im: m.im, zeta: m.zeta, wn: m.wn })), lateralResidual: p.trim.lateralResidual,
+    fullTrim: { alpha_deg: p.trim.alphaDeg, elevator_deg: p.trim.de, throttle_pct: p.trim.thr, aileron_deg: p.trim.da, rudder_deg: p.trim.dr, phi_deg: p.trim.phiDeg, residual: p.trim.residual },
+    openLoop: p.modes.map((m) => ({ name: m.name, re: m.re, im: m.im, zeta: m.zeta, period: m.period })) };
   writeFileSync(new URL('../validation/engine_output.json', import.meta.url), JSON.stringify(out, null, 1));
   expect(Object.keys(out.cases).length).toBe(7);
 });

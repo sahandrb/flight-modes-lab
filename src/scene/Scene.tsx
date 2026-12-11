@@ -7,6 +7,7 @@ import { useUI, clock } from '../app/store';
 import { sampleAt } from '../app/playback';
 import { streamlines } from './flow';
 import { D2R } from '../core/units';
+import { latSample, DR as DRC } from '../app/latWidgets';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
 const SP = '#C8742B', PH = '#2F8C8C';
@@ -211,21 +212,66 @@ function FreeScene() {
   );
 }
 
+
+/** Body attitude in glTF axes (+X aft, +Y up, +Z left wing): body x = −X, y = −Z, z = −Y; ZYX Euler (ψ, θ, φ). */
+function attitude(phi: number, th: number, psi: number) {
+  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), psi);
+  const qp = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, -1), th);
+  const qr = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-1, 0, 0), phi);
+  return qy.multiply(qp).multiply(qr);
+}
+
+/** Lateral view: free-flight attitude about the CG (not a tunnel rig), horizon/ground reference, relative-wind arrow (β), ground track. */
+function LatScene() {
+  const ac = useRef<THREE.Group>(null), wind = useRef<THREE.Group>(null);
+  const deRef = useRef(0);
+  const track = useMemo(() => new THREE.BufferGeometry(), []);
+  const cam = useUI((s) => s.cam);
+  useFrame(() => {
+    const d = useUI.getState().data; if (!d?.lat) return;
+    const tr = d.lat.trace, s = latSample(tr, clock.t), t0 = d.lat.point.trim;
+    deRef.current = s.de;
+    // attitude relative to the trim heading; pitch shown relative to trim so the roll/yaw motion reads clearly
+    if (ac.current) ac.current.quaternion.copy(attitude(s.phi * D2R, (s.theta - t0.thetaDeg) * D2R, s.psi * D2R));
+    // relative wind along the velocity azimuth ψ + β
+    if (wind.current) wind.current.rotation.set(0, -(s.psi + s.beta) * D2R, 0);
+    // ground track (top view): x north → −X (nose left), y east → −Z, both compressed 1:40
+    const n = s.i + 1, arr = new Float32Array(n * 3), SX = 1 / 40;
+    for (let k = 0; k < n; k++) { arr[3 * k] = -(tr.xN[k] - s.xN) * SX; arr[3 * k + 1] = -0.62; arr[3 * k + 2] = -(tr.yE[k] - s.yE) * SX; }
+    track.setAttribute('position', new THREE.BufferAttribute(arr, 3)); track.computeBoundingSphere();
+  });
+  return (
+    <>
+      <mesh position={[0, -0.65, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[24, 24]} /><meshStandardMaterial color="#d3d5d7" roughness={1} /></mesh>
+      <gridHelper args={[24, 48, '#b9bcbf', '#c4c7c9']} position={[0, -0.649, 0]} />
+      {cam === 'rear' && <><Line points={[[-0.2, 0, -6], [-0.2, 0, 6]]} color="#9aa0a5" lineWidth={1} dashed dashSize={0.08} gapSize={0.06} />
+        <Html position={[0, 0.03, -0.75]} className="lbl3d small">horizon reference</Html></>}
+      {cam === 'top' && <><primitive object={new THREE.Line(track, new THREE.LineBasicMaterial({ color: DRC }))} />
+        <Html position={[0.8, -0.6, 1.2]} className="lbl3d small">ground track (distances 1:40)</Html></>}
+      {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#3A3F44" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#3A3F44" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
+      <group ref={ac} scale={0.62}><Aircraft deRef={deRef} /></group>
+    </>
+  );
+}
+
 function CameraRig() {
   const { camera } = useThree();
-  const view = useUI((s) => s.view), cam = useUI((s) => s.cam), scene = useUI((s) => s.scene);
+  const view = useUI((s) => s.view), cam = useUI((s) => s.cam), scene = useUI((s) => s.scene), lat = useUI((s) => !!s.data?.lat);
   useEffect(() => {
     if (view === 'tunnel') return;
-    if (scene === 'free') { camera.position.set(0, 0.2, 9); camera.lookAt(0, 0, 0); }
+    camera.up.set(0, 1, 0);
+    if (lat && cam === 'rear') { camera.position.set(3.9, 0.35, 0); camera.lookAt(0, 0, 0); }
+    else if (lat && cam === 'top') { camera.up.set(0, 0, -1); camera.position.set(0, 4.6, 0.001); camera.lookAt(0, 0, 0); }
+    else if (scene === 'free') { camera.position.set(0, 0.2, 9); camera.lookAt(0, 0, 0); }
     else if (cam === 'side') { camera.position.set(0, 0.05, 6.2); camera.lookAt(0, 0, 0); }
     else { camera.position.set(3.6, 1.25, 3.4); camera.lookAt(-0.3, 0, 0); }
     (camera as THREE.PerspectiveCamera).fov = 32; camera.updateProjectionMatrix();
-  }, [view, cam, scene, camera]);
+  }, [view, cam, scene, camera, lat]);
   return view === 'tunnel' ? <OrbitControls target={[0, 0, 0]} minDistance={2.2} maxDistance={9} enableDamping={false} /> : null;
 }
 
 export function SceneCanvas() {
-  const scene = useUI((s) => s.scene);
+  const scene = useUI((s) => s.scene), lat = useUI((s) => !!s.data?.lat);
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#e9eaeb' }}>
       <ambientLight intensity={0.75} />
@@ -233,7 +279,7 @@ export function SceneCanvas() {
       <directionalLight position={[3, 1, 4]} intensity={0.4} />
       <Player />
       <CameraRig />
-      {scene === 'tunnel' ? <TunnelScene /> : <FreeScene />}
+      {lat ? <LatScene /> : scene === 'tunnel' ? <TunnelScene /> : <FreeScene />}
     </Canvas>
   );
 }

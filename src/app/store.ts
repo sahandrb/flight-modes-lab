@@ -1,6 +1,7 @@
 // MIT — UI state (zustand) + a mutable playback clock (read per frame, never triggers React renders).
 import { create } from 'zustand';
 import type { StepData } from './lessons';
+import { SB_DEFAULT, type SbState } from './sandbox';
 
 export const RATES = [0.25, 0.5, 1, 2, 5, 10, 20];
 export type View = 'room' | 'tunnel';
@@ -9,18 +10,19 @@ export type Scene = 'tunnel' | 'free';
 export interface UIState {
   lesson: number; step: number; // 0-based
   menu: boolean; sources: boolean;
-  view: View; scene: Scene; cam: 'side' | 'chase';
-  sas: boolean; cgIndex: number; fullScale: boolean;
+  view: View; scene: Scene; cam: 'side' | 'chase' | 'rear' | 'top';
+  sas: boolean; cgIndex: number; fullScale: boolean; lqrS: number[] | null; sb: SbState;
   showEq: boolean; showACard: boolean; drawer: boolean; drawerTab: string; inspector: boolean; help: boolean; focus: boolean;
   ghostSP: boolean; ghostPH: boolean; smoke: boolean; axes: boolean; rec: boolean;
   playing: boolean; rateIdx: number;
   data: StepData | null; computing: boolean;
+  lang: 'en' | 'fa';
   set: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>((set) => ({
-  lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false,
+  lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false, lqrS: null, sb: SB_DEFAULT,
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
-  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, data: null, computing: false,
+  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, data: null, computing: false, lang: 'en',
   set: (p) => set(p),
 }));
 

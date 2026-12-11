@@ -84,7 +84,13 @@ cs = app['cases']['tas_45.0']
 w(f"V₀ = 45 m/s TAS, 800 ft, CG 21.99 % MAC: α = {cs['alpha_deg']:.3f}°, δe = {cs['elevator_deg']:.3f}°, throttle = {cs['throttle_pct']:.2f} %, "
   f"SP λ = {cs['SP']['re']:.3f} ± {cs['SP']['im']:.3f}j (ζ = {cs['SP']['zeta']:.3f}, {cs['SP']['f_hz']:.3f} Hz), PH period = {cs['PH']['period_s']:.2f} s (ζ = {cs['PH']['zeta']:.3f}).\n")
 w(f"SAS (Ackermann, ζ_SP = 0.7, same ω_n, PH kept): K = [{', '.join(f'{k:.4g}' for k in lp['K'])}] (units rad/(m/s), rad/rad, rad/(rad/s), rad/rad).\n")
-w(f"Untrimmed lateral residual at this point (v̇, ṗ, ṙ) = ({', '.join(f'{v:.3g}' for v in lp['lateralResidual'])}) SI — NASA trims these with aileron/rudder, which this MVP does not model; the nonlinear runs freeze the lateral states.\n")
+ft = lp.get('fullTrim')
+if ft:
+    sp, ph = lp['openLoop'][0], lp['openLoop'][1]
+    w(f"Since chunk 2 the lessons use the **full trim** (NASA trimgtm defaults β = 0, γ = 0, φ free): α = {ft['alpha_deg']:.3f}°, δe = {ft['elevator_deg']:.3f}°, throttle = {ft['throttle_pct']:.2f} %, δa = {ft['aileron_deg']:.3f}°, δr = {ft['rudder_deg']:.3f}°, φ = {ft['phi_deg']:.3f}°. "
+      f"Open-loop SP {sp['re']:.3f} ± {sp['im']:.3f}j (ζ {sp['zeta']:.3f}), PH period {ph['period']:.2f} s (ζ {ph['zeta']:.3f}). "
+      f"Difference to the wings-level row above: Δα = {ft['alpha_deg']-cs['alpha_deg']:+.4f}°, Δδe = {ft['elevator_deg']-cs['elevator_deg']:+.4f}°, Δζ_SP = {sp['zeta']-cs['SP']['zeta']:+.4f} — small, as expected for a 0.5° aileron trim.\n")
+    w(f"Remaining lateral residual at the lesson point (v̇, ṗ, ṙ) = ({', '.join(f'{v:.2g}' for v in lp['lateralResidual'])}) SI (was −0.574 rad/s² in ṗ before the full trim).\n")
 w('Previous rough numbers at 33.5 m/s (α 6.57°, δe −0.71°, SP −2.64 ± 4.45j) came from an earlier simplified script (22.5 kg, no thrust/CG offsets) and are **superseded** by row tas_33.5 above.\n')
 open(os.path.join(H, 'COMPARISON.md'), 'w').write('\n'.join(L) + '\n')
 print('\n'.join(L))

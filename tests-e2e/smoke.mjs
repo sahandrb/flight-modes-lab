@@ -1,0 +1,60 @@
+// End-to-end smoke test (Playwright via playwright-core, system Chrome, software WebGL).
+// Usage: pnpm build && pnpm preview --port 4173 &  then  node tests-e2e/smoke.mjs [baseUrl]
+// Checks: every lesson loads and steps through to its last step; the sandbox refuses a bad condition;
+// the EN/FA language toggle switches text, direction and URL state; no console errors or page errors.
+import { chromium } from 'playwright-core';
+const base = process.argv[2] ?? 'http://localhost:4173/';
+const chrome = process.env.CHROME ?? '/usr/bin/google-chrome';
+const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errs = [], fails = [];
+page.on('pageerror', (e) => errs.push('pageerror: ' + String(e)));
+page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+const check = (ok, msg) => { if (!ok) fails.push(msg); console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); };
+const S = () => page.evaluate(() => { const s = window.__fml.useUI.getState(); return { lesson: s.lesson, step: s.step, menu: s.menu, data: !!s.data, computing: s.computing, lang: s.lang}; });
+const settle = async () => { await page.waitForFunction(() => window.__fml && !window.__fml.useUI.getState().computing && (window.__fml.useUI.getState().data || window.__fml.useUI.getState().menu), null, { timeout: 90000 }); await page.waitForTimeout(150); };
+async function open(hash) { await page.goto(base + hash, { waitUntil: 'load' }); await page.reload({ waitUntil: 'load' }); await settle(); }
+
+// 1) menu
+await open('');
+const nLessons = await page.locator('.tile').count();
+check(nLessons === 12, `menu shows 12 lesson tiles (got ${nLessons})`);
+
+// 2) every lesson loads and steps through
+for (let L = 1; L <= nLessons; L++) {
+  await open(`#/l/${L}/s/1`);
+  let s = await S(); check(s.lesson === L - 1 && s.data && !s.menu, `lesson ${L} loads`);
+  const total = await page.evaluate(() => { const t = document.querySelector('.tb-l')?.textContent ?? ''; const m = t.match(/(\d+)\/(\d+)\s*$/); return m ? +m[2] : 0; });
+  let guard = 0;
+  while (s.step < total - 1 && guard++ < 40) { await page.keyboard.press('ArrowRight'); await settle(); s = await S(); }
+  check(total > 0 && s.step === total - 1 && s.data, `lesson ${L} steps through ${total} step(s)`);
+}
+
+// 3) sandbox refuses a bad condition (V = 20 m/s needs > 100 % throttle) and accepts the default
+await open('#/l/12/s/1?V=20');
+const refused = await page.locator('.sbstatus.refused').count();
+const txt = (await page.locator('.sbstatus').textContent()) ?? '';
+check(refused === 1 && /REFUSED/.test(txt) && /throttle/.test(txt), 'sandbox refuses V = 20 m/s (throttle out of range)');
+await open('#/l/12/s/1');
+check((await page.locator('.sbstatus.refused').count()) === 0 && (await page.locator('.sbstatus').count()) === 1, 'sandbox runs the default condition');
+
+// 4) language toggle: K key and button, URL state, RTL prose / LTR plots
+await open('');
+const h1en = await page.locator('.menu h1').textContent();
+await page.keyboard.press('k'); await page.waitForTimeout(200);
+const h1fa = await page.locator('.menu h1').textContent();
+check(h1en === 'Flight Modes Lab' && h1fa !== h1en && /[\u0600-\u06FF]/.test(h1fa ?? ''), 'K switches the menu to Persian');
+check((await page.evaluate(() => location.hash)).includes('lang=fa'), 'language is kept in the URL (menu)');
+await open('#/l/2/s/2?lang=fa');
+const dirs = await page.evaluate(() => ({ prose: getComputedStyle(document.querySelector('.card.predict, .steptext')).direction, svg: getComputedStyle(document.querySelector('svg.plot, .panel svg')).direction, read: getComputedStyle(document.querySelector('.readouts')).direction, font: getComputedStyle(document.querySelector('.stage')).fontFamily }));
+check(dirs.prose === 'rtl' && dirs.svg === 'ltr' && dirs.read === 'ltr' && /Vazirmatn/.test(dirs.font), `fa lesson: prose RTL, plots/readouts LTR, Vazirmatn (${JSON.stringify(dirs)})`);
+check((await page.evaluate(() => location.hash)).includes('lang=fa'), 'language is kept in the URL (lesson)');
+await page.locator('.langbtn').click(); await page.waitForTimeout(200);
+const s4 = await S();
+check(s4.lang === 'en' && !(await page.evaluate(() => location.hash)).includes('lang=fa') && /Lesson 2\/12/.test((await page.locator('.tb-l').textContent()) ?? ''), 'toggle button switches back to English');
+
+// 5) console
+check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);
+await browser.close();
+console.log(fails.length ? `\n${fails.length} FAILED` : '\nall smoke checks passed');
+process.exit(fails.length ? 1 : 0);

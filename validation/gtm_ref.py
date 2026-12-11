@@ -40,6 +40,25 @@ Q = aero['dC3_q'];   T_q = rgi((Q.alpha, Q.qhat), Q.data, clip=True)            
 P = aero['dC3_p'];   T_p = rgi((P.alpha, P.phat), P.data, clip=True)
 R = aero['dC3_r'];   T_r = rgi((R.alpha, R.rhat), R.data, clip=True)
 S_ = aero['dC3_sym']; T_sym = rgi((S_.alpha, S_.beta), S_.data, clip=False)
+# Lateral-directional (Control Surfaces > Ailerons / Rudder; Rotary Blended > Rotary Balance)
+AI = aero['dC6_ail']; T_ail = rgi((AI.alpha, AI.beta, AI.ail), AI.data, clip=False)   # 'Right Aileron Only'
+RU = aero['dC6_rud']; T_rud = rgi((RU.alpha, RU.beta, RU.rud), RU.data, clip=False)   # 'Negative Rudder deflection only'
+W_ = aero['dC6_w'];   T_w = rgi((W_.alpha, W_.what, W_.beta), W_.data, clip=True)     # rotary balance, (alpha, omega_hat, beta)
+NEG_LAT = np.array([1, -1, 1, -1, 1, -1.0])
+RUD_UPPER_GAINS = np.array([0.5, 0.5, 0.5, 0.67, 0.67, 0.5]); RUD_LOWER_GAINS = np.array([0.5, 0.5, 0.5, 0.33, 0.33, 0.5])
+
+def ail_C6(alpha_deg, beta_deg, aill, ailr):
+    """Ailerons subsystem (SID 657): Left = NegateLateral * T(alpha, -beta, AILL); Right = T(alpha, beta, AILR)."""
+    return NEG_LAT * T_ail([[alpha_deg, -beta_deg, aill]])[0] + T_ail([[alpha_deg, beta_deg, ailr]])[0]
+
+def rud_one(alpha_deg, beta_deg, rud):
+    """Upper/Lower Rudder subsystem (SID 908): s = -1 if rud >= 0 else 1 (Switch, default u2>=0);
+    T(alpha, s*beta, -|rud|) with lateral outputs multiplied by s."""
+    s = -1.0 if rud >= 0 else 1.0
+    return T_rud([[alpha_deg, s * beta_deg, -abs(rud)]])[0] * np.array([1, s, 1, s, 1, s])
+
+def rud_C6(alpha_deg, beta_deg, rudu, rudl):
+    return RUD_UPPER_GAINS * rud_one(alpha_deg, beta_deg, rudu) + RUD_LOWER_GAINS * rud_one(alpha_deg, beta_deg, rudl)
 
 # ---- NASA vehicle parameters: config/AC_baseparams_T2.m, AC_calcparams_T2.m, init_design.m ----
 def nasa_params():
@@ -77,7 +96,7 @@ def thrust_dir(ang):  # eng_angles eML block
     a2, a3 = ang[1] * D2R, ang[2] * D2R
     return np.array([np.cos(a2) * np.cos(a3), np.sin(a3), -np.sin(a2) * np.cos(a3)])
 
-def aero_C6(alpha_deg, beta_deg, pqr, tas_kts, de_deg, p):
+def aero_C6(alpha_deg, beta_deg, pqr, tas_kts, de_deg, p, da_deg=0.0, dr_deg=0.0):
     C = np.array(T_bas([[alpha_deg, beta_deg]])[0], float)
     sym = T_sym([[alpha_deg, beta_deg]])[0]
     C[[1, 3, 5]] += sym                       # symmetric_aero_on=1 branch (Assignment to Lateral [1 3 5]); zero at beta=0
@@ -105,7 +124,14 @@ def aero_C6(alpha_deg, beta_deg, pqr, tas_kts, de_deg, p):
     C[[0, 2, 4]] += T_q([[alpha_deg, qhat]])[0]
     C[[1, 3, 5]] += T_p([[alpha_deg, phat]])[0]
     C[[1, 3, 5]] += T_r([[alpha_deg, rhat]])[0]
-    assert omega == 0.0, 'rotary-balance table not needed for this check (omega=0 path only)'
+    if omega != 0.0:   # Rotary Balance: dC6_w(alpha, sat(omega*b2vt, +-0.5), beta)
+        what = np.clip(omega * b2vt, -0.5, 0.5)
+        C += T_w([[alpha_deg, what, beta_deg]])[0]
+    # NASA bias convention (blockdiagram BiasSurfs): AILL = -aileron, AILR = +aileron; RUDU = RUDL = rudder
+    if da_deg != 0.0:
+        C += ail_C6(alpha_deg, beta_deg, -da_deg, da_deg)
+    if dr_deg != 0.0:
+        C += rud_C6(alpha_deg, beta_deg, dr_deg, dr_deg)
     return C, qhat
 
 def dcm_nb(phi, th, psi):  # body <- NED
@@ -117,14 +143,15 @@ def dcm_nb(phi, th, psi):  # body <- NED
 def f12(x, u, p):
     """x=[u v w p q r xN yE h phi th psi] (ft, ft/s, rad), u=[de_deg, thr_pct]. Returns xdot and aux."""
     ub, vb, wb, pb, qb, rb, xn, ye, h, phi, th, psi = x
-    de, thr = u
+    de, thr = u[0], u[1]
+    da, dr = (u[2], u[3]) if len(u) > 2 else (0.0, 0.0)
     rho, pratio = atmos(h)
     V = np.sqrt(ub * ub + vb * vb + wb * wb)
     alpha = np.arctan2(wb, ub) / D2R
     beta = np.arcsin(vb / V) / D2R  # AuxVariables Trigonometric Function1 atan2(v, |[u w]|) equivalent for |beta|<90
     beta = np.arctan2(vb, np.hypot(ub, wb)) / D2R
     qbar = 0.5 * rho * V * V
-    C, qhat = aero_C6(alpha, beta, (pb, qb, rb), V * FPS2KTS, de, p)
+    C, qhat = aero_C6(alpha, beta, (pb, qb, rb), V * FPS2KTS, de, p, da, dr)
     F_a = qbar * p['S'] * C[:3]
     M_a = np.cross(p['cp'] - p['cg'], F_a) + qbar * p['S'] * np.array([p['b'], p['cbar'], p['b']]) * C[3:]
     # Engines (bypass dynamics in trim/linearise mode): Throttle_2_RPMref -> RPMref_2_Thrust * pratio - ram drag, sat >=0
