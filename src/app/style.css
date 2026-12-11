@@ -35,7 +35,7 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .menu{position:absolute;left:48px;right:48px;top:84px;bottom:48px;padding:30px 40px}
 .menu h1{font-size:54px;margin:0}.sub{font-size:26px;color:var(--mute);margin-bottom:34px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.tile{display:flex;gap:18px;background:#f8f8f8;border:1px solid var(--line);border-radius:6px;padding:20px;cursor:pointer}
-.tile.sel{border-color:#3A3F44;box-shadow:inset 4px 0 0 #3A3F44}.tile .n{font-size:44px;color:#8a8f94;width:40px}
+.tile.sel{border-color:#3A3F44;box-shadow:inset 4px 0 0 #3A3F44}.tile .n{font-size:44px;color:#8a8f94;min-width:56px}
 .menufoot{position:absolute;bottom:0;left:40px;right:40px;color:var(--mute);font-size:20px}.menufoot a{color:var(--ink);text-decoration:underline;cursor:pointer}
 .sources{position:absolute;left:48px;right:48px;top:84px;bottom:30px;overflow:auto;padding:10px 30px;background:#f7f7f7;border:1px solid var(--line)}
 .sources .close{position:sticky;top:0;float:right}.sources table{border-collapse:collapse;font-size:18px;margin:6px 0}.sources td,.sources th{border:1px solid #d3d5d7;padding:2px 8px}

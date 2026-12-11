@@ -182,7 +182,7 @@ function Menu() {
   return (
     <div className="menu">
       <h1>Flight Modes Lab</h1>
-      <div className="sub">How flight control actually works — longitudinal modes on the NASA GTM data</div>
+      <div className="sub">How flight control actually works — flight modes, control and estimation on the NASA GTM data</div>
       <div className="tiles">{LESSONS.map((L, i) => <div key={i} className={`tile ${i === s.lesson ? 'sel' : ''}`} onClick={() => go(i, 0)} onMouseEnter={() => s.set({ lesson: i })}><div className="n">{L.n}</div><div><b>{L.title}</b><div className="muted">{L.promise}</div><div className="muted small">{L.minutes}</div></div></div>)}</div>
       <div className="menufoot"><a onClick={() => s.set({ sources: true, menu: false })}>Model & Sources</a> · Based on data from NASA’s Generic Transport Model (GTM_DesignSim, LAR-17625-1). Not endorsed by NASA. Engine cross-checked against NASA plots; <b>MATLAB/Simulink validation pending</b>.</div>
     </div>
