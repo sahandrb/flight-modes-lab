@@ -1,6 +1,6 @@
 # M8 — Views, drawer, presenter dock and shortcuts
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M6, M7
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M6, M7
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -32,6 +32,13 @@ Built for teaching on camera: every action is one key, nothing flashes, and a sh
 ## Risks and how they are handled
 
 - Keyboard conflicts with browser shortcuts → no reserved combos, e2e coverage.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- 16:9 stage, top bar, monitor, presenter dock, drawer, lesson menu, Model & Sources page, keyboard shortcuts (`?`), side / chase cameras, enter-the-tunnel orbit, URL hash state.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M8). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>

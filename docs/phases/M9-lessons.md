@@ -1,6 +1,6 @@
 # M9 — The six lessons
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M8
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M8
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -39,6 +39,13 @@ $$
 ## Risks and how they are handled
 
 - A physics claim in a lesson turns out false for the GTM → the lesson text changes, never the numbers.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- All six lessons are computed live from the engine; acceptance tests in `tests/lessons.test.ts`. App screenshots in `docs/screenshots/`.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M9). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>
