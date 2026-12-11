@@ -453,3 +453,31 @@ flowchart TB
 | Deploy | GitHub Actions → GitHub Pages |
 
 More detail: [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## 🗺 Roadmap
+
+| Milestone | Scope | Status |
+|---|---|---|
+| Design & specification | proposal, functional spec, architecture, validation plan, lesson scripts | ✅ done |
+| Visual development | GTM T2 rebuilt in Blender, tunnel concept renders, lesson mock-ups, animations | ✅ done (design previews) |
+| M0–M2 | repo/CI, MATLAB reference data, data conversion | ⏳ planned |
+| M3–M5 | nonlinear engine, trim/linearisation validated against NASA, modes/SAS/gust | ⏳ planned |
+| M6–M9 | plots, 3-D tunnel, UI shell, six lessons | ⏳ planned |
+| M10 | public release `v0.1.0` | ⏳ planned |
+
+### Planned extras
+
+> These are **planned** and do not exist yet. Badges below are placeholders and will be replaced by live ones when each item ships.
+
+| | Item | What it will be |
+|---|---|---|
+| ![planned](https://img.shields.io/badge/live%20demo-planned-lightgrey?style=flat-square) | **Live demo (GitHub Pages)** | a no-install link with deep links to every lesson step |
+| ![planned](https://img.shields.io/badge/validation%20CI-planned-lightgrey?style=flat-square) | **Validation dashboard vs NASA Simulink** | a generated page comparing trim, A₄ entries and eigenvalues with NASA `trimgtm`/`linmodel`, re-checked in CI with a status badge |
+| ![planned](https://img.shields.io/badge/technical%20report-planned-lightgrey?style=flat-square) | **Technical report (PDF, LaTeX)** | model derivation, validation results and teaching design |
+| ![planned](https://img.shields.io/badge/Colab-planned-lightgrey?style=flat-square) | **Colab notebook** | reproduces the linear model and eigenvalues from the public NASA tables in Python |
+| ![planned](https://img.shields.io/badge/instructor%20kit-planned-lightgrey?style=flat-square) | **Instructor kit** | one exercise sheet + solutions per lesson |
+| ![planned](https://img.shields.io/badge/DOI-planned-lightgrey?style=flat-square) | **Zenodo DOI** | an archived, citable release |
+
+**Later phases (deliberately out of the MVP):** lateral-directional modes (Dutch roll, roll, spiral), LQR, a Kalman-filter lesson, a sandbox mode, more camera presets, a bilingual UI, and optional additional aircraft through new adapters.
