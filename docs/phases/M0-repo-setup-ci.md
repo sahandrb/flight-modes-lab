@@ -1,6 +1,6 @@
 # M0 — Repository, licence zones and CI
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** —
+> **Status:** ✅ built — no CI workflow yet · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** —
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -35,6 +35,15 @@ Scientific software lives or dies on reproducibility. Locking the structure, the
 ## Risks and how they are handled
 
 - Windows path / line-ending issues → `.gitattributes` and `.editorconfig` from the start.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- Repository scaffold, MIT root licence and the NOSA 1.3 zone `data/gtm-nasa/` with NASA sources copied unmodified (sha256 verified, see `data/gtm-nasa/source/SOURCE.md`).
+- Issue forms, PR template, CHANGELOG, ADRs, CITATION.cff and contributing guide are in place.
+- **Not done:** the CI workflow (lint, typecheck, tests, build, data-integrity job) has not been written; tests and build run locally with `pnpm test` / `pnpm build`.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M0). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>

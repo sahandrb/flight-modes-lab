@@ -1,6 +1,6 @@
 # M2 — Aerodynamic database conversion
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop or CI (Python 3.11, numpy, scipy) · **Depends on:** M0
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop or CI (Python 3.11, numpy, scipy) · **Depends on:** M0
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -43,6 +43,14 @@ $$
 ## Risks and how they are handled
 
 - MATLAB struct quirks when reading `.mat` from Python → explicit `squeeze_me`/`struct_as_record` handling and round-trip tests.
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- `data/gtm-nasa/tools/convert_aero.py` converts the NASA tables to six Float64 `.bin` tables plus a JSON manifest, SI parameters and interpolation fixtures; output is byte-reproducible.
+- Interpolation is tested against SciPy fixtures to 1e-12 (`tests/engine.test.ts`).
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M2). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>
