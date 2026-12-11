@@ -24,6 +24,19 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
   short-period eigenvalue reproduced; agreement with NASA example plots at α = 2° and 4°).
 - Eight headless app screenshots in `docs/screenshots/`; README now separates *app screenshots* from *design previews*.
 - How-to-run section, validation status section, as-built architecture and phase notes.
+- **Chunks 1–4 (12 December 2026, unvalidated):**
+  - Lateral-directional engine (aileron/rudder/rotary-balance aero, full trim with aileron/rudder/bank, lateral model
+    β, p, r, φ) and lessons 7–8 (Dutch roll with a NASA Example-1 replay, roll subsidence and spiral); rear and top views.
+  - Full 6-DOF trim used by all lessons.
+  - LQR (longitudinal and lateral, Bryson weights) and a 50 Hz Kalman filter with NASA AirSTAR sensor noise; lessons 9–11;
+    independent SciPy references and `validation/COMPARISON_LAT.md`, `validation/COMPARISON_CTL.md`.
+  - NASA servo limits in every run (rate limit 300 °/s, aileron ±20°, rudder ±30°; elevator **±30°** by project decision,
+    while NASA's elevator servo mask allows only −30…+20°, flagged) with saturation shading on the plots.
+  - Sandbox (free mode, menu tile 12) with guard rails and shareable URL state.
+  - Bilingual English / Persian UI (RTL prose, LTR math and plots), Vazirmatn font (SIL OFL 1.1).
+  - Playwright end-to-end smoke test (`tests-e2e/smoke.mjs`); GitHub Actions CI (type-check, unit tests, build, smoke test)
+    and GitHub Pages deploy workflows. Committed but **not run yet** (nothing pushed).
+  - App screenshots 09–23.
 
 ### Changed
 - README, roadmap, phase pages and architecture updated to the as-built state; rough illustrative numbers from the early
@@ -34,12 +47,14 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 ### Known issues
 - Six mismatches against NASA's example plots at α = 6°, 8°, 10° (SP frequency at 6°, 8°, 10°; SP ζ and phugoid
   frequency at 8°; phugoid ζ at 10°). A breakpoint / one-sided-difference explanation is plausible but **not proven**.
-- Lateral trim and engine lag are not modelled; the engine runs on the main thread; the elevator hinge sign is not
-  yet verified in a large-deflection render.
+- Engine lag is not modelled; the engine runs on the main thread. (Lateral trim: added in chunks 1–2 — all lessons now use
+  the full trim. Elevator hinge sign: checked in chunk 1, +δe moves the trailing edge down.)
+- Elevator limit ±30° differs from NASA's elevator servo limit −30…+20° (project decision; flagged in the README).
+- Persian translations have not had an independent technical review; some labels stay in English in the Persian UI.
 
 ### Planned
 - **Phase M1: NASA MATLAB/Simulink `trimgtm` / `linmodel` golden run and comparison — pending, not started.**
-- CI workflow, Web Worker, Playwright end-to-end tests, public release `v0.1.0`.
-- Live demo (GitHub Pages), validation dashboard with CI badge, LaTeX technical report, Colab notebook, instructor kit, Zenodo DOI.
+- Web Worker, first run of the CI and Pages workflows (after a push), public release `v0.1.0`.
+- Live demo (GitHub Pages; workflow committed, not run yet), validation dashboard with CI badge, LaTeX technical report, Colab notebook, instructor kit, Zenodo DOI.
 
 [Unreleased]: https://github.com/sahandrb/flight-modes-lab/commits/main

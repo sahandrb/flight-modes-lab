@@ -9,6 +9,7 @@
 | everything not listed below | MIT (`LICENSE`) | code, documentation, our own renders, the rebuilt 3-D model geometry |
 | `data/gtm-nasa/**` | NASA Open Source Agreement 1.3 | NASA GTM_DesignSim material and anything derived from it; contains the full NOSA text, the NASA copyright notice, a change log of modifications and provenance |
 | `docs/assets/nasa/**` | NASA media usage guidelines | NASA photographs (US Government works); individual credits in `docs/assets/nasa/CREDITS.md` |
+| `src/assets/fonts/vazirmatn/**` | SIL Open Font License 1.1 | Vazirmatn font (Regular and Bold, woff2, unmodified) by Saber Rastikerdar and contributors, <https://github.com/rastikerdar/vazirmatn>; licence text in `src/assets/fonts/vazirmatn/OFL.txt` |
 
 ## NASA data
 
