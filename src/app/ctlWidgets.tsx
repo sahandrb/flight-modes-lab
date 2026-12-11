@@ -53,7 +53,7 @@ export function LqrCard({ d, onChange }: { d: StepData; onChange: (s: number[]) 
   const conv = c.kind === 'lon' ? [R2D, 1, 1, 1] : [1, 1, 1, 1]; // K in rad/(SI) → deg per deg (or deg per m/s)
   const rows = c.kind === 'lon' ? ['δe'] : ['δa', 'δr'];
   return (
-    <div className="card lqr">
+    <div className={`card lqr ${c.kind === 'lat' ? 'top' : ''}`}>
       <b>LQR weights</b> <span className="muted">(log₁₀ multipliers on Bryson’s rule)</span>
       <div className="sliders">{c.labels.map((l, i) => <label key={l}><span>{l}</span><input type="range" min={-2} max={2} step={0.25} value={c.s[i]} onChange={(e) => { const s = c.s.slice(); s[i] = +e.target.value; onChange(s); }} /><span className="v">{c.s[i] >= 0 ? '+' : ''}{c.s[i].toFixed(2)}</span></label>)}</div>
       <table><tbody>
@@ -107,7 +107,15 @@ export function KfPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   if (view === 'bias') plots.splice(2, 2);
   if (view === 'nees' || view === 'unmodelled') {
     plots.splice(2, 3);
-    if (view === 'unmodelled') plots.push({ title: 'Δθ [°] (unmodelled θ bias −0.09°)', s: [truth(3, R2D), ...est(3, R2D)] });
+    if (view === 'unmodelled') {
+      // estimation error with the filter's own ±2σ: the unmodelled biases push the error outside the band
+      const err = (i: number, k: number): Series[] => {
+        const e = Float64Array.from(t, (_, j) => (kf.est[i][j] - kf.truth[i][j]) * k), s2 = Float64Array.from(t, (_, j) => 2 * kf.sig[i][j] * k);
+        return [{ t, y: e, color: CTL, label: 'estimate − truth', width: 1.5 }, { t, y: s2, color: EST, dash: '4 4', label: '±2σ', width: 1 }, { t, y: Float64Array.from(s2, (v) => -v), color: EST, dash: '4 4', label: '', width: 1 }];
+      };
+      plots.splice(0, 2);
+      plots.push({ title: 'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)', s: err(3, R2D) }, { title: 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)', s: err(0, 1) });
+    }
     const nees = mc ? mc.nees : kf.nees, nt = mc ? mc.t : t;
     const [lo, hi] = mc ? mc.band : [0, 12.59];
     plots.push({ title: mc ? `NEES, mean of ${mc.runs} runs (linear truth) · 95 % band ${lo.toFixed(2)}–${hi.toFixed(2)}` : 'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)', s: [

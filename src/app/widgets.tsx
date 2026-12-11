@@ -104,7 +104,9 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
 
 // ---------------- time plots ----------------
 export interface Series { y: ArrayLike<number>; t: ArrayLike<number>; color: string; dash?: string; label: string; width?: number; opacity?: number }
-export function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string }) {
+/** sat: shaded intervals where a surface is at its position/rate limit (NASA servo limits, src/core/actuators.ts). */
+export interface SatBand { t: ArrayLike<number>; m: ArrayLike<number>; label: string }
+export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string; sat?: SatBand[] }) {
   useTick(20);
   const fs = useUI((s) => s.fullScale);
   const k = fs ? FROUDE_K : 1;
@@ -122,9 +124,11 @@ export function Plot({ series, tMax, w, h, title, unit }: { series: Series[]; tM
       {[0, ...tt].filter((t) => X(t) < w - Rr - 44).map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
       <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? 's ≈ full-scale' : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
+      {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#3A3F44" opacity={0.10} />))}
+      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr - 4} y={T + 14} textAnchor="end" className="svgsmall" fill="#3A3F44">shaded: {sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', ')} at limit</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
       <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
-      <g>{series.filter((s) => s.label).map((s, i) => <g key={i} transform={`translate(${L + 8 + i * 120},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
+      <g>{legendX(series.filter((s) => s.label)).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
     </svg>
   );
 }
@@ -144,10 +148,18 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   return (
     <div className="panel">
       <div className="panel-h">time histories <span className="muted">· {pb.label}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" />
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
     </div>
   );
+}
+
+function legendX(ss: Series[]): [Series, number][] { let x = 0; return ss.map((s) => { const r: [Series, number] = [s, x]; x += 36 + 8.2 * s.label.length; return r; }); }
+function satRuns(b: SatBand, tMax: number): [number, number][] {
+  const r: [number, number][] = []; let st = -1;
+  for (let i = 0; i < b.t.length && b.t[i] <= tMax; i++) { if (b.m[i] && st < 0) st = b.t[i]; if (!b.m[i] && st >= 0) { r.push([st, b.t[i]]); st = -1; } }
+  if (st >= 0) r.push([st, Math.min(tMax, b.t[b.t.length - 1])]);
+  return r;
 }
 
 // ---------------- readouts / cards ----------------

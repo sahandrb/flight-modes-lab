@@ -3,6 +3,7 @@ import { NX, IX, type Eom, airState } from './eom';
 import { D2R, R2D } from './units';
 import { eig4, type M4 } from './linear';
 import type { TrimResult } from './trim';
+import { ACT, servoStep } from './actuators';
 
 export const DT = 1 / 200;
 
@@ -39,6 +40,7 @@ export interface NonlinearRun {
   longitudinalOnly?: boolean; // freeze v,p,r,φ,ψ,yE (lateral trim with aileron/rudder not modelled)
   sampleEvery?: number;
   deFn?: (t: number) => number; // optional extra elevator schedule [deg] (added to `elevator`)
+  servoLag?: boolean; // NASA 5 Hz first-order servo (default off; position ±30° and 300 °/s rate limits always on)
   gustFn?: (t: number) => number; // optional extra vertical gust [m/s, up], e.g. random turbulence (added to `gust`)
   onSample?: (t: number, x: Float64Array, de: number, windNED: [number, number, number]) => void; // called at every sample
 }
@@ -63,6 +65,7 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
     if (lonOnly) { d[IX.v] = 0; d[IX.p] = 0; d[IX.r] = 0; d[IX.phi] = 0; d[IX.psi] = 0; d[IX.yE] = 0; }
     return d;
   };
+  let dePos = tr.de;
   const control = (t: number, xx: Float64Array) => {
     const air = airState(xx, [0, 0, -gu(run.gust, t, V0)]);
     const cmd = elevatorCmdDeg(run.elevator, t) + (run.deFn ? run.deFn(t) : 0);
@@ -74,8 +77,9 @@ export function simulateNonlinear(eom: Eom, run: NonlinearRun): Trace {
       fb = -run.feedback.K.reduce((s, k, i) => s + k * dx[i], 0) * R2D;
     }
     const raw = tr.de + cmd + fb;
-    const de = Math.max(-lim, Math.min(lim, raw));
-    return { de, cmd, fb, sat: raw !== de, air };
+    const sv = servoStep(dePos, raw, { lo: -lim, hi: lim, rateDegS: ACT.elevator.rateDegS }, DT, !!run.servoLag);
+    dePos = sv.y;
+    return { de: sv.y, cmd, fb, sat: sv.posSat || sv.rateSat, air };
   };
   let j = 0;
   for (let n = 0; n <= steps; n++) {

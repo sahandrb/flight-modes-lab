@@ -47,3 +47,4 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .lqr,.kfc{left:14px;bottom:76px;font-size:16px;width:410px;padding:6px 12px}.kfc{width:430px;font-size:15px}.kfc .small{font-size:14px}.lqr .small{font-size:14px}.lqr table,.kfc table{margin:4px 0}.lqr td,.lqr th,.kfc td,.kfc th{padding:1px 8px;text-align:right;font-variant-numeric:tabular-nums}.kfc th{text-align:left;font-weight:400}
 .sliders{display:grid;grid-template-columns:1fr;gap:0;margin:4px 0}.sliders label{display:grid;grid-template-columns:44px 1fr 50px;align-items:center;gap:8px}.sliders input{accent-color:#3A3F44}.sliders .v{text-align:right;font-variant-numeric:tabular-nums}
 .kfc code{font-size:16px}
+.lqr.top{top:12px;bottom:auto}

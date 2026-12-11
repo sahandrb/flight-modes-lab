@@ -100,7 +100,7 @@ export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   return (
     <div className="panel">
       <div className="panel-h">time histories <span className="muted">· {d.lat!.label}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="fast window 0–15 s" unit="" />
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="fast window 0–15 s" unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
     </div>
   );

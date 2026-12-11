@@ -124,7 +124,7 @@ function Monitor() {
       {d.lat && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
       {d.lat?.showExample1 && <Example1Card d={d} />}
       {d.ctl && <LqrCard d={d} onChange={(v) => { useUI.getState().set({ lqrS: v }); recompute(); }} />}
-      {d.kf && <KfCard />}
+      {d.kf && (d.kf.view === 'sensors' || d.kf.view === 'filter') && <KfCard />}
       {(st.predict) && <div className="card predict"><b>Predict:</b> {st.predict}</div>}
       {st.answer && <div className="card answer"><b>Answer:</b> {st.answer}</div>}
       {st.takeaway && <div className="card takeaway">{st.takeaway}</div>}
