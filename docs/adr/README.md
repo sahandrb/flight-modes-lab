@@ -6,3 +6,4 @@ Format: a lightweight variant of Michael Nygard's ADRs. Copy [`0000-template.md`
 | ADR | Decision | Status | Date |
 |---|---|---|---|
 | [0001](0001-gtm-as-reference-aircraft.md) | NASA GTM (AirSTAR T2) as the reference aircraft, not the F-16 | Accepted | 2026-12-11 |
+| [0002](0002-schematic-flow-not-cfd.md) | Schematic potential-flow smoke instead of CFD in the MVP | Accepted | 2026-12-11 |
