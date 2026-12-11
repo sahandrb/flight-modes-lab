@@ -1,7 +1,77 @@
 # Architecture
 
-> **Status:** planned design (no code yet). This page summarises the target architecture from the project's build kit.
-> Decisions are recorded as ADRs in [`adr/`](adr/README.md).
+> **Status (12 December 2026):** §0 describes what is **built**. §1–§5 are the **original target design** from the
+> project's build kit, kept for reference; where they differ from §0 (13 states, Web Worker, uPlot, `expm`, aircraft
+> registry, Levenberg–Marquardt trim, CI), §0 wins. Decisions are recorded as ADRs in [`adr/`](adr/README.md).
+
+## 0. As built
+
+```mermaid
+flowchart TB
+  subgraph NASA["NASA GTM_DesignSim · NOSA 1.3 (external)"]
+    MAT["T2_polynomial_aerodatabase.mat<br/>AC_baseparams_T2.m"]
+    SIM["gtm_design.slx<br/>trimgtm · linmodel"]
+  end
+
+  subgraph ZONE["data/gtm-nasa/ · NOSA 1.3 zone"]
+    CONV["tools/convert_aero.py"]
+    BIN[("generated/<br/>aero .bin + manifest<br/>params.json")]
+    ADP["adapter/gtm.ts<br/>GTM aero + propulsion + mass"]
+    GOLD[("golden/<br/>NOT YET (M1 pending)")]
+  end
+
+  subgraph CORE["src/core · MIT · no DOM or React"]
+    EOM["6-DOF EOM<br/>12 states · RK4 200 Hz"]
+    TRIM["Newton trim"]
+    LIN["linearise → A₄, B₄"]
+    LAB["modal · Ackermann K<br/>1−cos gust · lesson runs"]
+  end
+
+  subgraph VAL["validation/ · cross-check only"]
+    REF["gtm_ref.py<br/>independent Python reference"]
+    CMP["compare.py → COMPARISON.md"]
+  end
+
+  subgraph APP["src/app + src/scene · React, Zustand, three.js · main thread"]
+    SCENE["3-D tunnel + free flight"]
+    WIDGETS["s-plane · bars · SVG plots"]
+    UI["drawer · dock · lessons"]
+  end
+
+  MAT --> CONV --> BIN --> ADP --> EOM
+  EOM --> TRIM --> LIN --> LAB
+  LAB --> SCENE & WIDGETS & UI
+  MAT -. "read off the .slx" .-> REF
+  REF --> CMP
+  LAB -. "engine output" .-> CMP
+  SIM -. "MATLAB run: pending (M1)" .-> GOLD
+  GOLD -. "future golden tests" .-> LIN
+```
+
+
+```
+flight-modes-lab/
+├─ data/gtm-nasa/       NOSA 1.3 zone: source/ · tools/convert_aero.py · generated/ · adapter/gtm.ts   (golden/ missing: M1)
+├─ src/core/            eom · interp · linear · trim · sim · lab · units · vehicle   (MIT, no DOM)
+├─ src/app/             App · store · engine · lessons · playback · widgets · Sources
+├─ src/scene/           Scene.tsx (three.js / r3f) · flow.ts (schematic smoke)
+├─ public/models/       gtm_t2.glb + ATTRIBUTION.md
+├─ validation/          gtm_ref.py (independent Python reference) · compare.py · COMPARISON.md
+├─ tests/               engine · lessons · validation export (Vitest)
+├─ tools/               shoot.mjs (screenshots) · slx_dump.py
+└─ docs/                phases · adr · architecture · screenshots · assets · buildkit · PROGRESS.md
+```
+
+| Design said | As built |
+|---|---|
+| 13 states (12 + engine lag) | 12 rigid-body states; engine lag not modelled |
+| Levenberg–Marquardt trim | Newton trim (residual < 1e-11) |
+| Web Worker + Comlink | main thread |
+| uPlot, own `expm`, ZOH | custom SVG plots; fixed-step RK4 and eigen-decomposition |
+| `Aircraft` registry | `VehicleModel` interface (`src/core/vehicle.ts`) and one GTM adapter |
+| CI workflows, Playwright e2e, golden tests | not yet (planned) |
+
+## 1. Original target design — overview
 
 ## 1. Overview
 
@@ -45,7 +115,7 @@ flowchart TB
   GOLD -. "validation table" .-> UI
 ```
 
-## 2. Planned repository layout
+## 2. Original planned repository layout
 
 ```
 flight-modes-lab/
