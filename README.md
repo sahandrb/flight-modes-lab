@@ -97,3 +97,55 @@ The **Generic Transport Model (GTM)** is a NASA Langley Research Center research
 **Why the GTM for this project?** It is one of very few aircraft with a *complete, public, research-grade* dynamic model — aerodynamic tables over α −5…85° and β ±45°, mass properties, and NASA's own trim and linearisation scripts to check against — and it is unambiguously **civil**. See [ADR-0001](docs/adr/0001-gtm-as-reference-aircraft.md).
 
 > NASA photographs are used under NASA's media usage guidelines (generally not subject to copyright in the United States). Their use here does **not** imply endorsement by NASA. Full credits: [`docs/assets/nasa/CREDITS.md`](docs/assets/nasa/CREDITS.md).
+
+---
+
+## 🧩 Our digital twin
+
+No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **rebuilt from scratch in Blender** as a parametric, script-generated model (no third-party mesh). Dimensions come from NASA's public `GTM_DesignSim` configuration (`AC_baseparams_T2.m`) and published papers; the outline was traced from a published three-view and then **checked against NASA photographs**.
+
+<p align="center">
+  <img src="docs/assets/model/photo-comparison.jpg" width="880" alt="Side-by-side: NASA photos of the GTM model (left) and the rebuilt Blender model from a similar viewpoint (right)"/>
+  <br/><sub><b>Left:</b> NASA photos — the 5.5 % GTM model (Murch &amp; Foster 2007, NASA LaRC) and LRC-2013-00796 (Lee Pollard). <b>Right:</b> our rebuilt model, similar viewpoints. <i>Design preview — concept render (Blender).</i></sub>
+</p>
+
+| Reference quantity | Value used | Source |
+|---|---|---|
+| Wing span $b$ | 82.19 in (6.8488 ft, 2.0875 m) | NASA `AC_baseparams_T2.m` |
+| Wing area $S$ | 5.9018 ft² (0.5483 m²) | NASA `AC_baseparams_T2.m` |
+| Mean aerodynamic chord $\bar c$ | 0.9153 ft (0.2790 m) | NASA `AC_baseparams_T2.m` |
+| Engine position | $x=-51.9,\ y=\pm14.2,\ z=-7.71$ in | NASA `AC_baseparams_T2.m` |
+| Fuselage length | ≈ 102 in | 0.055 × full-scale class length; Cunningham et al. 2011 give 8.5 ft |
+| Origin / pivot | the CG (21.99 % MAC) — the tunnel pitch-gimbal axis | NASA `AC_baseparams_T2.m` |
+
+<table>
+<tr>
+<td width="33%"><img src="docs/assets/model/ortho-side.jpg" alt="Orthographic side view of the rebuilt GTM model"/></td>
+<td width="33%"><img src="docs/assets/model/ortho-top.jpg" alt="Orthographic top view of the rebuilt GTM model"/></td>
+<td width="33%"><img src="docs/assets/model/ortho-front.jpg" alt="Orthographic front view of the rebuilt GTM model"/></td>
+</tr>
+<tr>
+<td><sub>Side</sub></td><td><sub>Top</sub></td><td><sub>Front</sub></td>
+</tr>
+<tr>
+<td><img src="docs/assets/model/engine-inlet-forward.jpg" alt="Engine nacelle check: inlet faces forward"/></td>
+<td colspan="2"><img src="docs/assets/anim/elevator.gif" alt="Animated: the elevator deflecting between minus and plus 20 degrees about its hinge line"/></td>
+</tr>
+<tr>
+<td><sub>Engine check: inlet forward, nozzle aft.</sub></td>
+<td colspan="2"><sub>Elevator rotating about its true hinge line, δe = −20° … +20° (positive = trailing edge down); elevators shaded darker for visibility. <i>Design preview — concept render (Blender).</i></sub></td>
+</tr>
+</table>
+
+**Model contract for the app** — the exported glTF has named nodes (`fuselage`, `wing_L/R`, `nacelle_L/R`, `stabilizer_L/R`, `elevator_hinge_L/R → elevator_L/R`, `fin`, `rudder_hinge → rudder`), metres, origin at the CG, and hinge empties so the app can rotate each surface about its real hinge axis.
+
+<details>
+<summary><b>Known simplifications (honest list)</b></summary>
+
+- Nose, cockpit and tail cone are super-ellipse lofts traced from a small three-view, not production lines.
+- Wing–body fairing, flap-track fairings and engine fan/spinner detail are simplified.
+- The airfoil is a NACA-like section (t/c 15 / 12 / 10 % at root / kink / tip), not the real section.
+- No windows, doors, logos or markings — it is a tunnel model, not a livery.
+- The three-view used for tracing (Foster et al. 2005) has non-NASA co-authors, so it is used **only as a private tracing reference** and is not redistributed here.
+
+</details>
