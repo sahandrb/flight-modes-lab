@@ -339,15 +339,16 @@ $$
 
 So **every mode of the model runs about 4.3 × faster** than on the aircraft it represents. Damping ratios $\zeta$ are dimensionless and do not change.
 
-| What you see on the model | Full-scale equivalent ($\times k$ in time) |
+| What the engine computes for the model (**unvalidated**) | Full-scale equivalent ($\times k$ in time) |
 |---|---|
-| Short period of ≈ 1.4 s *(illustrative)* | ≈ 6 s |
-| Phugoid period of ≈ 17 s *(illustrative)* | ≈ 72 s |
-| Tunnel speed 33.5 m/s | ≈ 143 m/s |
+| Tunnel speed 45 m/s (lesson operating point) | ≈ 192 m/s (≈ 373 kt) |
+| Short-period damped period 0.90 s (λ = −3.335 ± 6.948 j) | ≈ 3.9 s |
+| Phugoid period 24.4 s | ≈ 104 s |
+| *Also at 33.5 m/s:* short period 1.81 s, phugoid 21.1 s | ≈ 7.7 s, ≈ 90 s |
 
-<sub>Model-scale periods above come from a rough, unvalidated linearisation of the NASA tables and only illustrate the factor; the real values will come from NASA's own trim/linearisation in phase M1.</sub>
+<sub>Model-scale values are the engine's numbers from [Validation status](#-validation-status) and are **not yet validated against MATLAB/Simulink**; full-scale equivalents are those numbers multiplied by $k = 4.264$ (ζ unchanged). They replace the rough early figures (≈ 1.4 s and ≈ 17 s) used in the design previews.</sub>
 
-**Planned — full-scale-time toggle (`S` key):** time axes, periods and frequencies switch to their full-scale equivalents (×4.264 in time, ÷4.264 in frequency), labelled *“≈ full-scale equivalent (Froude scaling)”*. The physics is not recomputed — only the clock and the labels change. The model label **“GTM 5.5 % dynamically scaled model”** is always visible, so nobody mistakes model-scale seconds for airliner seconds.
+**Full-scale-time toggle (`S` key, implemented):** the time axes of the plots (labelled *“s ≈ full-scale”*), the pole tooltips and a top-bar badge *“≈ full-scale time (Froude ×4.264)”* switch to full-scale equivalents. The physics is not recomputed — only the clock and the labels change. Not every readout follows the toggle yet (check the label next to each axis). The model label **“GTM 5.5 % dynamically scaled model”** is always visible, so nobody mistakes model-scale seconds for airliner seconds.
 
 <sub>Caveats: Froude scaling matches gravity-to-inertia ratios, not Reynolds number, so the model's aerodynamics are valid for low Mach numbers only, and the published data, not the scaling law, decide the actual numbers.</sub>
 
