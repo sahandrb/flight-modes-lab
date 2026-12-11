@@ -68,7 +68,7 @@ At β = 0 the NASA base table gives Cl = 0.0e+00 and Cn = 8.0e-07 (the aero data
 
 ## D. Notes and open points
 
-- Full-trim longitudinal values differ slightly from the phase-1 wings-level trim (45 m/s: α 3.925° vs 3.932°, δe 1.556° vs 1.607°) because the aileron trim changes CZ/Cm slightly. The longitudinal lessons still use the phase-1 trim (documented deviation).
+- Full-trim longitudinal values differ slightly from the phase-1 wings-level trim (45 m/s: α 3.925° vs 3.932°, δe 1.556° vs 1.607°) because the aileron trim changes CZ/Cm slightly. The longitudinal lessons still use the phase-1 trim (documented deviation). **Note (12 Dec 2026):** this applied when this file was generated (chunk 1); since chunk 2 all lessons use the full trim (see `COMPARISON.md` §D and commit 6382404).
 - The rotary-balance PreLookup extrapolation (library block) is assumed to clip; ω̂ is saturated to ±0.5 (Simulink Saturate default limits, no explicit values in the .slx).
 - The aileron sign convention follows NASA `BiasSurfs` (AILL = −aileron, AILR = +aileron). In `linmodel.m` the grouped "Aileron" input adds the AileronL and AileronR columns; how the left sign is applied there was not traced.
 - Example-1 readings are by eye from a raster plot; a MATLAB run of `example1.m` would replace them with exact numbers.
