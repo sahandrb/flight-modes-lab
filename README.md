@@ -219,3 +219,24 @@ So **every mode of the model runs about 4.3 × faster** than on the aircraft it 
 **Planned — full-scale-time toggle (`S` key):** time axes, periods and frequencies switch to their full-scale equivalents (×4.264 in time, ÷4.264 in frequency), labelled *“≈ full-scale equivalent (Froude scaling)”*. The physics is not recomputed — only the clock and the labels change. The model label **“GTM 5.5 % dynamically scaled model”** is always visible, so nobody mistakes model-scale seconds for airliner seconds.
 
 <sub>Caveats: Froude scaling matches gravity-to-inertia ratios, not Reynolds number, so the model's aerodynamics are valid for low Mach numbers only, and the published data, not the scaling law, decide the actual numbers.</sub>
+
+---
+
+## 🎓 The six lessons
+
+Each lesson is **2–3 minutes**, advanced step by step with the → key, and follows the same rhythm:
+**Predict** (a question asked out loud, no typing) → **watch** (tunnel + s-plane + time plots) → **one-line takeaway**.
+Colours are fixed across the whole app: <img src="https://img.shields.io/badge/-short%20period-EB9234?style=flat-square" alt="short period orange" height="16"/> **short period (SP)** and <img src="https://img.shields.io/badge/-phugoid-3CB8AC?style=flat-square" alt="phugoid teal" height="16"/> **phugoid (PH)**, always paired with a label or marker so the screen still reads in greyscale.
+
+Throughout, the longitudinal model is
+
+$$
+\dot{x} = A\,x + B\,\delta_e + B_g\, w_g,
+\qquad
+x = \begin{bmatrix} V & \alpha & q & \theta \end{bmatrix}^\mathsf{T},
+$$
+
+obtained by linearising the full nonlinear 6-DOF model about a trimmed flight condition.
+
+> [!NOTE]
+> The screens below are **concept mock-ups** composed on Blender renders. Their numbers are **illustrative** (rough, unvalidated linearisation of the NASA tables at 33.5 m/s). In the app, every displayed number must come from the engine or from NASA-validated golden data.
