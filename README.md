@@ -240,3 +240,23 @@ obtained by linearising the full nonlinear 6-DOF model about a trimmed flight co
 
 > [!NOTE]
 > The screens below are **concept mock-ups** composed on Blender renders. Their numbers are **illustrative** (rough, unvalidated linearisation of the NASA tables at 33.5 m/s). In the app, every displayed number must come from the engine or from NASA-validated golden data.
+
+### Lesson 1 — Trim and state space
+
+<p align="center"><img src="docs/assets/lessons/01-trim-state-space.jpg" width="880" alt="Lesson 1 mock-up: trimmed GTM in the tunnel with the state vector and readouts"/></p>
+
+**Idea.** Before anything can oscillate, the aircraft must be in equilibrium. *Trim* finds the angle of attack, elevator and thrust for which all forces and moments balance; the linear model only lives around that point.
+
+$$
+f(x_0, u_0) = 0,
+\qquad
+A = \left.\frac{\partial f}{\partial x}\right|_{x_0,u_0},
+\qquad
+B = \left.\frac{\partial f}{\partial u}\right|_{x_0,u_0}
+$$
+
+The engine computes $A$ and $B$ numerically with central differences, $h_i = 10^{-5}(1+|x_i|)$ — the same rule MATLAB's `linmod` uses — so the result can be compared one-to-one with NASA's `linmodel`.
+
+- **Predict.** *If the tunnel speed drops 10 %, does the trim angle of attack go up or down?*
+- **Watch.** Re-trim at $0.9\,V_0$: the model rotates to a higher α, the elevator moves further trailing-edge-up, the smoke tilts with it ($L = \tfrac12\rho V^2 S C_L$ must stay equal to the weight).
+- **Takeaway.** *Trim is the operating point; the linear model only lives around it.*
