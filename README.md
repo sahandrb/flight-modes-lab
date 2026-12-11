@@ -189,3 +189,33 @@ The scene is a calm, lab-like **low-speed test section** (4.42 × 6.63 m, i.e. 1
 > **The smoke is schematic, not CFD.** It is a *potential-flow surrogate* — a Rankine-type body for the fuselage plus horseshoe vortices for the wing and tail, with circulation set from the GTM $C_L(\alpha)$ table. It gets the qualitative picture right (stagnation and divergence at the nose, upwash/downwash growing with $C_L$, tip-vortex roll-up) but has **no separation, no viscous wake and no tunnel-wall effects**. Every streamline is automatically checked so that none passes through the aircraft surface. The app will always label it *“schematic flow, not CFD”*. A CFD-backed variant (pre-computed RANS fields interpolated in α) is a possible phase-2 extension — see [ADR-0002](docs/adr/0002-schematic-flow-not-cfd.md).
 
 **Why a tunnel at all?** In a tunnel the model is held on a gimbal, so it can only rotate in pitch: the picture shows **α** directly, which is exactly what the short period is about. The **phugoid** needs the aircraft to *move* (speed and height), so it is shown in a free-flight view or a trajectory inset instead (see [Lesson 3](#lesson-3--pure-mode-excitation)).
+
+---
+
+## 📏 5.5 % scale vs full scale
+
+The GTM T2 is **dynamically scaled**: geometry, mass and inertia were chosen so that, flown at the right speed, it reproduces the *motion* of a full-size transport — just faster [[J04](#ref-j04)]. For a model at geometric scale $n = 0.055$, Froude scaling gives
+
+$$
+k \;=\; \sqrt{\frac{1}{n}} \;=\; \sqrt{\frac{1}{0.055}} \;\approx\; 4.264,
+\qquad
+t_\text{full} = k\, t_\text{model},
+\qquad
+\omega_\text{full} = \frac{\omega_\text{model}}{k},
+\qquad
+V_\text{full} = k\, V_\text{model}.
+$$
+
+So **every mode of the model runs about 4.3 × faster** than on the aircraft it represents. Damping ratios $\zeta$ are dimensionless and do not change.
+
+| What you see on the model | Full-scale equivalent ($\times k$ in time) |
+|---|---|
+| Short period of ≈ 1.4 s *(illustrative)* | ≈ 6 s |
+| Phugoid period of ≈ 17 s *(illustrative)* | ≈ 72 s |
+| Tunnel speed 33.5 m/s | ≈ 143 m/s |
+
+<sub>Model-scale periods above come from a rough, unvalidated linearisation of the NASA tables and only illustrate the factor; the real values will come from NASA's own trim/linearisation in phase M1.</sub>
+
+**Planned — full-scale-time toggle (`S` key):** time axes, periods and frequencies switch to their full-scale equivalents (×4.264 in time, ÷4.264 in frequency), labelled *“≈ full-scale equivalent (Froude scaling)”*. The physics is not recomputed — only the clock and the labels change. The model label **“GTM 5.5 % dynamically scaled model”** is always visible, so nobody mistakes model-scale seconds for airliner seconds.
+
+<sub>Caveats: Froude scaling matches gravity-to-inertia ratios, not Reynolds number, so the model's aerodynamics are valid for low Mach numbers only, and the published data, not the scaling law, decide the actual numbers.</sub>
