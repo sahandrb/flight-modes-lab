@@ -1,6 +1,6 @@
 # M6 — s-plane, time plots and teaching widgets
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~1.0 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M5
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.0 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M5
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -40,6 +40,14 @@ $$
 ## Risks and how they are handled
 
 - Colour-only encoding → every accent has a non-colour cue (greyscale screenshot test).
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- s-plane with ζ rays, hover and zoom, closed-loop ×; eigenvector bars with phase dials; time plots; readouts; equation / A-card; elevator inspector; controller diagram.
+- **Deviation:** custom SVG plots instead of uPlot.
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M6). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>

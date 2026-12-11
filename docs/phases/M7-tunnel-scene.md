@@ -1,6 +1,6 @@
 # M7 — 3-D wind-tunnel scene
 
-> **Status:** ⏳ planned (not started) · **Estimate:** ~2.75 weeks part-time · **Runs on:** laptop (Cursor) + Blender model · **Depends on:** M5, Blender model
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) — partial visual checks · **Estimate:** ~2.75 weeks part-time · **Runs on:** laptop (Cursor) + Blender model · **Depends on:** M5, Blender model
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -43,6 +43,15 @@ $$
 ## Risks and how they are handled
 
 - Visual over-design → fixed engineering style guide (greys, two accents, no glow/bloom).
+
+
+## As built (December 2026)
+
+> The sections above are the original plan; this section is the current status.
+
+- three.js tunnel: GTM T2 glTF on a CG gimbal and ventral sting, **nose to the left**, schematic smoke (labelled), SP / PH ghosts, free-flight view for the phugoid.
+- Smoke-line lift deflection is exaggerated ×3 (labelled on screen). Free-flight view: altitude axis auto-scaled, horizontal axis compressed 1:60, aircraft not to scale (labelled).
+- **Not verified:** the elevator hinge rotation sign in a large-deflection render (deflections in the screenshots are too small to see).
 
 ---
 <sub>Source: the Flight Modes Lab build kit (milestone prompt M7). Numbers marked TBD in the kit are settled by MATLAB output or a cited check, never by guessing.</sub>
