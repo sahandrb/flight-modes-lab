@@ -16,9 +16,9 @@
 
 <br/>
 
-<img src="docs/assets/anim/tunnel-orbit.gif" width="760" alt="Concept render: the rebuilt NASA GTM T2 model on a ventral sting in a virtual wind tunnel, camera orbiting while thin white schematic smoke lines flow around it"/>
+<img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, stability augmentation with the SAS on. The GTM model sits on its pitch gimbal in the tunnel with schematic smoke lines; the right-hand panels show the s-plane with open- and closed-loop poles, eigenvector bars and time histories."/>
 
-<sub><b>Design preview — concept render (Blender), not the running app.</b> The rebuilt GTM T2 geometry on a ventral sting, paused “enter the tunnel” view, α = 6.6°. Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>. · <a href="docs/assets/anim/tunnel-orbit.mp4">MP4 version</a></sub>
+<sub><b>App screenshot</b> (headless capture of the running app, Lesson 5, SAS on). Numbers are computed by the engine and are <b>unvalidated</b> — NASA MATLAB/Simulink validation is pending. Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>.</sub>
 
 </div>
 
@@ -155,6 +155,11 @@ No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **
 ## 🌬 Virtual wind tunnel
 
 The scene is a calm, lab-like **low-speed test section** (4.42 × 6.63 m, i.e. 14.5 × 21.75 ft) with the model on a **ventral sting and pitch gimbal at the CG**, just like the NASA photos above. A smoke rake upstream releases thin white filaments that bend around the model.
+
+<p align="center">
+  <img src="docs/assets/anim/tunnel-orbit.gif" width="760" alt="Concept render: the rebuilt NASA GTM T2 model on a ventral sting in a virtual wind tunnel, camera orbiting while thin white schematic smoke lines flow around it"/>
+  <br/><sub><b>Design preview — concept render (Blender), not an app capture.</b> Slow camera arc around the model on its sting, α = 6.6°. Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>. · <a href="docs/assets/anim/tunnel-orbit.mp4">MP4 version</a></sub>
+</p>
 
 <p align="center">
   <img src="docs/assets/anim/alpha-sweep.gif" width="880" alt="Animated: angle of attack sweeping from 0 to 12 degrees while the smoke lines rise ahead of the wing and fall behind it"/>
