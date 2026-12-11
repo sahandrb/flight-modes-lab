@@ -371,11 +371,19 @@ $$
 obtained by linearising the full nonlinear 6-DOF model about a trimmed flight condition.
 
 > [!NOTE]
-> The screens below are **concept mock-ups** composed on Blender renders. Their numbers are **illustrative** (rough, unvalidated linearisation of the NASA tables at 33.5 m/s). In the app, every displayed number must come from the engine or from NASA-validated golden data.
+> Each lesson below shows an **app screenshot** (the real, built UI; numbers computed by the engine at 45 m/s, **unvalidated**) followed by its original **design preview** (a dark mock-up composed on Blender renders *before* the app existed; its numbers came from an early rough script at 33.5 m/s and are **illustrative only**, not the app's). Where they differ, the app screenshot is right and the design preview is not.
 
 ### Lesson 1 — Trim and state space
 
-<p align="center"><img src="docs/assets/lessons/01-trim-state-space.jpg" width="880" alt="Lesson 1 mock-up: trimmed GTM in the tunnel with the state vector and readouts"/></p>
+<p align="center">
+  <img src="docs/screenshots/02-L1-trim.png" width="880" alt="App screenshot: Lesson 1, trim state in the tunnel"/>
+  <br/><sub><b>App screenshot</b> — Lesson 1, trim state in the tunnel. Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/01-trim-state-space.jpg" width="620" alt="Lesson 1 design preview: trimmed GTM in the tunnel with the state vector and readouts"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** Before anything can oscillate, the aircraft must be in equilibrium. *Trim* finds the angle of attack, elevator and thrust for which all forces and moments balance; the linear model only lives around that point.
 
@@ -395,7 +403,15 @@ The engine computes $A$ and $B$ numerically with central differences, $h_i = 10^
 
 ### Lesson 2 — Eigenvalues and the s-plane
 
-<p align="center"><img src="docs/assets/lessons/02-eigenvalues.jpg" width="880" alt="Lesson 2 mock-up: s-plane with short-period and phugoid pole pairs"/></p>
+<p align="center">
+  <img src="docs/screenshots/03-L2-splane.png" width="880" alt="App screenshot: Lesson 2, open-loop poles on the s-plane"/>
+  <br/><sub><b>App screenshot</b> — Lesson 2, open-loop poles on the s-plane. Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/02-eigenvalues.jpg" width="620" alt="Lesson 2 design preview: s-plane with short-period and phugoid pole pairs"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** The eigenvalues of $A$ are the aircraft's natural rhythms. A transport aircraft has two complex pairs in pitch: a fast, well-damped **short period** and a slow, lightly damped **phugoid**.
 
@@ -415,7 +431,15 @@ $$
 
 ### Lesson 3 — Pure mode excitation
 
-<p align="center"><img src="docs/assets/lessons/03-pure-mode.jpg" width="880" alt="Lesson 3 mock-up: exciting a single mode by starting along its eigenvector"/></p>
+<p align="center">
+  <img src="docs/screenshots/04-L3-pure-sp.png" width="880" alt="App screenshot: Lesson 3, pure short-period start (linear model)"/>
+  <br/><sub><b>App screenshot</b> — Lesson 3, pure short-period start (linear model). Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/03-pure-mode.jpg" width="620" alt="Lesson 3 design preview: exciting a single mode by starting along its eigenvector"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** The free response is a sum of modes, $x(t) = \sum_i c_i\, v_i\, e^{\lambda_i t}$. Start *exactly along one eigenvector* and only that mode moves:
 
@@ -442,7 +466,15 @@ $$
 
 ### Lesson 4 — Modal decomposition
 
-<p align="center"><img src="docs/assets/lessons/04-modal-decomposition.jpg" width="880" alt="Lesson 4 mock-up: total response split into short-period and phugoid ghosts"/></p>
+<p align="center">
+  <img src="docs/screenshots/06-L4-modal.png" width="880" alt="App screenshot: Lesson 4, modal decomposition with SP and PH ghosts"/>
+  <br/><sub><b>App screenshot</b> — Lesson 4, modal decomposition with SP and PH ghosts. Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/04-modal-decomposition.jpg" width="620" alt="Lesson 4 design preview: total response split into short-period and phugoid ghosts"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** Any motion is the sum of modal contributions. With $V = [v_1 \cdots v_4]$ and modal coordinates $\eta = V^{-1}x$,
 
@@ -460,7 +492,15 @@ Eigenvector *shapes* are shown as bars over $(\Delta V/V_0,\ \alpha,\ q\bar c/2V
 
 ### Lesson 5 — Stability augmentation: A → A − BK
 
-<p align="center"><img src="docs/assets/lessons/05-sas.jpg" width="880" alt="Lesson 5 mock-up: switching on feedback moves the short-period poles"/></p>
+<p align="center">
+  <img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, SAS on: closed-loop poles ×, open-loop ○"/>
+  <br/><sub><b>App screenshot</b> — Lesson 5, SAS on: closed-loop poles ×, open-loop ○. Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/05-sas.jpg" width="620" alt="Lesson 5 design preview: switching on feedback moves the short-period poles"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** Feedback rewrites the dynamics matrix. With state feedback $\delta_e = \delta_{e,\text{trim}} - K\,\Delta x$,
 
@@ -483,7 +523,15 @@ The planned default places the short-period pair at $\zeta_\text{SP} = 0.7$ with
 
 ### Lesson 6 — Gust response
 
-<p align="center"><img src="docs/assets/lessons/06-gust.jpg" width="880" alt="Lesson 6 mock-up: a vertical 1-cos gust passes and the smoke lines kink"/></p>
+<p align="center">
+  <img src="docs/screenshots/08-L6-gust-chase.png" width="880" alt="App screenshot: Lesson 6, 1−cos gust, chase camera"/>
+  <br/><sub><b>App screenshot</b> — Lesson 6, 1−cos gust, chase camera. Engine numbers, unvalidated.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/lessons/06-gust.jpg" width="620" alt="Lesson 6 design preview: a vertical 1-cos gust passes and the smoke lines kink"/>
+  <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
+</p>
 
 **Idea.** A vertical gust changes the *air-relative* velocity, so it enters exactly like a sudden change in angle of attack. The classic discrete gust is the 1−cos shape:
 
