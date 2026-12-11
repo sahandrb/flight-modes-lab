@@ -11,11 +11,16 @@ tables of NASA's open-source GTM_DesignSim.
 > model; that validation is pending** (it needs a MATLAB run of NASA `trimgtm`/`linmodel`).
 > All numbers shown by the app are therefore **unvalidated**. Known mismatches are listed in
 > [`validation/COMPARISON.md`](validation/COMPARISON.md) (longitudinal) and
-> [`validation/COMPARISON_LAT.md`](validation/COMPARISON_LAT.md) (lateral-directional, NASA Example-1 replay).
+> [`validation/COMPARISON_LAT.md`](validation/COMPARISON_LAT.md) (lateral-directional, NASA Example-1 replay) and
+> [`validation/COMPARISON_CTL.md`](validation/COMPARISON_CTL.md) (LQR and Kalman filter vs Python/scipy).
 
 ![Lesson 5 — SAS on](docs/screenshots/07-L5-sas-on.png)
 
 ![Lesson 7 — Dutch roll, top view](docs/screenshots/10-L7-dutch-roll-top.png)
+
+![Lesson 9 — LQR vs SAS](docs/screenshots/15-L9-lqr-gust.png)
+
+![Lesson 11 — Kalman filter, estimate ±2σ](docs/screenshots/17-L11-kf-filter.png)
 
 ## What it does
 
@@ -27,6 +32,17 @@ tables of NASA's open-source GTM_DesignSim.
 - Two lateral-directional lessons: full trim (aileron/rudder/bank, NASA `trimgtm` defaults) and the Dutch roll (incl. a replay of NASA's
   Example-1 doublet sequence) · roll subsidence and spiral. Lateral linear model x = [β, p, r, φ], u = [δa, δr]; rear and top views.
   Lateral colours: Dutch roll muted plum `#7B5E8E`; roll subsidence and spiral steel blue `#4C6A88` (filled / hollow square).
+- Control and estimation lessons (9–11):
+  - **LQR pitch regulator** — Bryson-weighted Q/R with live sliders, CARE solved in the browser (Hamiltonian sign function +
+    Kleinman–Newton), closed-loop poles vs open loop and the lesson-5 SAS, gust response overlay, cost J comparison.
+  - **Lateral LQR** (aileron + rudder): Dutch-roll damping and roll-attitude hold on the full 6-DOF.
+  - **Kalman filter** at 50 Hz on the linear longitudinal model augmented with a vertical-gust state and a pitch-gyro bias;
+    truth = nonlinear 6-DOF in light turbulence; sensor noise from NASA `NoiseParams_T2.m` (AirSTAR T2 flight-estimated);
+    estimate ±2σ, bias estimation, Monte-Carlo NEES/NIS χ² band, and what unmodelled NASA-listed biases do to consistency.
+    Assumed (labelled in the app): 50 Hz, first-order Gauss–Markov turbulence with MIL-F-8785C light low-altitude values,
+    model-noise intensities, gyro-bias random walk, initial covariance, n_z at the CG.
+  - Gains, poles, covariances and NEES are checked in `tests/ctl.test.ts` against `validation/gtm_ctl.py` (scipy).
+  - Colours: LQR = control dark filled square, SAS = grey ×, KF estimate muted olive `#6B7F3A`, raw measurements light grey.
 - 3-D wind-tunnel test section (model on a pitch gimbal at the CG, nose left, elevator limited to ±30°,
   smoke lines are a *schematic potential-flow surrogate, not CFD*) and a free-flight view for the phugoid.
 - S-plane with ζ rays, eigenvector bars, time plots, presenter dock, drawer, keyboard shortcuts (press `?`).
@@ -59,7 +75,9 @@ NOSA 1.3 licence; changes are recorded in `data/gtm-nasa/CHANGELOG-MODIFICATIONS
 
 ## Known limitations (MVP)
 
-- Longitudinal lessons still use the wings-level longitudinal trim with frozen lateral states (phase 1); the lateral lessons use the full trim. The difference at 45 m/s is small (α 3.932° vs 3.925°, δe 1.607° vs 1.556°) but real.
+- All lessons now use the full trim (aileron/rudder trimmed, roll free). The longitudinal lessons still hold the lateral states at trim in their nonlinear runs. Difference to the old wings-level trim at 45 m/s: Δα = −0.007°, Δδe = −0.052° (COMPARISON.md §D).
+- KF: inertial α and the vertical gust are only weakly separable from these sensors (no inertial velocity/position input); the filter shows this honestly rather than hiding it.
+- LQR: actuator rate limits and sensor noise are not in the LQR runs (only the ±30° elevator clamp); lateral surface limits are not clamped.
 - Rotary-balance table extrapolation is assumed to clip (library PreLookup block not traced).
 - Engine spool lag not modelled; throttle is held at trim.
 - Linearisation at table breakpoints: central differences; NASA's scheme may be one-sided (see COMPARISON.md §B).

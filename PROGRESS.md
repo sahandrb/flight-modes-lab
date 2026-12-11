@@ -20,6 +20,9 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 | Phase 2 / chunk 1: lateral engine | DONE | aileron/rudder/rotary-balance aero as wired in the .slx; full trim (β=0, φ free); lateral model (β,p,r,φ); DR/roll/spiral; full 6-DOF lateral sim; tests vs Python |
 | Phase 2 / chunk 1: lateral validation | DONE (unvalidated vs MATLAB) | `validation/COMPARISON_LAT.md`: NASA Example-1 (example_plots.pdf p.1, read by eye) — all 16 compared quantities within reading tolerance |
 | Phase 2 / chunk 1: lateral lessons | DONE | lessons 7–8, rear/top views, screenshots 09–14 |
+| Phase 2 / chunk 2: full trim for longitudinal lessons | DONE | `Lab.point` uses `trimFull`; lateral residual −0.574 rad/s² → 1e-14; COMPARISON.md §D |
+| Phase 2 / chunk 2: LQR | DONE (unvalidated vs MATLAB) | `src/core/ctl.ts` CARE; lessons 9 (longitudinal, sliders, SAS comparison, cost J) and 10 (lateral); gains match scipy to ~1e-8 (COMPARISON_CTL.md §A) |
+| Phase 2 / chunk 2: Kalman filter | DONE (unvalidated vs MATLAB) | `src/core/kf.ts`; NASA NoiseParams_T2.m sensor σ; lesson 11 (5 steps); steady-state σ vs scipy DARE ~1e-9; MC NEES 5.90 (TS) / 6.03 (Python) vs 6 |
 | Push to `develop` | NOT DONE | no git credentials on the build box; the GitHub connector has no file-push tool |
 
 ## Deviations from the spec
@@ -27,11 +30,12 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 - Custom SVG plots instead of uPlot.
 - Smoke-line lift deflection exaggerated ×3 (labelled on screen).
 - Free-flight view: vertical axis auto-scaled to the run (labelled), horizontal compressed 1:60, aircraft not to scale.
-- Engine lag not modelled (see README). Longitudinal lessons keep the phase-1 wings-level trim (lateral lessons use the full trim).
+- Engine lag not modelled (see README).
 
 ## TODO
 - MATLAB golden run (NASA trimgtm/linmodel at 45 m/s and 33.5 m/s) and comparison — **validation pending**.
 - Web Worker; Playwright end-to-end tests; deployment.
-- Remaining roadmap: LQR, Kalman filter, sandbox, bilingual Persian/English UI. (Second aircraft removed from the roadmap — GTM only.)
-- Lateral: yaw damper lesson; lateral modal decomposition/ghosts; trace the linmodel aileron sign; MATLAB `example1.m` run to replace by-eye readings.
+- Remaining roadmap: sandbox, bilingual Persian/English UI. (Second aircraft removed from the roadmap — GTM only.)
+- Lateral: washout yaw damper (classic r-feedback) lesson; lateral modal decomposition/ghosts; trace the linmodel aileron sign; MATLAB `example1.m` run to replace by-eye readings.
 - Decide licence/attribution for `public/models/gtm_t2.glb` (own build, flagged for review).
+- KF: EKF on the nonlinear model; baro-altitude / inertial velocity aiding to separate α and gust; accelerometer placement (NASA sensor position) instead of CG.

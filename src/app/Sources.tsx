@@ -3,6 +3,7 @@ import notice from '../../data/gtm-nasa/NOTICE.md?raw';
 import attribution from '../../public/models/ATTRIBUTION.md?raw';
 import comparison from '../../validation/COMPARISON.md?raw';
 import comparisonLat from '../../validation/COMPARISON_LAT.md?raw';
+import comparisonCtl from '../../validation/COMPARISON_CTL.md?raw';
 import manifest from '../../data/gtm-nasa/generated/gtm_t2_aero.manifest.json';
 import { Tex } from './widgets';
 import { getLab } from './engine';
@@ -39,6 +40,8 @@ export function Sources({ onClose }: { onClose: () => void }) {
       <MdTable md={comparison} />
       <h3>Lateral-directional validation (generated from validation/COMPARISON_LAT.md)</h3>
       <MdTable md={comparisonLat} />
+      <h3>LQR and Kalman filter cross-check (generated from validation/COMPARISON_CTL.md)</h3>
+      <MdTable md={comparisonCtl} />
       <h3>NASA notice (NOSA 1.3)</h3>
       <pre className="notice">{notice}</pre>
       <p>Based on data from NASA’s Generic Transport Model (GTM_DesignSim, LAR-17625-1). Flight Modes Lab is independent and not endorsed by NASA. Full licence: licenses/NOSA-1.3.txt.</p>
