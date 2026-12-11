@@ -8,6 +8,7 @@ import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInsp
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
+import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -19,7 +20,7 @@ function recompute() {
   const s = useUI.getState(); const L = LESSONS[s.lesson]; const st = L.steps[s.step];
   useUI.getState().set({ computing: true });
   setTimeout(() => {
-    const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex });
+    const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex, lqrS: s.lqrS });
     clock.t = 0;
     useUI.getState().set({ data, computing: false, scene: data.viewHint === 'free' ? 'free' : 'tunnel', showEq: !!data.showEquation, ...(data.lat?.camHint ? { cam: data.lat.camHint } : !data.lat && ['rear', 'top'].includes(useUI.getState().cam) ? { cam: 'side' as const } : {}) });
     writeHash();
@@ -37,13 +38,13 @@ function readHash() {
   if (!m) return false;
   const q = new URLSearchParams(m[3] ?? '');
   const cg = Number(q.get('cg')); const ci = CG_STEPS.findIndex((c) => Math.abs(c - cg) < 1e-6);
-  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1' });
+  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1', lqrS: null });
   return true;
 }
 
 function go(lesson: number, step: number) {
   const L = LESSONS[lesson]; const st = Math.max(0, Math.min(L.steps.length - 1, step));
-  useUI.getState().set({ lesson, step: st, menu: false, playing: false, cgIndex: st === useUI.getState().step && lesson === useUI.getState().lesson ? useUI.getState().cgIndex : 0 });
+  useUI.getState().set({ lesson, step: st, menu: false, playing: false, lqrS: null, cgIndex: st === useUI.getState().step && lesson === useUI.getState().lesson ? useUI.getState().cgIndex : 0 });
   recompute();
 }
 
@@ -122,6 +123,8 @@ function Monitor() {
       {d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
       {d.lat && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
       {d.lat?.showExample1 && <Example1Card d={d} />}
+      {d.ctl && <LqrCard d={d} onChange={(v) => { useUI.getState().set({ lqrS: v }); recompute(); }} />}
+      {d.kf && <KfCard />}
       {(st.predict) && <div className="card predict"><b>Predict:</b> {st.predict}</div>}
       {st.answer && <div className="card answer"><b>Answer:</b> {st.answer}</div>}
       {st.takeaway && <div className="card takeaway">{st.takeaway}</div>}
@@ -213,7 +216,7 @@ export function App() {
         {ready && !s.sources && s.menu && <Menu />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
+          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.kf ? <KfPanel d={s.data} /> : s.data.ctl ? <><CtlSPlane d={s.data} />{s.data.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
           <Drawer />
           <Dock />
           {s.help && <Help />}

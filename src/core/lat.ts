@@ -20,6 +20,8 @@ export interface LatRun {
   aileron?: SurfaceCmd; rudder?: SurfaceCmd; elevator?: SurfaceCmd;
   x0Delta?: { betaRad?: number; p?: number; r?: number; phiRad?: number };
   sampleEvery?: number;
+  /** state feedback [δa, δr] = trim + cmd − K·[β, p, r, φ−φ_trim] (rad, rad/s → rad); β from body velocity */
+  feedback?: { K: number[][] };
 }
 export interface LatTrace {
   t: Float64Array; beta: Float64Array; p: Float64Array; r: Float64Array; phi: Float64Array; psi: Float64Array; // deg, deg/s
@@ -36,10 +38,18 @@ export function simulateLateral(eom: Eom, run: LatRun): LatTrace {
   const F = () => new Float64Array(n);
   const out: LatTrace = { t: F(), beta: F(), p: F(), r: F(), phi: F(), psi: F(), V: F(), alpha: F(), q: F(), theta: F(), da: F(), dr: F(), de: F(), h: F(), xN: F(), yE: F(), vb: F(), ub: F(), wb: F() };
   const k1 = new Float64Array(NX), k2 = new Float64Array(NX), k3 = new Float64Array(NX), k4 = new Float64Array(NX), xs = new Float64Array(NX);
-  const u = (t: number) => ({ de: tr.de + surfaceDeg(run.elevator, t), thr: tr.thr, da: tr.da + surfaceDeg(run.aileron, t), dr: tr.dr + surfaceDeg(run.rudder, t) });
+  const fb = (xx: ArrayLike<number>) => {
+    if (!run.feedback) return [0, 0];
+    const a = airState(xx), z = [a.betaDeg * D2R, xx[3], xx[5], xx[6] - tr.x[6]];
+    return run.feedback.K.map((row) => -row.reduce((s, k, i) => s + k * z[i], 0) * R2D);
+  };
+  // surfaces held over each RK4 step (zero-order hold), feedback evaluated at the step start
+  let hold = [0, 0];
+  const u = (t: number) => ({ de: tr.de + surfaceDeg(run.elevator, t), thr: tr.thr, da: tr.da + surfaceDeg(run.aileron, t) + hold[0], dr: tr.dr + surfaceDeg(run.rudder, t) + hold[1] });
   let j = 0;
   for (let k = 0; k <= steps; k++) {
     const t = k * DT;
+    hold = fb(x);
     if (k % every === 0) {
       const a = airState(x), uu = u(t);
       out.t[j] = t; out.beta[j] = a.betaDeg; out.alpha[j] = a.alphaDeg; out.V[j] = a.V;

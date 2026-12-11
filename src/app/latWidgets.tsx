@@ -95,6 +95,8 @@ export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   const s1: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 }, { t: tr.t, y: tr.p, color: '#8a8f94', label: 'p [°/s]', width: 1.5 },
     { t: tr.t, y: rel(tr.dr, t0.dr), color: CTL, dash: '6 4', label: 'Δδr [°]', width: 1.2 }, { t: tr.t, y: rel(tr.da, t0.da), color: RL, dash: '6 4', label: 'Δδa [°]', width: 1.2 }];
   const s2: Series[] = [{ t: tr.t, y: tr.phi, color: CTL, label: 'φ [°]' }, { t: tr.t, y: tr.psi, color: '#8a8f94', label: 'ψ [°]', width: 1.5 }];
+  const c = d.lat!.compare, cl = d.lat!.compareLabel ?? 'compare';
+  if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#b9bcbf', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#d3d5d7', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#b9bcbf', label: `φ, ${cl}`, width: 3 }); }
   return (
     <div className="panel">
       <div className="panel-h">time histories <span className="muted">· {d.lat!.label}</span></div>

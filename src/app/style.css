@@ -42,3 +42,8 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .sources tr.mis td{background:#f3ece6}.notice{white-space:pre-wrap;font-size:17px;background:#fff;border:1px solid var(--line);padding:10px}
 .lbl3d{font-size:18px;color:#3A3F44;white-space:nowrap;font-family:"Segoe UI",system-ui,sans-serif}.lbl3d.small{font-size:16px;color:#5a5f64}
 .latTrim{left:14px;bottom:118px;max-width:1000px;font-size:20px}.ex1{left:14px;top:12px;font-size:18px;max-width:600px}.ex1 td,.ex1 th{padding:1px 10px;text-align:right;font-variant-numeric:tabular-nums}.ex1 th{text-align:left;font-weight:400}
+
+/* LQR / KF cards (lessons 9–11) */
+.lqr,.kfc{left:14px;bottom:76px;font-size:16px;width:410px;padding:6px 12px}.kfc{width:430px;font-size:15px}.kfc .small{font-size:14px}.lqr .small{font-size:14px}.lqr table,.kfc table{margin:4px 0}.lqr td,.lqr th,.kfc td,.kfc th{padding:1px 8px;text-align:right;font-variant-numeric:tabular-nums}.kfc th{text-align:left;font-weight:400}
+.sliders{display:grid;grid-template-columns:1fr;gap:0;margin:4px 0}.sliders label{display:grid;grid-template-columns:44px 1fr 50px;align-items:center;gap:8px}.sliders input{accent-color:#3A3F44}.sliders .v{text-align:right;font-variant-numeric:tabular-nums}
+.kfc code{font-size:16px}

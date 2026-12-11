@@ -112,3 +112,29 @@ describe('Kalman filter', () => {
     expect(meanNees(bad.kf.nees)).toBeGreaterThan(5 * meanNees(ok.kf.nees));
   });
 });
+
+import { LESSONS } from '../src/app/lessons';
+describe('lessons 9–11 acceptance', () => {
+  const ctx = { lab, sas: false, cgIndex: 0, lqrS: null };
+  it('every step computes; LQR closed loop stable; LQR beats SAS on its own cost; lateral LQR levels the wings', () => {
+    for (const n of [9, 10, 11]) {
+      const L = LESSONS.find((l) => l.n === n)!;
+      L.steps.forEach((st) => {
+        const d = st.compute(ctx);
+        if (d.ctl) {
+          expect(Math.max(...d.ctl.poles.map((p) => p.re))).toBeLessThan(0);
+          if (d.ctl.J) expect(d.ctl.J.lqr).toBeLessThan(d.ctl.J.sas);
+          if (d.ctl.peak.label.startsWith('|φ|')) expect(d.ctl.peak.lqr).toBeLessThan(0.2 * d.ctl.peak.ref);
+          expect(st.lqrPreset).toBeDefined();
+        }
+        if (n === 11) expect(d.kf).toBeDefined();
+      });
+    }
+  });
+  it('sliders change the design (R ↓ → faster fastest pole, larger gains)', () => {
+    const st = LESSONS.find((l) => l.n === 9)!.steps[0];
+    const a = st.compute(ctx).ctl!, b = st.compute({ ...ctx, lqrS: [0, 0, 0, 0, -2] }).ctl!;
+    expect(Math.min(...b.poles.map((p) => p.re))).toBeLessThan(Math.min(...a.poles.map((p) => p.re)));
+    expect(Math.abs(b.K[0][3])).toBeGreaterThan(5 * Math.abs(a.K[0][3]));
+  });
+});

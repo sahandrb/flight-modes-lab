@@ -138,3 +138,9 @@ export function kfNonlinear(p: LinPoint, k: KfLesson, opts: { duration: number; 
   });
   return { kf: out, trace };
 }
+
+/** 95 % band of the mean of `runs` χ²_n variables (Wilson–Hilferty approximation of the χ² quantiles). */
+export function chi2Band(n: number, runs: number): [number, number] {
+  const k = n * runs, q = (z: number) => k * (1 - 2 / (9 * k) + z * Math.sqrt(2 / (9 * k))) ** 3 / runs;
+  return [q(-1.959964), q(1.959964)];
+}

@@ -10,7 +10,7 @@ export interface UIState {
   lesson: number; step: number; // 0-based
   menu: boolean; sources: boolean;
   view: View; scene: Scene; cam: 'side' | 'chase' | 'rear' | 'top';
-  sas: boolean; cgIndex: number; fullScale: boolean;
+  sas: boolean; cgIndex: number; fullScale: boolean; lqrS: number[] | null;
   showEq: boolean; showACard: boolean; drawer: boolean; drawerTab: string; inspector: boolean; help: boolean; focus: boolean;
   ghostSP: boolean; ghostPH: boolean; smoke: boolean; axes: boolean; rec: boolean;
   playing: boolean; rateIdx: number;
@@ -18,7 +18,7 @@ export interface UIState {
   set: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>((set) => ({
-  lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false,
+  lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false, lqrS: null,
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
   ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, data: null, computing: false,
   set: (p) => set(p),

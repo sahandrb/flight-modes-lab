@@ -136,7 +136,7 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   const T = pb.t[pb.t.length - 1];
   const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#8a8f94', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
   const s2: Series[] = [{ t: pb.t, y: rel(pb.V, V0), color: CTL, label: 'ΔV [m/s]' }, { t: pb.t, y: rel(pb.theta, th0), color: '#8a8f94', label: 'Δθ [deg]', width: 1.5 }];
-  if (pb.compare) { const c = pb.compare; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#b9bcbf', label: 'Δα, SAS off', width: 3 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#b9bcbf', label: 'ΔV, SAS off', width: 3 }); }
+  if (pb.compare) { const c = pb.compare, cl = pb.compareLabel ?? 'SAS off'; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#b9bcbf', label: `Δα, ${cl}`, width: 3 }, { t: c.t, y: rel(c.de, de0), color: '#b9bcbf', dash: '6 4', label: `Δδe, ${cl}`, width: 2 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#b9bcbf', label: `ΔV, ${cl}`, width: 3 }); }
   if (pb.ghosts && d.ghostsAvailable && ghosts) {
     s1.push({ t: pb.t, y: rel(pb.ghosts.sp.alpha, a0), color: SP, dash: '2 3', label: 'SP part' }, { t: pb.t, y: rel(pb.ghosts.ph.alpha, a0), color: PH, dash: '8 4', label: 'PH part' });
     s2.push({ t: pb.t, y: rel(pb.ghosts.sp.V, V0), color: SP, dash: '2 3', label: '' }, { t: pb.t, y: rel(pb.ghosts.ph.V, V0), color: PH, dash: '8 4', label: '' });
