@@ -6,11 +6,13 @@ import { ACT, servoStep } from './actuators';
 import { D2R, R2D } from './units';
 
 /** Surface command in degrees added to the trim value. */
-export interface SurfaceCmd { kind: 'none' | 'pulse' | 'doublet' | 'step'; ampDeg: number; widthS: number; t0: number }
+/** 'step' = finite step of length widthS (lesson 8); 'hold' = step held to the end of the run. */
+export interface SurfaceCmd { kind: 'none' | 'pulse' | 'doublet' | 'step' | 'hold'; ampDeg: number; widthS: number; t0: number }
 export function surfaceDeg(c: SurfaceCmd | undefined, t: number): number {
   if (!c || c.kind === 'none') return 0;
   const s = t - c.t0;
   if (s < 0) return 0;
+  if (c.kind === 'hold') return c.ampDeg;
   if (c.kind === 'step') return s < c.widthS ? c.ampDeg : 0;
   if (c.kind === 'pulse') return s < c.widthS ? c.ampDeg : 0;
   return s < c.widthS ? c.ampDeg : s < 2 * c.widthS ? -c.ampDeg : 0; // doublet

@@ -20,7 +20,7 @@ export interface Playback {
   compareLabel?: string; // legend of the overlay (default 'SAS off')
   autoRate?: boolean; // ×1 for the SP part, then ease to ×10 for the PH part
 }
-export interface StepCtx { lab: Lab; sas: boolean; cgIndex: number; lqrS?: number[] | null }
+export interface StepCtx { lab: Lab; sas: boolean; cgIndex: number; lqrS?: number[] | null; sb?: import("./sandbox").SbState }
 export interface StepData {
   point: LinPoint; poles: Mode[]; polesCl?: Mode[]; poleTrail?: { cg: number; modes: Mode[] }[];
   sasDesign?: SasDesign; playback: Playback; trimCompare?: LinPoint; showEquation?: boolean; showController?: boolean; viewHint?: 'tunnel' | 'free';
@@ -28,6 +28,7 @@ export interface StepData {
   lat?: LatData; // lateral-directional lessons (7–8, 10)
   ctl?: CtlData; // LQR lessons (9–10)
   kf?: KfData; // Kalman filter lesson (11)
+  sandbox?: import("./sandbox").SbResult; // free mode
 }
 export interface Pole { re: number; im: number }
 export interface CtlData {
@@ -213,13 +214,13 @@ export const NASA_EX1 = [
 ] as const;
 
 type LatRunFn = (lab: Lab, p: LatPoint) => LatTrace;
-function staticLat(_lab: Lab, p: LatPoint): LatTrace {
+export function staticLat(_lab: Lab, p: LatPoint): LatTrace {
   const t = Float64Array.from([0, 4]), f = (v: number) => new Float64Array(2).fill(v), tr = p.trim;
   return { t, beta: f(0), p: f(0), r: f(0), phi: f(tr.phiDeg), psi: f(0), V: f(tr.V), alpha: f(tr.alphaDeg), q: f(0), theta: f(tr.thetaDeg), da: f(tr.da), dr: f(tr.dr), de: f(tr.de),
     h: f(tr.x[11]), xN: Float64Array.from([0, tr.V * 4]), yE: f(0), ub: f(tr.x[0]), vb: f(0), wb: f(tr.x[2]), thr: f(tr.thr), wg: f(0), satE: new Uint8Array(2), satA: new Uint8Array(2), satR: new Uint8Array(2) };
 }
 /** Longitudinal playback view of a lateral trace (drives the shared clock, timecode and longitudinal readouts). */
-function lonFromLat(lp: LinPoint, tr: LatTrace, label: string): Playback {
+export function lonFromLat(lp: LinPoint, tr: LatTrace, label: string): Playback {
   const n = tr.t.length;
   return { label, t: tr.t, alpha: tr.alpha, theta: tr.theta, q: tr.q, V: tr.V, de: tr.de, h: tr.h, xN: tr.xN, wg: tr.wg ?? new Float64Array(n), deFb: new Float64Array(n), sat: tr.satE ?? new Uint8Array(n), CL: new Float64Array(n).fill(trimCL(lp)) };
 }
