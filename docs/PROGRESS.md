@@ -1,6 +1,7 @@
 # PROGRESS — Flight Modes Lab (overnight build, 11–12 Dec 2026)
 
 Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against MATLAB/Simulink yet.
+This file is the original overnight build log (moved from the repository root); the README and `docs/phases/` hold the current summary.
 
 | Milestone | Status | Notes |
 |---|---|---|
@@ -15,7 +16,7 @@ Status legend: DONE · PARTIAL · TODO. Nothing here has been validated against 
 | M8 views, drawer, dock | DONE | side/chase cameras, enter-tunnel orbit, drawer tabs, presenter dock, keyboard shortcuts, URL hash state |
 | M9 six lessons | DONE | all 6 lessons computed live from the engine; acceptance tests in `tests/lessons.test.ts` |
 | M10 docs, sources page, screenshots | DONE | README, Model & Sources page (renders `validation/COMPARISON.md` + NOSA notice), 8 headless screenshots in `docs/screenshots/` |
-| Push to `develop` | NOT DONE | no git credentials on the build box; the GitHub connector has no file-push tool |
+| Publish to GitHub | NOT DONE | nothing has been pushed from the build box; publishing needs the owner's approval |
 
 ## Deviations from the spec
 - No Web Worker (engine runs on the main thread; each step computes in well under a second).
