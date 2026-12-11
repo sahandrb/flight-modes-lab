@@ -585,52 +585,54 @@ flowchart TB
   subgraph ZONE["data/gtm-nasa/ · NOSA 1.3 zone"]
     CONV["tools/convert_aero.py"]
     BIN[("generated/<br/>aero .bin + manifest<br/>params.json")]
-    ADP["adapter/<br/>GTM aero + propulsion"]
-    GOLD[("golden/<br/>sweep · probes · audit")]
+    ADP["adapter/gtm.ts<br/>GTM aero + propulsion + mass"]
+    GOLD[("golden/<br/>NOT YET (M1 pending)")]
   end
 
-  subgraph CORE["src/core · MIT · framework-free"]
-    EOM["6-DOF EOM<br/>13 states · RK4 200 Hz"]
-    TRIM["trim (LM)"]
+  subgraph CORE["src/core · MIT · no DOM or React"]
+    EOM["6-DOF EOM<br/>12 states · RK4 200 Hz"]
+    TRIM["Newton trim"]
     LIN["linearise → A₄, B₄"]
-    MODAL["modal · Ackermann K<br/>expm ZOH · 1−cos gust"]
-    SCN["scenario runner"]
+    LAB["modal · Ackermann K<br/>1−cos gust · lesson runs"]
   end
 
-  subgraph WORKER["Web Worker (Comlink)"]
-    API["sim API"]
+  subgraph VAL["validation/ · cross-check only"]
+    REF["gtm_ref.py<br/>independent Python reference"]
+    CMP["compare.py → COMPARISON.md"]
   end
 
-  subgraph APP["src/app · React + Zustand"]
-    SCENE["3-D tunnel<br/>three.js / r3f"]
-    PLOTS["s-plane · bars · uPlot"]
+  subgraph APP["src/app + src/scene · React, Zustand, three.js · main thread"]
+    SCENE["3-D tunnel + free flight"]
+    WIDGETS["s-plane · bars · SVG plots"]
     UI["drawer · dock · lessons"]
   end
 
   MAT --> CONV --> BIN --> ADP --> EOM
-  SIM -. "MATLAB on author's laptop (M1)" .-> GOLD
-  EOM --> TRIM --> LIN --> MODAL --> SCN --> API
-  API --> SCENE & PLOTS & UI
-  GOLD -. "golden tests (Vitest)" .-> LIN
-  GOLD -. "validation table" .-> UI
+  EOM --> TRIM --> LIN --> LAB
+  LAB --> SCENE & WIDGETS & UI
+  MAT -. "read off the .slx" .-> REF
+  REF --> CMP
+  LAB -. "engine output" .-> CMP
+  SIM -. "MATLAB run: pending (M1)" .-> GOLD
+  GOLD -. "future golden tests" .-> LIN
 ```
 
 **Design rules**
 
-- `src/core` has no DOM, React or three.js imports (lint-enforced) → the physics is testable in Node and reusable outside the browser.
+- `src/core` has no DOM, React or three.js imports (a convention; no lint rule enforces it yet) → the physics is testable in Node and reusable outside the browser.
 - The engine core is **separate from the aircraft data**: the GTM enters only through an adapter in the NOSA zone ([ADR-0004](docs/adr/0004-aircraft-agnostic-engine.md)), which keeps the MIT code free of NASA-derived files. The project is **GTM-only**; no second aircraft is planned.
-- Heavy work (trim, linearisation, trajectories) runs in a Web Worker; the 60 fps render loop never waits for it.
-- Every number on screen comes from the engine or from golden data — never hard-coded.
+- Heavy work (trim, linearisation, trajectories) is computed up front per lesson step and played back by the UI clock. It currently runs on the **main thread**; moving it into a Web Worker is planned.
+- Design rule: every number on screen comes from the engine or from validation data — never hard-coded.
 
-| Layer | Planned choice |
+| Layer | As built |
 |---|---|
 | Language / build | TypeScript (strict) + Vite, pnpm |
 | UI / state | React 18 + Zustand |
 | 3-D | three.js via @react-three/fiber + drei |
-| Plots / maths | uPlot, custom SVG, KaTeX, ml-matrix behind a `LinAlg` interface, own `expm` |
+| Plots / maths | custom SVG plots, KaTeX, ml-matrix (no uPlot, no own `expm` — not needed so far) |
 | Integration | fixed-step RK4, Δt = 1/200 s (as NASA's sim) |
-| Tests | Vitest (unit, numeric, golden), Playwright (e2e, screenshots) |
-| Deploy | GitHub Actions → GitHub Pages |
+| Tests | Vitest (interpolation, engine vs Python reference, lesson acceptance). **Planned:** golden tests vs NASA, Playwright e2e |
+| Deploy | **Planned:** GitHub Actions → GitHub Pages (none yet; run locally) |
 
 More detail: [`docs/architecture.md`](docs/architecture.md).
 
