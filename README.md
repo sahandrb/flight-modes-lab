@@ -557,19 +557,19 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 
 | | Phase | What it delivers | Key idea | Status |
 |---|---|---|---|---|
-| **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ⏳ planned |
-| **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | ⏳ planned |
-| **M2** | [Aero database conversion](docs/phases/M2-data-conversion.md) | bit-reproducible `.bin` + manifest | exact doubles → 1e-12 lookups | ⏳ planned |
-| **M3** | [6-DOF EOM + aero build-up](docs/phases/M3-eom-aero.md) | 13-state nonlinear model in TypeScript | rebuilt from papers, not copied | ⏳ planned |
-| **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ matching NASA | golden tolerances (SP λ within 1 %) | ⏳ planned |
-| **M5** | [Modal analysis, SAS, gust](docs/phases/M5-modal-sas-gust.md) | eigen-structure, $A-BK$, 1−cos gust, worker | exact ZOH via `expm` | ⏳ planned |
-| **M6** | [s-plane & plots](docs/phases/M6-plots-splane.md) | lab-report-grade 2-D widgets | two accents, units everywhere | ⏳ planned |
-| **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, hinge-true elevator, smoke | calm engineering look | 🎨 visual design done (renders above) · code planned |
-| **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | control room / enter tunnel / free flight | one key per action, URL state | ⏳ planned |
-| **M9** | [Six lessons](docs/phases/M9-lessons.md) | Predict → watch → takeaway | physics claims as tests | 📝 specified (mock-ups above) · code planned |
-| **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | ⏳ planned |
+| **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ✅ built (no CI yet) |
+| **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | ⏳ **pending** — needs MATLAB |
+| **M2** | [Aero database conversion](docs/phases/M2-data-conversion.md) | bit-reproducible `.bin` + manifest | exact doubles → 1e-12 lookups | ✅ built |
+| **M3** | [6-DOF EOM + aero build-up](docs/phases/M3-eom-aero.md) | 12-state nonlinear model in TypeScript | rebuilt from papers, not copied | ✅ built (unvalidated) |
+| **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ — matches the Python reference; NASA match **pending** | golden tolerances (SP λ within 1 %) once M1 exists | ✅ built (unvalidated) |
+| **M5** | [Modal analysis, SAS, gust](docs/phases/M5-modal-sas-gust.md) | eigen-structure, $A-BK$, 1−cos gust (no worker yet) | fixed-step RK4 at 200 Hz; modal sums from eigenvectors | ✅ built (unvalidated) |
+| **M6** | [s-plane & plots](docs/phases/M6-plots-splane.md) | lab-report-grade 2-D widgets | two accents, units everywhere | ✅ built |
+| **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, elevator driven about its hinge (sign **not yet verified**), smoke | calm engineering look | ✅ built (partial visual checks) |
+| **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | control room / enter tunnel / free flight | one key per action, URL state | ✅ built |
+| **M9** | [Six lessons](docs/phases/M9-lessons.md) | Predict → watch → takeaway | physics claims as tests | ✅ built (unvalidated) |
+| **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | 🟡 partly built — no public release |
 
-Estimated effort: **≈ 14.75 weeks part-time** (range 13–16) at ~15 h/week, with two advisor checkpoints — after M1 (NASA reference data) and after M4 (engine matches NASA).
+Original estimate: **≈ 14.75 weeks part-time** (range 13–16) at ~15 h/week, with two advisor checkpoints — after M1 (NASA reference data) and after M4 (engine matches NASA). The first build of M0 and M2–M10 was done in one overnight session; the M1 checkpoint is still open.
 
 ---
 
