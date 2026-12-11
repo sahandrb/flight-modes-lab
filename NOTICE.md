@@ -24,8 +24,10 @@ and photographs; no NASA logo is used as project branding.
 
 ## 3-D model
 
-The GTM T2 visual model was built from scratch for this project with parametric Blender scripts
-(no third-party mesh). Dimensions come from NASA's public `AC_baseparams_T2.m` and the cited papers.
+The GTM T2 visual model (`public/models/gtm_t2.glb`, see `public/models/ATTRIBUTION.md`) was built from scratch for
+this project with parametric Blender scripts (no third-party mesh). Dimensions come from NASA's public
+`AC_baseparams_T2.m` and the cited papers. It is placed under MIT with the rest of the repository; this is an owner
+decision that is flagged for review because the geometry uses NASA parameter values.
 A three-view figure from Foster et al. (2005, AIAA 2005-5933; NASA and Boeing authors) was used privately
 as a tracing reference only and is **not** redistributed here.
 
