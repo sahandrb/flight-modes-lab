@@ -8,11 +8,11 @@
 
 <!-- status -->
 ![status](https://img.shields.io/badge/status-in%20development-C8742B?style=flat-square)
-![phase](https://img.shields.io/badge/current%20phase-design%20%26%20specification-3A3F44?style=flat-square)
+![phase](https://img.shields.io/badge/built-M0%2C%20M2%E2%80%93M10%20(unvalidated)-3A3F44?style=flat-square)
+![validation](https://img.shields.io/badge/MATLAB%2FSimulink%20validation-pending-C8742B?style=flat-square)
 ![code licence](https://img.shields.io/badge/code-MIT-2F8C8C?style=flat-square)
 ![data licence](https://img.shields.io/badge/NASA%20GTM%20data-NOSA%201.3-6B7280?style=flat-square)
-![validation](https://img.shields.io/badge/MATLAB%2FSimulink%20validation-planned-lightgrey?style=flat-square)
-![stack](https://img.shields.io/badge/planned%20stack-TypeScript%20%C2%B7%20three.js%20%C2%B7%20React-lightgrey?style=flat-square)
+![stack](https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20React%20%C2%B7%20three.js-3A3F44?style=flat-square)
 
 <br/>
 
@@ -25,9 +25,9 @@
 ---
 
 > [!IMPORTANT]
-> **Honest status (December 2026):** this repository currently contains the **design, specification and visual development** of Flight Modes Lab.
-> **No simulator code has been written yet.** Every image and animation below is a *design preview / concept render*; numbers in mock-ups are illustrative and come from a rough, **unvalidated** linearisation of the public NASA GTM tables.
-> Validation against NASA's MATLAB/Simulink GTM model is **planned** (phase M1/M4). See the [roadmap](#-roadmap).
+> **Honest status (12 December 2026):** the simulator now **exists and runs** — a TypeScript 6-DOF engine, trim and linearisation, six lessons and a 3-D tunnel scene (phases M0 and M2–M10, see the [roadmap](#-roadmap)).
+> **It has _not_ been validated against NASA's MATLAB/Simulink model.** That run (phase M1: NASA `trimgtm` / `linmodel`) is **pending**, so every number the app shows is **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status--read-this-before-trusting-a-number).
+> Images are labelled: **app screenshot** = captured from the running app; **design preview** = concept render or mock-up made *before* the app existed (its numbers are not the app's).
 
 ## Why this project
 
@@ -35,11 +35,11 @@ Every aerospace student meets the short-period and phugoid modes as two pairs of
 
 **Flight Modes Lab** turns the textbook state-space model into something you can watch, pause and walk around:
 
-- a **nonlinear 6-DOF engine** (13 states) built on NASA's public GTM aerodynamic database,
+- a **nonlinear 6-DOF engine** (12 states, RK4 at 200 Hz) built on NASA's public GTM aerodynamic database,
 - **trim and numerical linearisation** to the familiar 4 × 4 longitudinal model $\dot{x} = Ax + Bu$, $x = [V,\ \alpha,\ q,\ \theta]^\mathsf{T}$, $u = \delta_e$,
 - a **virtual wind tunnel** where the model pitches on a gimbal at its CG and thin smoke lines respond to α and gusts,
 - **six 2–3 minute lessons**, each opening with a *Predict* question and closing with a one-line takeaway,
-- everything **checked against NASA's own Simulink trim/linearisation** before it is allowed on screen.
+- numbers that come **from the engine, never typed in** — and that are meant to be checked against NASA's own Simulink trim/linearisation (that check is still **pending**).
 
 It is designed for two audiences at once: **students and professors** who want rigorous, verifiable numbers, and **YouTube viewers** who need to *see* the physics in a calm, engineering-style picture — never a game.
 
