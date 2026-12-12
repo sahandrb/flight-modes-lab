@@ -27,6 +27,14 @@ it('export engine outputs for validation/COMPARISON.md', () => {
   out.lesson = { condition: LESSON_CONDITION, K: s.K, closedLoop: s.modesCl.map((m) => ({ name: m.name, re: m.re, im: m.im, zeta: m.zeta, wn: m.wn })), lateralResidual: p.trim.lateralResidual,
     fullTrim: { alpha_deg: p.trim.alphaDeg, elevator_deg: p.trim.de, throttle_pct: p.trim.thr, aileron_deg: p.trim.da, rudder_deg: p.trim.dr, phi_deg: p.trim.phiDeg, residual: p.trim.residual },
     openLoop: p.modes.map((m) => ({ name: m.name, re: m.re, im: m.im, zeta: m.zeta, period: m.period })) };
+  // Full-trim longitudinal lesson models (what the lessons use since chunk 2): compared with NASA trimgtm/linmodel in MATLAB (validation/compare_matlab.py)
+  out.full = {};
+  for (const V0 of [33.5, 45]) {
+    const q = lab.point({ V0, cgPctMac: LESSON_CONDITION.cgPctMac });
+    const sp = q.modes.find((m) => m.name === 'SP')!, ph = q.modes.find((m) => m.name === 'PH')!;
+    out.full['tas_' + V0.toFixed(1)] = { tas_mps: V0, alpha_deg: q.trim.alphaDeg, elevator_deg: q.trim.de, throttle_pct: q.trim.thr, residual: q.trim.residual,
+      SP: { re: sp.re, im: sp.im, zeta: sp.zeta, period_s: sp.period }, PH: { re: ph.re, im: ph.im, zeta: ph.zeta, period_s: ph.period } };
+  }
   writeFileSync(new URL('../validation/engine_output.json', import.meta.url), JSON.stringify(out, null, 1));
   expect(Object.keys(out.cases).length).toBe(7);
 });

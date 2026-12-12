@@ -58,6 +58,9 @@ add(G, 'phugoid period [s]', c['PH']['period_s'], m45['ph']['period_s'], 'rel1')
 add(G, 'phugoid ζ', c['PH']['zeta'], m45['ph']['zeta'], 'zeta')
 sp_ft = [d for d in app['lesson']['openLoop'] if d['name'] == 'SP'][0]
 add(G, 'short period λ (full-trim lesson model)', cpx(sp_ft), cpx(m45['sp']), 'eig')
+f45 = app['full']['tas_45.0']
+add(G, 'phugoid λ (full-trim lesson model)', cpx(f45['PH']), cpx(m45['ph']), 'eig')
+add(G, 'phugoid period [s] (full-trim lesson model)', f45['PH']['period_s'], m45['ph']['period_s'], 'rel1')
 G = '45 m/s lateral modes'; md = lat['cases']['tas_45.0']['modes']
 add(G, 'Dutch roll λ', cpx(md['DR']), cpx(m45['dutch']), 'eig')
 add(G, 'Dutch roll ζ', md['DR']['zeta'], m45['dutch']['zeta'], 'zeta')
@@ -69,8 +72,16 @@ kl = ctl['lat']['default']['K']
 add(G, 'LQR K lat default, aileron row', kl[0], m45['lqr_lat_K'][0], 'gain')
 add(G, 'LQR K lat default, rudder row', kl[1], m45['lqr_lat_K'][1], 'gain')
 add(G, 'SAS K (SP to ζ 0.7; Ackermann vs MATLAB place)', app['lesson']['K'], m45['sas_K'], 'gain')
-c = app['cases']['tas_33.5']; T = m33['trim']; G = '33.5 m/s level trim + longitudinal modes'
-why = 'app longitudinal-only trim lands at α 8.007°, just past the 8° aero-table breakpoint; NASA full trim lands at 7.985° (other side), so M_α differs (−13.1 vs −21.1 1/s²)'
+T = m33['trim']; f = app['full']['tas_33.5']; G = '33.5 m/s full trim + longitudinal modes (lesson model)'
+add(G, 'alpha [deg]', f['alpha_deg'], T['alpha'], 'angle')
+add(G, 'elevator [deg]', f['elevator_deg'], T['elevator'], 'angle')
+add(G, 'throttle [%]', f['throttle_pct'], T['throttle'], 'throttle')
+add(G, 'short period λ', cpx(f['SP']), cpx(m33['sp']), 'eig')
+add(G, 'short period ζ', f['SP']['zeta'], m33['sp']['zeta'], 'zeta')
+add(G, 'phugoid λ', cpx(f['PH']), cpx(m33['ph']), 'eig')
+add(G, 'phugoid ζ', f['PH']['zeta'], m33['ph']['zeta'], 'zeta')
+c = app['cases']['tas_33.5']; G = '33.5 m/s longitudinal-only trim (superseded)'
+why = 'INFO: superseded 12 Dec 2026 by the full-trim rows above. The longitudinal-only trim lands at alpha 8.007 deg, past the 8 deg aero-table breakpoint, NASA full trim at 7.985 deg; M_alpha differs (-13.1 vs -21.1 1/s^2). Kept to document the mismatch that was found'
 add(G, 'alpha [deg]', c['alpha_deg'], T['alpha'], 'angle', why)
 add(G, 'elevator [deg]', c['elevator_deg'], T['elevator'], 'angle', why)
 add(G, 'short period λ', cpx(c['SP']), cpx(m33['sp']), 'eig', why)

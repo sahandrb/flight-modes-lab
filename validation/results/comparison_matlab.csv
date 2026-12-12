@@ -14,6 +14,8 @@ group,quantity,app,matlab,abs_err,rel_err,tolerance,result,note
 45 m/s longitudinal modes,phugoid period [s],24.4101,24.3828,0.0274,0.11%,rel 0.01,PASS,
 45 m/s longitudinal modes,phugoid ζ,0.1032,0.1031,0.000102,0.10%,abs 0.005,PASS,
 45 m/s longitudinal modes,short period λ (full-trim lesson model),-3.3364+6.9502j,-3.3383+6.9428j,0.00768,0.10%,rel 0.01 |dλ|/|λ|,PASS,
+45 m/s longitudinal modes,phugoid λ (full-trim lesson model),-0.0266+0.2575j,-0.0267+0.2577j,0.000204,0.08%,rel 0.01 |dλ|/|λ|,PASS,
+45 m/s longitudinal modes,phugoid period [s] (full-trim lesson model),24.4008,24.3828,0.018,0.07%,rel 0.01,PASS,
 45 m/s lateral modes,Dutch roll λ,-0.9114+6.6650j,-0.9115+6.6651j,0.000106,0.00%,rel 0.01 |dλ|/|λ|,PASS,
 45 m/s lateral modes,Dutch roll ζ,0.1355,0.1355,7.48e-07,0.00%,abs 0.005,PASS,
 45 m/s lateral modes,roll subsidence λ,-7.4133,-7.4134,0.000164,0.00%,rel 0.01 |dλ|/|λ|,PASS,
@@ -22,10 +24,17 @@ group,quantity,app,matlab,abs_err,rel_err,tolerance,result,note
 45 m/s control design,"LQR K lat default, aileron row","[0.9553, -0.4242, -0.1757, -0.9942]","[0.9557, -0.4242, -0.1757, -0.9942]",0.00037,0.04%,rel 0.02 per element,PASS,
 45 m/s control design,"LQR K lat default, rudder row","[3.691, 0.07668, -1.027, 0.1625]","[3.691, 0.07668, -1.027, 0.1625]",0.000108,0.01%,rel 0.02 per element,PASS,
 45 m/s control design,SAS K (SP to ζ 0.7; Ackermann vs MATLAB place),"[0.000771, 0.2073, -0.07949, 0.0008813]","[0.0007704, 0.2071, -0.07926, 0.0008816]",0.000231,0.29%,rel 0.02 per element,PASS,
-33.5 m/s level trim + longitudinal modes,alpha [deg],8.0073,7.9847,0.0226,0.28%,abs 0.02 deg,FAIL,"app longitudinal-only trim lands at α 8.007°, just past the 8° aero-table breakpoint; NASA full trim lands at 7.985° (other side), so M_α differs (−13.1 vs −21.1 1/s²)"
-33.5 m/s level trim + longitudinal modes,elevator [deg],-1.4174,-1.5390,0.122,7.91%,abs 0.02 deg,FAIL,"app longitudinal-only trim lands at α 8.007°, just past the 8° aero-table breakpoint; NASA full trim lands at 7.985° (other side), so M_α differs (−13.1 vs −21.1 1/s²)"
-33.5 m/s level trim + longitudinal modes,short period λ,-2.3407+3.4697j,-2.3218+4.4054j,0.936,18.79%,rel 0.01 |dλ|/|λ|,FAIL,"app longitudinal-only trim lands at α 8.007°, just past the 8° aero-table breakpoint; NASA full trim lands at 7.985° (other side), so M_α differs (−13.1 vs −21.1 1/s²)"
-33.5 m/s level trim + longitudinal modes,phugoid λ,-0.0148+0.2981j,-0.0231+0.3430j,0.0456,13.26%,rel 0.01 |dλ|/|λ|,FAIL,"app longitudinal-only trim lands at α 8.007°, just past the 8° aero-table breakpoint; NASA full trim lands at 7.985° (other side), so M_α differs (−13.1 vs −21.1 1/s²)"
+33.5 m/s full trim + longitudinal modes (lesson model),alpha [deg],7.9847,7.9847,4.12e-07,0.00%,abs 0.02 deg,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),elevator [deg],-1.5390,-1.5390,2.56e-07,0.00%,abs 0.02 deg,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),throttle [%],30.2794,30.2794,1.07e-06,0.00%,abs 0.2 % pts,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),short period λ,-2.2993+4.4047j,-2.3218+4.4054j,0.0225,0.45%,rel 0.01 |dλ|/|λ|,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),short period ζ,0.4628,0.4662,0.00349,0.75%,abs 0.005,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),phugoid λ,-0.0230+0.3437j,-0.0231+0.3430j,0.000775,0.23%,rel 0.01 |dλ|/|λ|,PASS,
+33.5 m/s full trim + longitudinal modes (lesson model),phugoid ζ,0.0668,0.0672,0.00045,0.67%,abs 0.005,PASS,
+33.5 m/s longitudinal-only trim (superseded),alpha [deg],8.0073,7.9847,0.0226,0.28%,abs 0.02 deg,INFO,"INFO: superseded 12 Dec 2026 by the full-trim rows above. The longitudinal-only trim lands at alpha 8.007 deg, past the 8 deg aero-table breakpoint, NASA full trim at 7.985 deg; M_alpha differs (-13.1 vs -21.1 1/s^2). Kept to document the mismatch that was found"
+33.5 m/s longitudinal-only trim (superseded),elevator [deg],-1.4174,-1.5390,0.122,7.91%,abs 0.02 deg,INFO,"INFO: superseded 12 Dec 2026 by the full-trim rows above. The longitudinal-only trim lands at alpha 8.007 deg, past the 8 deg aero-table breakpoint, NASA full trim at 7.985 deg; M_alpha differs (-13.1 vs -21.1 1/s^2). Kept to document the mismatch that was found"
+33.5 m/s longitudinal-only trim (superseded),short period λ,-2.3407+3.4697j,-2.3218+4.4054j,0.936,18.79%,rel 0.01 |dλ|/|λ|,INFO,"INFO: superseded 12 Dec 2026 by the full-trim rows above. The longitudinal-only trim lands at alpha 8.007 deg, past the 8 deg aero-table breakpoint, NASA full trim at 7.985 deg; M_alpha differs (-13.1 vs -21.1 1/s^2). Kept to document the mismatch that was found"
+33.5 m/s longitudinal-only trim (superseded),phugoid λ,-0.0148+0.2981j,-0.0231+0.3430j,0.0456,13.26%,rel 0.01 |dλ|/|λ|,INFO,"INFO: superseded 12 Dec 2026 by the full-trim rows above. The longitudinal-only trim lands at alpha 8.007 deg, past the 8 deg aero-table breakpoint, NASA full trim at 7.985 deg; M_alpha differs (-13.1 vs -21.1 1/s^2). Kept to document the mismatch that was found"
 33.5 m/s full trim + lateral modes,alpha [deg],7.9847,7.9847,4.12e-07,0.00%,abs 0.02 deg,PASS,
 33.5 m/s full trim + lateral modes,elevator [deg],-1.5390,-1.5390,2.56e-07,0.00%,abs 0.02 deg,PASS,
 33.5 m/s full trim + lateral modes,throttle [%],30.2794,30.2794,1.07e-06,0.00%,abs 0.2 % pts,PASS,
