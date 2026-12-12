@@ -133,6 +133,10 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.goto(base + '#/l/2/s/1?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99'); await pg.reload();
   await pg.waitForSelector('.brief, .briefbtn', { timeout: 90000 });
   check(!!(await pg.$('.brief')), 'another lesson opens its own brief (state is per lesson)');
+  const sig = await pg.$$eval('.tb-l .byline', (els) => els.map((e) => e.textContent));
+  check(sig.length === 1 && /Sahand Ranjbaripour/.test(sig[0] ?? ''), 'author signature is visible in the top bar');
+  const fa = await pg.goto(base + '#/l/2/s/1?lang=fa'); await pg.reload(); await pg.waitForSelector('.tb-l .byline', { timeout: 90000 });
+  check(/سهند رنجبری‌پور/.test(await pg.$eval('.tb-l .byline', (e) => e.textContent) ?? ''), 'Persian signature is shown in Persian mode');
   await pg.close();
 }
 // 5) console

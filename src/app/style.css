@@ -107,4 +107,5 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .brief .ltr{unicode-bidi:isolate}.brief-eq{overflow-x:auto;text-align:center;padding:2px 0}
 .brief-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 22px;border-top:1px solid #c9ccce;background:#f1f2f3;font-size:.8em}
 .brief.fa{font-family:Vazirmatn,'Segoe UI',system-ui,sans-serif;line-height:1.85}
-.byline{color:#9A7416;font-weight:600;text-decoration:none;letter-spacing:.02em}.byline:hover{text-decoration:underline}
+.byline{color:#8C6A12;font-weight:600;text-decoration:none;letter-spacing:.02em}.byline:hover{text-decoration:underline}
+.tb-byline{margin-inline-start:14px;padding-inline-start:14px;border-inline-start:1px solid #c9ccce;font-size:.82em;font-style:italic}

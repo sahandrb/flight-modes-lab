@@ -112,7 +112,7 @@ function TopBar() {
   const eff = pb?.autoRate ? base * (1 + 9 * Math.min(1, Math.max(0, (clock.t - 6) / 4))) : base;
   return (
     <div className="topbar">
-      <div className="tb-l"><b>{t('Flight Modes Lab')}</b>{!s.menu && !s.sources && <> · {t('Lesson {0}/{1} — {2} · step {3}/{4}', L.n, LESSONS.length, t(L.title), s.step + 1, L.steps.length)}</>}</div>
+      <div className="tb-l"><b>{t('Flight Modes Lab')}</b><a className="byline tb-byline" href="https://github.com/sahandrb" target="_blank" rel="noreferrer" title="github.com/sahandrb">{t('by')} {s.lang === 'fa' ? 'سهند رنجبری‌پور' : 'Sahand Ranjbaripour'}</a>{!s.menu && !s.sources && <> · {t('Lesson {0}/{1} — {2} · step {3}/{4}', L.n, LESSONS.length, t(L.title), s.step + 1, L.steps.length)}</>}</div>
       <div className="tb-r">
         <NavMenu go={go} />
         {!s.menu && !s.sources && <span className="badge">×{eff.toFixed(eff < 1 ? 2 : 0)} {s.playing ? '▶' : '⏸'}</span>}
