@@ -44,7 +44,7 @@ export const FA_UI: Record<string, string> = {
   // menu
   'How flight control actually works — flight modes, control and estimation on the NASA GTM data': 'کنترل پرواز واقعاً چطور کار می‌کند — مودهای پرواز، کنترل و تخمین روی دادهٔ GTM ناسا',
   'Based on data from NASA’s Generic Transport Model (GTM_DesignSim, LAR-17625-1). Not endorsed by NASA. Engine cross-checked against NASA plots;': `بر پایهٔ دادهٔ مدل ترابری عمومی ناسا (${m('GTM_DesignSim, LAR-17625-1')}). مورد تأیید ناسا نیست. موتور با نمودارهای ناسا مقایسه شده است؛`,
-  'MATLAB/Simulink validation pending': 'اعتبارسنجی با MATLAB/Simulink در انتظار است',
+  'Trim, modes and LQR/SAS gains at 45 and 33.5 m/s: validated against NASA GTM_DesignSim in MATLAB R2025b. Kalman filter, Example-1, time histories: unvalidated': 'تریم، مُدها و بهره‌های LQR/SAS در ۴۵ و ۳۳٫۵ متر بر ثانیه: در برابر NASA GTM_DesignSim در MATLAB R2025b اعتبارسنجی شده. فیلتر کالمن، Example-1 و پاسخ‌های زمانی: اعتبارسنجی نشده',
   // help
   'play / pause': 'پخش / مکث', 'next / previous step': 'گام بعد / قبل', 'reset step': 'شروع دوبارهٔ گام', 'lesson menu': 'فهرست درس‌ها', 'equation / A-card': 'معادله / کارت A',
   'enter tunnel (orbit, paused)': 'ورود به تونل (چرخش دوربین، مکث)', 'tunnel ↔ free-flight': 'تونل ↔ پرواز آزاد', 'side / chase camera': 'دوربین کنار / تعقیب', 'top / rear view (lateral lessons)': 'نمای بالا / پشت (درس‌های جانبی)',
@@ -57,9 +57,9 @@ export const FA_UI: Record<string, string> = {
   'Full trim': 'تریم کامل', '(unvalidated)': '(اعتبارسنجی نشده)',
   'NASA Example-1 vs this engine': 'Example-1 ناسا در برابر این موتور',
   '(NASA values read by eye from example_plots.pdf p.1; NASA sim includes servo dynamics)': '(مقادیر ناسا با چشم از example_plots.pdf صفحهٔ ۱ خوانده شده‌اند؛ شبیه‌ساز ناسا دینامیک سروو را دارد)',
-  'Unvalidated — MATLAB/Simulink validation pending. Full table: validation/COMPARISON_LAT.md': `اعتبارسنجی نشده — اعتبارسنجی با MATLAB/Simulink در انتظار است. جدول کامل: ${m('validation/COMPARISON_LAT.md')}`,
+  'Unvalidated — not part of the MATLAB run (NASA values read by eye). Full table: validation/COMPARISON_LAT.md': `اعتبارسنجی نشده — بخشی از اجرای MATLAB نبوده (مقادیر ناسا با چشم از نمودار خوانده شده). جدول کامل: ${m('validation/COMPARISON_LAT.md')}`,
   'LQR weights': 'وزن‌های LQR', '(log₁₀ multipliers on Bryson’s rule)': `(ضریب‌های ${m('log₁₀')} روی قاعدهٔ برایسون)`, '(same Q, R)': '(همان Q و R)',
-  'Python/scipy cross-check in tests · unvalidated vs MATLAB': 'مقایسهٔ متقابل با Python/scipy در آزمون‌ها · در برابر MATLAB اعتبارسنجی نشده',
+  'Default weights at 45 m/s: validated against NASA GTM_DesignSim in MATLAB R2025b · other weights: Python/scipy cross-check only': 'وزن‌های پیش‌فرض در ۴۵ متر بر ثانیه: در برابر NASA GTM_DesignSim در MATLAB R2025b اعتبارسنجی شده · وزن‌های دیگر: فقط مقایسهٔ متقابل با Python/scipy',
   'Sensor model': 'مدل حسگر', 'σ per sample, 50 Hz': `σ در هر نمونه، ${m('50 Hz')}`, 'Source: NASA GTM_DesignSim': `منبع: ${m('NASA GTM_DesignSim')}`,
   // sandbox
   'Set-up': 'تنظیمات', '▾ hide': '▾ پنهان', '▸ show': '▸ نمایش', 'altitude': 'ارتفاع', 'input': 'ورودی', 'shape': 'شکل', 'amplitude': 'دامنه', 'duration': 'مدت', 'width': 'پهنا',

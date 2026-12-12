@@ -198,7 +198,7 @@ function Menu() {
       <h1>{t('Flight Modes Lab')}</h1>
       <div className="sub prose">{t('How flight control actually works — flight modes, control and estimation on the NASA GTM data')}</div>
       <div className="tiles">{LESSONS.map((L, i) => <div key={i} className={`tile ${i === s.lesson ? 'sel' : ''}`} onClick={() => go(i, 0)} onMouseEnter={() => s.set({ lesson: i })}><div className="n">{L.n}</div><div className="prose"><b>{t(L.title)}</b><div className="muted">{t(L.promise)}</div><div className="muted small">{t(L.minutes)}</div></div></div>)}</div>
-      <div className="menufoot prose"><a onClick={() => s.set({ sources: true, menu: false })}>{t('Model & Sources')}</a> · {t('Based on data from NASA’s Generic Transport Model (GTM_DesignSim, LAR-17625-1). Not endorsed by NASA. Engine cross-checked against NASA plots;')} <b>{t('MATLAB/Simulink validation pending')}</b>.</div>
+      <div className="menufoot prose"><a onClick={() => s.set({ sources: true, menu: false })}>{t('Model & Sources')}</a> · {t('Based on data from NASA’s Generic Transport Model (GTM_DesignSim, LAR-17625-1). Not endorsed by NASA. Engine cross-checked against NASA plots;')} <b>{t('Trim, modes and LQR/SAS gains at 45 and 33.5 m/s: validated against NASA GTM_DesignSim in MATLAB R2025b. Kalman filter, Example-1, time histories: unvalidated')}</b>.</div>
     </div>
   );
 }

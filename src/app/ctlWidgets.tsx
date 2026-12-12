@@ -64,7 +64,7 @@ export function LqrCard({ d, onChange }: { d: StepData; onChange: (s: number[]) 
       </tbody></table>
       <div>{c.peak.label}: LQR <b>{fmt(c.peak.lqr, 2)}</b> · {c.peak.refLabel} {fmt(c.peak.ref, 2)}</div>
       {c.J && <div>cost J for {c.J.x0}: LQR <b>{fmt(c.J.lqr, 3)}</b> · SAS {fmt(c.J.sas, 3)} <span className="muted">{tl('(same Q, R)')}</span></div>}
-      <div className="muted small">{tl('Python/scipy cross-check in tests · unvalidated vs MATLAB')}</div>
+      <div className="muted small">{tl('Default weights at 45 m/s: validated against NASA GTM_DesignSim in MATLAB R2025b · other weights: Python/scipy cross-check only')}</div>
     </div>
   );
 }

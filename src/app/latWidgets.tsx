@@ -134,7 +134,7 @@ export function Example1Card({ d }: { d: StepData }) {
       <table><thead><tr><th></th><th>NASA</th><th>engine</th></tr></thead><tbody>
         {NASA_EX1.map((r) => <tr key={r.key}><th>{r.label}</th><td>{r.nasa.toFixed(1)}</td><td>{ours[r.key].toFixed(2)}</td></tr>)}
       </tbody></table>
-      <div className="small muted prose">{tl('Unvalidated — MATLAB/Simulink validation pending. Full table: validation/COMPARISON_LAT.md')}</div>
+      <div className="small muted prose">{tl('Unvalidated — not part of the MATLAB run (NASA values read by eye). Full table: validation/COMPARISON_LAT.md')}</div>
     </div>
   );
 }
