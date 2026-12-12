@@ -1,8 +1,9 @@
 // End-to-end smoke test (Playwright via playwright-core, system Chrome, software WebGL).
 // Usage: pnpm build && pnpm preview --port 4173 &  then  node tests-e2e/smoke.mjs [baseUrl]
 // Checks: every lesson loads and steps through to its last step; the sandbox refuses a bad condition;
-// the EN/FA language toggle switches text, direction and URL state; no console errors or page errors.
-import { chromium } from 'playwright-core';
+// the EN/FA language toggle switches text, direction and URL state; no console errors or page errors;
+// on mobile viewports (Pixel 7 portrait/landscape, DPR 2.625) the 3-D canvas fills its panel, also after rotation.
+import { chromium, devices } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:4173/';
 const chrome = process.env.CHROME ?? '/usr/bin/google-chrome';
 const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -52,6 +53,33 @@ check((await page.evaluate(() => location.hash)).includes('lang=fa'), 'language 
 await page.locator('.langbtn').click(); await page.waitForTimeout(200);
 const s4 = await S();
 check(s4.lang === 'en' && !(await page.evaluate(() => location.hash)).includes('lang=fa') && /Lesson 2\/12/.test((await page.locator('.tb-l').textContent()) ?? ''), 'toggle button switches back to English');
+
+// 6) mobile viewports: the 3-D canvas must fill its panel (regression: it was drawn at scale² in the top-left corner
+//    because R3F measured the container with getBoundingClientRect inside the CSS-scaled stage)
+async function canvasFill(p) {
+  await p.waitForTimeout(1200);
+  return p.evaluate(() => {
+    const c = document.querySelector('.monitor canvas'); if (!c) return null;
+    const a = c.getBoundingClientRect(), b = c.parentElement.getBoundingClientRect();
+    return { cw: a.width, ch: a.height, pw: b.width, ph: b.height, ok: Math.abs(a.width - b.width) <= 1.5 && Math.abs(a.height - b.height) <= 1.5 && a.width > 0 };
+  });
+}
+for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['Pixel 7 landscape', { ...devices['Pixel 7 landscape'] }]]) {
+  const ctx = await browser.newContext(opts);
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(`pageerror (${name}): ` + String(e)));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(`console (${name}): ` + m.text()); });
+  await p.goto(base + '#/l/4/s/1', { waitUntil: 'load' });
+  await p.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  let f = await canvasFill(p);
+  check(!!f && f.ok, `${name}: 3-D canvas fills its panel (${f ? `${f.cw.toFixed(0)}×${f.ch.toFixed(0)} of ${f.pw.toFixed(0)}×${f.ph.toFixed(0)}` : 'no canvas'})`);
+  // rotate
+  const vp = p.viewportSize();
+  await p.setViewportSize({ width: vp.height, height: vp.width });
+  f = await canvasFill(p);
+  check(!!f && f.ok, `${name} → rotated: 3-D canvas fills its panel (${f ? `${f.cw.toFixed(0)}×${f.ch.toFixed(0)} of ${f.pw.toFixed(0)}×${f.ph.toFixed(0)}` : 'no canvas'})`);
+  await ctx.close();
+}
 
 // 5) console
 check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);

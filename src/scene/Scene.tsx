@@ -273,7 +273,10 @@ function CameraRig() {
 export function SceneCanvas() {
   const scene = useUI((s) => s.scene), lat = useUI((s) => !!s.data?.lat);
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#e9eaeb' }}>
+    // resize.offsetSize: measure the container with offsetWidth/offsetHeight (layout px). The default uses
+    // getBoundingClientRect, which returns the *scaled* size when an ancestor has a CSS transform — the app scales its
+    // fixed 1920×1080 stage to fit the window, so on phones the canvas was drawn at scale² (tiny, top-left corner).
+    <Canvas shadows dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#e9eaeb' }}>
       <ambientLight intensity={0.75} />
       <directionalLight position={[-2, 4, 3]} intensity={1.6} castShadow />
       <directionalLight position={[3, 1, 4]} intensity={0.4} />
