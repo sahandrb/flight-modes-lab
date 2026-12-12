@@ -9,7 +9,7 @@
 <!-- status -->
 ![status](https://img.shields.io/badge/status-in%20development-C8742B?style=flat-square)
 ![phase](https://img.shields.io/badge/built-M0%2C%20M2%E2%80%93M10%20%2B%2011%20lessons%20%2B%20sandbox%20(unvalidated)-3A3F44?style=flat-square)
-![demo](https://img.shields.io/badge/live%20demo-planned-lightgrey?style=flat-square)
+![demo](https://img.shields.io/badge/live%20demo-online-2F8C8C?style=flat-square)
 ![validation](https://img.shields.io/badge/MATLAB%2FSimulink%20validation-pending-C8742B?style=flat-square)
 ![code licence](https://img.shields.io/badge/code-MIT-2F8C8C?style=flat-square)
 ![data licence](https://img.shields.io/badge/NASA%20GTM%20data-NOSA%201.3-6B7280?style=flat-square)
@@ -26,7 +26,7 @@
 ---
 
 > [!IMPORTANT]
-> **Honest status (12 December 2026):** the simulator **exists and runs** — a TypeScript 6-DOF engine, full (longitudinal + lateral) trim and linearisation, **11 guided lessons** (longitudinal modes, lateral-directional modes, stability augmentation, LQR, Kalman filter) plus a **free-mode sandbox**, a 3-D tunnel scene and an **English / Persian UI** (phases M0 and M2–M10 and the follow-up chunks 1–4, see the [roadmap](#-roadmap)). CI and GitHub Pages workflows are committed but **have not run yet**, because the repository has not been pushed; the live demo is still **planned**.
+> **Honest status (12 December 2026):** the simulator **exists and runs** — a TypeScript 6-DOF engine, full (longitudinal + lateral) trim and linearisation, **11 guided lessons** (longitudinal modes, lateral-directional modes, stability augmentation, LQR, Kalman filter) plus a **free-mode sandbox**, a 3-D tunnel scene and an **English / Persian UI** (phases M0 and M2–M10 and the follow-up chunks 1–4, see the [roadmap](#-roadmap)). CI and the GitHub Pages deploy have both run successfully; the **live demo** is at <https://sahandrb.github.io/flight-modes-lab/>.
 > **It has _not_ been validated against NASA's MATLAB/Simulink model.** That run (phase M1: NASA `trimgtm` / `linmodel`) is **pending**, so every number the app shows is **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status).
 > Images are labelled: **app screenshot** = captured from the running app; **design preview** = concept render or mock-up made *before* the app existed (its numbers are not the app's).
 
@@ -178,9 +178,9 @@ Two GitHub Actions workflows sit at the repository root (the app itself is at th
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — type-check, unit tests and a production build on pushes to `main` / `develop` and on pull requests.
 - [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) — on push to `main`: tests, build with base `/flight-modes-lab/`, deploy to GitHub Pages at <https://sahandrb.github.io/flight-modes-lab/> (needs *Settings → Pages → Source = GitHub Actions*).
 
-**Neither workflow has run yet**: nothing has been pushed from the build machine. The Playwright smoke test is not part of CI yet (it needs a browser install step).
+Both workflows have run successfully on GitHub. CI also runs the Playwright smoke test (Chromium installed in the workflow), including a mobile-viewport check that the 3-D canvas fills its panel.
 
-> There is **no hosted demo yet**: the GitHub Pages workflow exists but has not run (nothing pushed), so the live demo is still [planned](#planned-extras) and today you run it locally.
+> **Live demo:** <https://sahandrb.github.io/flight-modes-lab/> (GitHub Pages, deployed by `.github/workflows/deploy.yml` on push to `main`). You can also run it locally.
 
 ---
 
@@ -673,7 +673,7 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 
 | | Phase | What it delivers | Key idea | Status |
 |---|---|---|---|---|
-| **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ✅ built; CI workflow committed (not run yet) |
+| **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ✅ built; CI workflow passing on GitHub |
 | **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | ⏳ **pending** — needs MATLAB |
 | **M2** | [Aero database conversion](docs/phases/M2-data-conversion.md) | bit-reproducible `.bin` + manifest | exact doubles → 1e-12 lookups | ✅ built |
 | **M3** | [6-DOF EOM + aero build-up](docs/phases/M3-eom-aero.md) | 12-state nonlinear model in TypeScript | rebuilt from papers, not copied | ✅ built (unvalidated) |
@@ -683,7 +683,7 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 | **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, elevator driven about its hinge (sign checked in chunk 1: +δe moves the trailing edge down), smoke | calm engineering look | ✅ built (partial visual checks) |
 | **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | control room / enter tunnel / free flight | one key per action, URL state | ✅ built |
 | **M9** | [Six lessons](docs/phases/M9-lessons.md) | Predict → watch → takeaway | physics claims as tests | ✅ built (unvalidated) |
-| **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | 🟡 partly built — Pages workflow committed, not run; no public release |
+| **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | 🟡 partly built — Pages deploy live; no tagged release |
 
 Original estimate: **≈ 14.75 weeks part-time** (range 13–16) at ~15 h/week, with two advisor checkpoints — after M1 (NASA reference data) and after M4 (engine matches NASA). The first build of M0 and M2–M10 was done in one overnight session; the M1 checkpoint is still open.
 
@@ -749,7 +749,7 @@ flowchart TB
 | Language | English default, Persian (`src/app/i18n/`), Vazirmatn font (OFL 1.1) |
 | Integration | fixed-step RK4, Δt = 1/200 s (as NASA's sim) |
 | Tests | Vitest, 39 tests (interpolation, engine vs Python reference, lesson acceptance, lateral, LQR/KF vs SciPy, sandbox, Persian translation completeness); Playwright smoke test `tests-e2e/smoke.mjs` (local only). **Planned:** golden tests vs NASA |
-| Deploy | GitHub Actions workflows for CI and GitHub Pages are committed (`.github/workflows/`); **not run yet** (nothing pushed), so run locally for now |
+| Deploy | GitHub Actions → GitHub Pages (`.github/workflows/deploy.yml`); live at <https://sahandrb.github.io/flight-modes-lab/> |
 
 More detail: [`docs/architecture.md`](docs/architecture.md).
 
@@ -761,7 +761,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 |---|---|---|
 | Design & specification | proposal, functional spec, architecture, validation plan, lesson scripts | ✅ done |
 | Visual development | GTM T2 rebuilt in Blender, tunnel concept renders, lesson mock-ups, animations | ✅ done (design previews) |
-| M0, M2 | repository and licence zones, aero-data conversion | ✅ built; CI workflow committed (not run yet) |
+| M0, M2 | repository and licence zones, aero-data conversion | ✅ built; CI workflow passing on GitHub |
 | M3–M5 | nonlinear engine, trim / linearisation, modes / SAS / gust | ✅ built — **unvalidated** against MATLAB/Simulink |
 | M6–M9 | plots, 3-D tunnel, UI shell, six longitudinal lessons | ✅ built — app screenshots above |
 | **M1** | **NASA MATLAB golden run (`trimgtm` / `linmodel`) and comparison** | ⏳ **pending** — needs MATLAB; decides the six flagged mismatches |
@@ -769,16 +769,17 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | M10 | public release `v0.1.0` (hosted demo, tag) | ⏳ planned |
 | Chunks 1–2 | elevator sign check, lateral engine and lessons 7–8, full trim in all lessons, LQR lessons 9–10, Kalman-filter lesson 11 | ✅ built — **unvalidated** against MATLAB/Simulink |
 | Chunk 3 | NASA actuator limits (elevator ±30° vs NASA servo −30…+20°, flagged), saturation shading, sandbox with guard rails | ✅ built — **unvalidated** |
-| Chunk 4 | bilingual English / Persian UI, Playwright smoke tests, CI and Pages workflows | ✅ built; workflows not run yet |
-| Next engineering items | Web Worker; run the smoke test in CI; first Pages deploy; licence decision for the 3-D model; independent review of the Persian translations | ⏳ planned |
+| Chunk 4 | bilingual English / Persian UI, Playwright smoke tests, CI and Pages workflows | ✅ built; CI and Pages deploy passing on GitHub |
+| Mobile fix | 3-D canvas drawn at scale² on scaled viewports (phones): container now measured in layout pixels | ✅ fixed |
+| Next engineering items | Web Worker; licence decision for the 3-D model; independent review of the Persian translations; mobile layout (stacked panels on narrow screens) | ⏳ planned |
 
 ### Planned extras
 
-> These are **planned** and do not exist yet. Badges below are placeholders and will be replaced by live ones when each item ships. (`validation/COMPARISON.md` is a cross-check against an independent Python reference and NASA's published plots; it is *not* the planned NASA-Simulink validation dashboard.)
+> These are **planned** and do not exist yet (except the live demo, which is live). Badges below are placeholders and will be replaced by live ones when each item ships. (`validation/COMPARISON.md` is a cross-check against an independent Python reference and NASA's published plots; it is *not* the planned NASA-Simulink validation dashboard.)
 
 | | Item | What it will be |
 |---|---|---|
-| ![planned](https://img.shields.io/badge/live%20demo-planned-lightgrey?style=flat-square) | **Live demo (GitHub Pages)** | a no-install link with deep links to every lesson step |
+| ![live](https://img.shields.io/badge/live%20demo-online-2F8C8C?style=flat-square) | **Live demo (GitHub Pages)** | <https://sahandrb.github.io/flight-modes-lab/> — no install; every lesson step has a deep link |
 | ![planned](https://img.shields.io/badge/validation%20CI-planned-lightgrey?style=flat-square) | **Validation dashboard vs NASA Simulink** | a generated page comparing trim, A₄ entries and eigenvalues with NASA `trimgtm`/`linmodel`, re-checked in CI with a status badge |
 | ![planned](https://img.shields.io/badge/technical%20report-planned-lightgrey?style=flat-square) | **Technical report (PDF, LaTeX)** | model derivation, validation results and teaching design |
 | ![planned](https://img.shields.io/badge/Colab-planned-lightgrey?style=flat-square) | **Colab notebook** | reproduces the linear model and eigenvalues from the public NASA tables in Python |
