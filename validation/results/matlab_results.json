@@ -1,0 +1,380 @@
+{
+  "matlab_version": "25.2.0.2998904 (R2025b)",
+  "toolboxes": "5G Toolbox 25.2; AUTOSAR Blockset 25.2; Aerospace Blockset 25.2; Aerospace Toolbox 25.2; Antenna Toolbox 25.2; Audio Toolbox 25.2; Automated Driving Toolbox 25.2; Bioinformatics Toolbox 25.2; Bluetooth Toolbox 25.2; C2000 Microcontroller Blockset 25.2; Communications Toolbox 25.2; Computer Vision Toolbox 25.2; Control System Toolbox 25.2; Curve Fitting Toolbox 25.2; DDS Blockset 25.2; DSP HDL Toolbox 25.2; DSP System Toolbox 25.2; Data Acquisition Toolbox 25.2; Database Toolbox 25.2; Datafeed Toolbox 25.2; Deep Learning HDL Toolbox 25.2; Deep Learning Toolbox 25.2; Econometrics Toolbox 25.2; Embedded Coder 25.2; Financial Instruments Toolbox 25.2; Financial Toolbox 25.2; Fixed-Point Designer 25.2; Fuzzy Logic Toolbox 25.2; GPU Coder 25.2; Global Optimization Toolbox 25.2; HDL Coder 25.2; HDL Verifier 25.2; Image Acquisition Toolbox 25.2; Image Processing Toolbox 25.2; Industrial Communication Toolbox 25.2; Instrument Control Toolbox 25.2; LTE Toolbox 25.2; Lidar Toolbox 25.2; MATLAB 25.2; MATLAB Coder 25.2; MATLAB Compiler 25.2; MATLAB Compiler SDK 25.2; MATLAB Report Generator 25.2; MATLAB Test 25.2; Mapping Toolbox 25.2; Medical Imaging Toolbox 25.2; Mixed-Signal Blockset 25.2; Model Predictive Control Toolbox 25.2; Model-Based Calibration Toolbox 25.2; Motor Control Blockset 25.2; Navigation Toolbox 25.2; Optimization Toolbox 25.2; Parallel Computing Toolbox 25.2; Partial Differential Equation Toolbox 25.2; Phased Array System Toolbox 25.2; Powertrain Blockset 25.2; Predictive Maintenance Toolbox 25.2; RF Blockset 25.2; RF PCB Toolbox 25.2; RF Toolbox 25.2; ROS Toolbox 25.2; Radar Toolbox 25.2; Reinforcement Learning Toolbox 25.2; Requirements Toolbox 25.2; Risk Management Toolbox 25.2; Robotics System Toolbox 25.2; Robust Control Toolbox 25.2; Satellite Communications Toolbox 25.2; Sensor Fusion and Tracking Toolbox 25.2; SerDes Toolbox 25.2; Signal Integrity Toolbox 25.2; Signal Processing Toolbox 25.2; SimBiology 25.2; SimEvents 25.2; Simscape 25.2; Simscape Battery 25.2; Simscape Driveline 25.2; Simscape Electrical 25.2; Simscape Fluids 25.2; Simscape Multibody 25.2; Simulink 25.2; Simulink 3D Animation 25.2; Simulink Check 25.2; Simulink Coder 25.2; Simulink Compiler 25.2; Simulink Control Design 25.2; Simulink Coverage 25.2; Simulink Design Optimization 25.2; Simulink Design Verifier 25.2; Simulink Desktop Real-Time 25.2; Simulink Fault Analyzer 25.2; Simulink PLC Coder 25.2; Simulink Real-Time 25.2; Simulink Report Generator 25.2; Simulink Test 25.2; SoC Blockset 25.2; Spreadsheet Link 25.2; Stateflow 25.2; Statistics and Machine Learning Toolbox 25.2; Symbolic Math Toolbox 25.2; System Composer 25.2; System Identification Toolbox 25.2; Text Analytics Toolbox 25.2; UAV Toolbox 25.2; Vehicle Dynamics Blockset 25.2; Vehicle Network Toolbox 25.2; Vision HDL Toolbox 25.2; WLAN Toolbox 25.2; Wavelet Toolbox 25.2; Wireless HDL Toolbox 25.2; Wireless Testbench 25.2",
+  "date_utc": "2026-12-12 06:31:53",
+  "gtm_tools": "NASA GTM_DesignSim trimgtm + linmodel(MWS,1)",
+  "cases": {
+    "tas_45": {
+      "tas_mps": 45,
+      "trim_err": 1.0986720349404178E-14,
+      "trim": {
+        "eas": 86.45283888801616,
+        "tas": 87.473474409448812,
+        "alpha": 3.9249191074132619,
+        "beta": -9.6304522644488022E-25,
+        "gamma": -6.8937462535827908E-16,
+        "pdeg": 1.3625762923371211E-22,
+        "qdeg": 5.1910871447106154E-23,
+        "rdeg": -4.7351742688275092E-23,
+        "altitude": 800,
+        "roll": -0.019196583539853589,
+        "pitch": 3.924918887807451,
+        "yaw": 90.000000000001066,
+        "gndtrack": 90.001313990715332,
+        "pitchrate": 1.3300762776966938E-22,
+        "rollrate": 5.1895003636032351E-23,
+        "yawrate": -4.7480493017101908E-23,
+        "throttle": 34.709359599426953,
+        "stab": 0,
+        "aileron": -0.49869897673996788,
+        "rudder": -0.002941736243591753,
+        "elevator": 1.5555574622843018,
+        "spdbrake": 0,
+        "flaps": 0,
+        "geardown": 0,
+        "Xo": [
+          147.29152606821771,
+          -2.481541837659083E-24,
+          10.105688612495786,
+          2.3781442610899546E-24,
+          9.0601562433151579E-25,
+          -8.2644381646755125E-25,
+          0.66022187437667657,
+          -1.3176199417753356,
+          800,
+          -0.00033504358790459321,
+          0.06850275746595394,
+          1.5707963267949152
+        ]
+      },
+      "lon_states": "tas,alpha,q,theta",
+      "lat_states": "beta,p,r,phi",
+      "lon_inputs": "Elevator,L Spoiler,R Spoiler,L Throttle,R Throttle",
+      "lat_inputs": "Aileron,Rudder,L Spoiler,R Spoiler",
+      "Alon": [
+        [
+          -0.063236182725675466,
+          1.8455380022548935,
+          -0.058311215262114177,
+          -9.80664610853824
+        ],
+        [
+          -0.00954061602718175,
+          -2.8088947749734232,
+          0.95454350020003353,
+          1.6724416053434897E-9
+        ],
+        [
+          -0.027963545742348311,
+          -50.805902605803894,
+          -3.8579218142087233,
+          0
+        ],
+        [
+          0,
+          0,
+          0.99999994387304958,
+          0
+        ]
+      ],
+      "Blon": [
+        -0.78086233280563422,
+        -0.2699052506957,
+        -52.547036056904375,
+        0
+      ],
+      "Alat": [
+        [
+          -0.56970443794467429,
+          0.069084206544287916,
+          -0.98645283896550151,
+          0.21741443127180557
+        ],
+        [
+          -106.34909599901394,
+          -7.1713478524662833,
+          1.9516728175264626,
+          0
+        ],
+        [
+          35.338336805977953,
+          -0.49846931359198371,
+          -1.5433346884068602,
+          0
+        ],
+        [
+          0,
+          1.0000000000000016,
+          0.068610107776392856,
+          -3.81130259357958E-21
+        ]
+      ],
+      "Blat": [
+        [
+          -0.010686996596385777,
+          0.19030967653229869
+        ],
+        [
+          -65.868189596482964,
+          16.435291338269085
+        ],
+        [
+          -3.5561729353532119,
+          -30.449317698154619
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lon_eig_re": [
+        -3.3383145585107821,
+        -3.3383145585107821,
+        -0.026711827443129631,
+        -0.026711827443129631
+      ],
+      "lon_eig_im": [
+        6.9427912362296915,
+        -6.9427912362296915,
+        0.25768944600691412,
+        -0.25768944600691412
+      ],
+      "sp": {
+        "re": -3.3383145585107821,
+        "im": 6.9427912362296915,
+        "zeta": 0.43334021063256217,
+        "fn_hz": 1.2260788418574362
+      },
+      "ph": {
+        "re": -0.026711827443129631,
+        "im": 0.25768944600691412,
+        "zeta": 0.10310651974176455,
+        "period_s": 24.382780919211573
+      },
+      "lat_eig_re": [
+        -0.91145862940062128,
+        -0.91145862940062128,
+        -7.4134238765221019,
+        -0.048045843494472655
+      ],
+      "lat_eig_im": [
+        6.6650952616715822,
+        -6.6650952616715822,
+        0,
+        0
+      ],
+      "dutch": {
+        "re": -0.91145862940062128,
+        "im": 6.6650952616715822,
+        "zeta": 0.13549000759951935
+      },
+      "roll": -7.4134238765221019,
+      "spiral": -0.048045843494472655,
+      "lqr_lon_K": [
+        0.025044873642102432,
+        0.066345320565357344,
+        -0.37925643134975073,
+        -1.1817126430787943
+      ],
+      "lqr_lon_cl_re": [
+        -0.44246001009951264,
+        -0.78032947530259611,
+        -7.9830440334529449,
+        -17.415557077164323
+      ],
+      "lqr_lon_cl_im": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lqr_lat_K": [
+        [
+          0.9557101300556784,
+          -0.42422062112612924,
+          -0.17572756661338815,
+          -0.99418619630833438
+        ],
+        [
+          3.6906100029718081,
+          0.076681472697450931,
+          -1.0266056446115543,
+          0.1625081156296995
+        ]
+      ],
+      "sas_K": [
+        0.00077035102655182829,
+        0.20711078861135204,
+        -0.079262805543075923,
+        0.00088159600009109738
+      ]
+    },
+    "tas_33_5": {
+      "tas_mps": 33.5,
+      "trim_err": 7.2883818840087967E-13,
+      "trim": {
+        "eas": 64.359335616634255,
+        "tas": 65.119142060367452,
+        "alpha": 7.9847356496854385,
+        "beta": 7.6079027072978878E-30,
+        "gamma": -0,
+        "pdeg": 4.9082638034317763E-28,
+        "qdeg": -4.5198400492033624E-28,
+        "rdeg": -3.6299965395164505E-28,
+        "altitude": 800,
+        "roll": 0.00058915966878656347,
+        "pitch": 7.98473564926875,
+        "yaw": 90.000000000000057,
+        "gndtrack": 89.999918160257266,
+        "pitchrate": 4.3990806841017953E-28,
+        "rollrate": -4.5198027225229663E-28,
+        "yawrate": -3.6655804104900839E-28,
+        "throttle": 30.279396644651023,
+        "stab": 0,
+        "aileron": -1.1016616038293023,
+        "rudder": -0.018207490907468711,
+        "elevator": -1.53904172132327,
+        "spdbrake": 0,
+        "flaps": 0,
+        "geardown": 0,
+        "Xo": [
+          108.84258931555183,
+          1.4593926746588718E-29,
+          15.267259617842585,
+          8.5665363926344251E-30,
+          -7.8886090522101181E-30,
+          -6.3355391450562511E-30,
+          0.66022187437667657,
+          -1.3176199417753356,
+          800,
+          1.0282776040284797E-5,
+          0.13935992698110683,
+          1.5707963267948974
+        ]
+      },
+      "lon_states": "tas,alpha,q,theta",
+      "lat_states": "beta,p,r,phi",
+      "lon_inputs": "Elevator,L Spoiler,R Spoiler,L Throttle,R Throttle",
+      "lat_inputs": "Aileron,Rudder,L Spoiler,R Spoiler",
+      "Alon": [
+        [
+          -0.0728493285562454,
+          3.2519054001355152,
+          0.12328241492949954,
+          -9.8066461112130074
+        ],
+        [
+          -0.017095298804156604,
+          -1.9067226030667026,
+          0.92705206391732842,
+          9.1195453966283884E-12
+        ],
+        [
+          -0.032533809158123123,
+          -21.106683093625534,
+          -2.7101632510000608,
+          0
+        ],
+        [
+          0,
+          0,
+          0.99999999994606259,
+          0
+        ]
+      ],
+      "Blon": [
+        -0.47028141555392988,
+        -0.1975798913552694,
+        -30.510562870219307,
+        0
+      ],
+      "Alat": [
+        [
+          -0.42941829024030048,
+          0.1399911864326232,
+          -0.979145011622079,
+          0.28989779264022347
+        ],
+        [
+          -61.529151238164516,
+          -4.3048600692189209,
+          2.4910165368572432,
+          0
+        ],
+        [
+          18.410723980844434,
+          -0.46199917344540659,
+          -1.1245496107564119,
+          0
+        ],
+        [
+          0,
+          1,
+          0.14026916956161437,
+          3.4874451212906922E-17
+        ]
+      ],
+      "Blat": [
+        [
+          -0.0040003316345880793,
+          0.14421528107529497
+        ],
+        [
+          -29.760451670848607,
+          8.0827013830578469
+        ],
+        [
+          -1.8482509703930761,
+          -16.744116787320014
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lon_eig_re": [
+        -2.3217592850901241,
+        -2.3217592850901241,
+        -0.023108306221379778,
+        -0.023108306221379778
+      ],
+      "lon_eig_im": [
+        4.4053521787560559,
+        -4.4053521787560559,
+        0.34296959035250446,
+        -0.34296959035250446
+      ],
+      "sp": {
+        "re": -2.3217592850901241,
+        "im": 4.4053521787560559,
+        "zeta": 0.46624216074551661,
+        "fn_hz": 0.79254837507775
+      },
+      "ph": {
+        "re": -0.023108306221379778,
+        "im": 0.34296959035250446,
+        "zeta": 0.067224712205571815,
+        "period_s": 18.319948718257272
+      },
+      "lat_eig_re": [
+        -0.693438839925786,
+        -0.693438839925786,
+        -4.4532763912409585,
+        -0.018673899123100562
+      ],
+      "lat_eig_im": [
+        5.3101418101918982,
+        -5.3101418101918982,
+        0,
+        0
+      ],
+      "dutch": {
+        "re": -0.693438839925786,
+        "im": 5.3101418101918982,
+        "zeta": 0.12948820886656556
+      },
+      "roll": -4.4532763912409585,
+      "spiral": -0.018673899123100562
+    }
+  }
+}
