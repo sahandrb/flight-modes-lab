@@ -137,4 +137,14 @@ describe('lessons 9–11 acceptance', () => {
     expect(Math.min(...b.poles.map((p) => p.re))).toBeLessThan(Math.min(...a.poles.map((p) => p.re)));
     expect(Math.abs(b.K[0][3])).toBeGreaterThan(5 * Math.abs(a.K[0][3]));
   });
+  it('scalar LQR matches the closed-form Riccati solution', () => {
+    // ẋ = a x + u, Q = R = 1: P = a + √(a²+1), K = P, closed-loop pole = −√(a²+1)
+    for (const a of [-2, 0, 0.5, 3]) {
+      const d = lqr([[a]], [[1]], [[1]], [[1]]);
+      const P = a + Math.sqrt(a * a + 1);
+      expect(d.P[0][0]).toBeCloseTo(P, 8);
+      expect(d.K[0][0]).toBeCloseTo(P, 8);
+      expect(d.poles[0].re).toBeCloseTo(-Math.sqrt(a * a + 1), 8);
+    }
+  });
 });
