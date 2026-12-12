@@ -110,7 +110,7 @@ node tools/shoot.mjs http://localhost:4173/   # screenshots (after `npx vite pre
 - **CI** (`.github/workflows/ci.yml`): typecheck, unit tests and a build on pushes to `main`/`develop` and on pull requests.
 - **Deploy** (`.github/workflows/deploy.yml`): on push to `main`, test and build with `BASE=/flight-modes-lab/` and deploy to
   GitHub Pages at https://sahandrb.github.io/flight-modes-lab/. One-time setting: *Settings → Pages → Source = GitHub
-  Actions*. The workflows are committed but have **not run yet** (nothing has been pushed).
+  Actions*. Both workflows have run successfully on GitHub, and the demo is live at <https://sahandrb.github.io/flight-modes-lab/>. CI also runs the Playwright smoke test, including a mobile-viewport check that the 3-D canvas fills its panel.
 
 ## Layout
 
