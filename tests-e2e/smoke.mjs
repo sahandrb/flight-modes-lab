@@ -7,6 +7,10 @@ import { chromium, devices } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:4173/';
 const chrome = process.env.CHROME ?? '/usr/bin/google-chrome';
 const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// the lesson brief covers the stage on open; minimise it for the older checks (unless a check sets sessionStorage fml.keepbrief)
+const initBrief = () => { if (!sessionStorage.getItem('fml.keepbrief')) for (let i = 1; i <= 12; i++) localStorage.setItem('fml.brief.' + i, '0'); };
+{ const np = browser.newPage.bind(browser); browser.newPage = async (o) => { const p = await np(o); await p.addInitScript(initBrief); return p; };
+  const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { const c = await nc(o); await c.addInitScript(initBrief); return c; }; }
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errs = [], fails = [];
 page.on('pageerror', (e) => errs.push('pageerror: ' + String(e)));
@@ -107,6 +111,28 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   check(folded && (await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'Sensor model panel collapses and stays collapsed after reload');
   await pg.click('.kfc .foldbtn'); await pg.waitForTimeout(300);
   check(!(await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'Sensor model panel expands again');
+  await pg.close();
+}
+
+// 7) Lesson brief panel: appears on lesson open, minimises (button / Esc), reopens; signature visible
+{
+  const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  await pg.goto(base + '#/l/1/s/1?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.evaluate(() => { sessionStorage.setItem('fml.keepbrief', '1'); localStorage.clear(); }); await pg.reload();
+  await pg.waitForSelector('.brief', { timeout: 90000 });
+  const box = await pg.$eval('.brief', (e) => { const r = e.getBoundingClientRect(); return [r.width / innerWidth, r.height / innerHeight]; });
+  check(box[0] > 0.85 && box[1] > 0.85, `lesson brief covers ~90% of the viewport (${box.map((x) => x.toFixed(2)).join(' × ')})`);
+  await pg.click('.brief-min');
+  check(!(await pg.$('.brief')) && !!(await pg.$('.briefbtn')), 'lesson brief minimises to a button');
+  await pg.reload(); await pg.waitForSelector('.briefbtn', { timeout: 90000 });
+  check(!(await pg.$('.brief')), 'collapsed state is remembered per lesson after reload');
+  await pg.click('.briefbtn');
+  check(!!(await pg.$('.brief')), 'lesson brief reopens from the button');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+  check(!(await pg.$('.brief')) && !!(await pg.$('.briefbtn')), 'Esc minimises the lesson brief');
+  await pg.goto(base + '#/l/2/s/1?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99'); await pg.reload();
+  await pg.waitForSelector('.brief, .briefbtn', { timeout: 90000 });
+  check(!!(await pg.$('.brief')), 'another lesson opens its own brief (state is per lesson)');
   await pg.close();
 }
 // 5) console

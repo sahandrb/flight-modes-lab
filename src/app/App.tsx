@@ -8,6 +8,7 @@ import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInsp
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { NavMenu } from './NavMenu';
+import { BriefPanel } from './BriefPanel';
 import { useStageFolds } from './stageFolds';
 import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
@@ -240,6 +241,7 @@ export function App() {
           {s.help && <Help />}
         </>}
       </div>
+      {ready && !s.sources && !s.menu && s.data && <BriefPanel key={s.lesson} />}
     </div>
   );
 }

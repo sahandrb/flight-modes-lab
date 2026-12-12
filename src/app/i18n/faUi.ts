@@ -2,6 +2,9 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  'Lesson {0}/{1}': 'درس {0}/{1}',
+  'Lesson brief': 'توضیح درس', 'reopen': 'بازکردن دوباره', 'Minimise': 'کوچک کردن', 'by': 'از', 'What this lesson shows': 'این درس چه نشان می‌دهد', 'Steps': 'گام‌ها',
+  'Esc minimises · reopen with “Lesson brief”': 'Esc پنل را کوچک می‌کند · با «توضیح درس» دوباره باز می‌شود',
   'Lessons': 'درس‌ها',
   'Lesson overview': 'فهرست درس‌ها',
   // top bar / shell
