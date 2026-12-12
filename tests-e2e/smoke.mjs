@@ -81,6 +81,34 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await ctx.close();
 }
 
+
+// 6) Lessons dropdown and collapsible in-stage panels
+{
+  const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  await pg.goto(base + '#/l/11/s/1?view=room&scene=free&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.waitForSelector('.kfc .foldbtn', { timeout: 90000 });
+  await pg.click('.navbtn');
+  const items = await pg.$$eval('.navlist button', (b) => b.length);
+  check(items === 14, `Lessons menu lists 12 sections + overview + Model & Sources (${items})`);
+  await pg.click('.navlist button >> nth=11');
+  await pg.waitForTimeout(1500);
+  check(pg.url().includes('#/l/12/'), `Lessons menu jumps to the sandbox (${pg.url().split('?')[0]})`);
+  await pg.click('.navbtn');
+  await pg.click('.navlist button >> text=Model & Sources');
+  await pg.waitForTimeout(800);
+  check(pg.url().includes('#/sources') && (await pg.$('.sources')) !== null, 'Lessons menu opens Model & Sources');
+  await pg.goto(base + '#/l/11/s/1?view=room&scene=free&cam=side'); await pg.reload();
+  await pg.waitForSelector('.kfc .foldbtn', { timeout: 90000 });
+  check(!(await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'desktop: Sensor model panel starts expanded');
+  await pg.click('.kfc .foldbtn');
+  await pg.waitForTimeout(300);
+  const folded = await pg.$eval('.kfc', (e) => e.classList.contains('folded'));
+  await pg.reload(); await pg.waitForSelector('.kfc .foldbtn', { timeout: 90000 }); await pg.waitForTimeout(500);
+  check(folded && (await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'Sensor model panel collapses and stays collapsed after reload');
+  await pg.click('.kfc .foldbtn'); await pg.waitForTimeout(300);
+  check(!(await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'Sensor model panel expands again');
+  await pg.close();
+}
 // 5) console
 check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);
 await browser.close();

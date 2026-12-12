@@ -7,6 +7,8 @@ import { SceneCanvas } from '../scene/Scene';
 import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInspector, ControllerDiagram, useTick } from './widgets';
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
+import { NavMenu } from './NavMenu';
+import { useStageFolds } from './stageFolds';
 import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
 import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
@@ -111,6 +113,7 @@ function TopBar() {
     <div className="topbar">
       <div className="tb-l"><b>{t('Flight Modes Lab')}</b>{!s.menu && !s.sources && <> · {t('Lesson {0}/{1} — {2} · step {3}/{4}', L.n, LESSONS.length, t(L.title), s.step + 1, L.steps.length)}</>}</div>
       <div className="tb-r">
+        <NavMenu go={go} />
         {!s.menu && !s.sources && <span className="badge">×{eff.toFixed(eff < 1 ? 2 : 0)} {s.playing ? '▶' : '⏸'}</span>}
         {s.fullScale && <span className="badge">{t('≈ full-scale time (Froude ×{0})', (Math.sqrt(1 / 0.055)).toFixed(3))}</span>}
         <span className="model">{t('GTM 5.5 % dynamically scaled model')}</span>
@@ -122,11 +125,12 @@ function TopBar() {
 
 function Monitor() {
   const s = useUI(); useTick(15);
+  const foldRef = useStageFolds();
   const d = s.data; if (!d) return null;
   const st = LESSONS[s.lesson].steps[s.step];
   const mm = Math.floor(clock.t / 60), ss = (clock.t % 60).toFixed(2).padStart(5, '0');
   return (
-    <div className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
+    <div ref={foldRef} className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
       <SceneCanvas />
       <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : d.lat ? ({ rear: 'CAM 4 · REAR VIEW', top: 'CAM 3 · TOP VIEW', side: 'CAM 1 · SIDE', chase: 'CAM 2 · CHASE' } as const)[s.cam] : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE')}</div>
       {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl prose">{t('schematic flow, not CFD')} <span className="muted">{t('(potential-flow surrogate, lift deflection ×3)')}</span></div>}

@@ -2,6 +2,8 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  'Lessons': 'درس‌ها',
+  'Lesson overview': 'فهرست درس‌ها',
   // top bar / shell
   'Flight Modes Lab': 'آزمایشگاه مودهای پرواز',
   'Lesson {0}/{1} — {2} · step {3}/{4}': 'درس {0}/{1} — {2} · گام {3}/{4}',

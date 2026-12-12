@@ -69,3 +69,26 @@ html,body,#root{margin:0;height:100%;background:#d8dadb;overflow:hidden;font-fam
 .langbtn{margin-left:14px;font:inherit;font-size:18px;padding:2px 10px;border:1px solid var(--line);background:#fbfbfb;border-radius:3px;cursor:pointer;font-family:Vazirmatn,"Segoe UI",sans-serif}
 .fa-note{font-family:Vazirmatn,sans-serif}
 .lang-fa .badge{direction:ltr;unicode-bidi:isolate}
+
+/* navigation dropdown in the top bar */
+.navmenu{position:relative}
+.navbtn{font:inherit;font-size:20px;padding:3px 14px;background:#f4f4f4;border:1px solid #8a8f94;border-radius:3px;color:#2b2f33;cursor:pointer}
+.navbtn:hover,.navbtn[aria-expanded="true"]{background:#e4e6e8}
+.navlist{position:absolute;top:calc(100% + 6px);right:0;z-index:50;min-width:520px;background:#fbfbfb;border:1px solid #8a8f94;border-radius:3px;box-shadow:0 3px 10px rgba(0,0,0,.18);padding:4px 0;direction:ltr}
+.lang-fa .navlist{right:auto;left:0}
+.navlist button{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:20px;padding:6px 16px;background:none;border:0;color:#2b2f33;cursor:pointer;white-space:nowrap}
+.lang-fa .navlist button{text-align:right;flex-direction:row-reverse}
+.navlist button:hover,.navlist button:focus-visible{background:#e4e6e8;outline:none}
+.navlist button.cur{font-weight:700;background:#eceeef;box-shadow:inset 4px 0 0 #4C6A88}
+.navlist .nn{min-width:26px;color:#5b6065;font-variant-numeric:tabular-nums;text-align:right}
+.navsep{border-top:1px solid #c9ccd0;margin:4px 0}
+/* minimise / expand for in-stage text panels */
+.foldable{padding-top:30px !important}
+.foldbtn{position:absolute;top:3px;right:3px;width:24px;height:22px;line-height:18px;padding:0;font:600 18px/18px ui-monospace,Consolas,monospace;background:#eef0f1;border:1px solid #9aa0a5;border-radius:2px;color:#2b2f33;cursor:pointer;z-index:3}
+.readouts.foldable{padding-top:28px}
+.folded>*:not(.foldbtn):not(b):not(span){display:none !important}
+.folded{padding:3px 36px 3px 12px !important;max-width:none !important;width:auto !important;min-width:0 !important;white-space:nowrap}
+.readouts.folded{display:block}
+.readouts.folded::before{content:'read-out'}
+.lang-fa .readouts.folded::before{content:'مقادیر حالت'}
+.readouts.folded::before{font-weight:600}
