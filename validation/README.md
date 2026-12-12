@@ -1,6 +1,6 @@
 # validation/ — independent NASA cross-check (Python)
 
-**Status: cross-checked against NASA's published plots and a NASA-data paper. NOT validated against MATLAB/Simulink yet** (that needs a MATLAB run of NASA `trimgtm`/`linmodel`, milestone M1).
+**Status:** MATLAB run done — see [results/COMPARISON_MATLAB.md](results/COMPARISON_MATLAB.md): the 45 m/s numbers are validated against NASA GTM_DesignSim in MATLAB R2025b; the 33.5 m/s longitudinal numbers do not match (trim lands on the other side of an aero-table breakpoint). The Python files below remain an independent cross-check.
 
 `gtm_ref.py` re-implements the GTM_DesignSim T2 physics **independently of the app's TypeScript engine**, directly from NASA's files, in NASA's own English units:
 

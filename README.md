@@ -8,9 +8,9 @@
 
 <!-- status -->
 ![status](https://img.shields.io/badge/status-in%20development-C8742B?style=flat-square)
-![phase](https://img.shields.io/badge/built-M0%2C%20M2%E2%80%93M10%20%2B%2011%20lessons%20%2B%20sandbox%20(unvalidated)-3A3F44?style=flat-square)
+![phase](https://img.shields.io/badge/built-M0%2C%20M2%E2%80%93M10%20%2B%2011%20lessons%20%2B%20sandbox%20(partly%20validated)-3A3F44?style=flat-square)
 ![demo](https://img.shields.io/badge/live%20demo-online-2F8C8C?style=flat-square)
-![validation](https://img.shields.io/badge/MATLAB%2FSimulink%20validation-pending-C8742B?style=flat-square)
+![validation](https://img.shields.io/badge/MATLAB%20R2025b%20vs%20NASA%20GTM__DesignSim-45%20m%2Fs%20validated%20%C2%B7%2033.5%20m%2Fs%20mismatch-4C6A88?style=flat-square)
 ![code licence](https://img.shields.io/badge/code-MIT-2F8C8C?style=flat-square)
 ![data licence](https://img.shields.io/badge/NASA%20GTM%20data-NOSA%201.3-6B7280?style=flat-square)
 ![stack](https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20React%20%C2%B7%20three.js-3A3F44?style=flat-square)
@@ -19,7 +19,7 @@
 
 <img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, stability augmentation with the SAS on. The GTM model sits on its pitch gimbal in the tunnel with schematic smoke lines; the right-hand panels show the s-plane with open- and closed-loop poles, eigenvector bars and time histories."/>
 
-<sub><b>App screenshot</b> (headless capture of the running app, Lesson 5, SAS on). Numbers are computed by the engine and are <b>unvalidated</b> — NASA MATLAB/Simulink validation is pending. Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>.</sub>
+<sub><b>App screenshot</b> (headless capture of the running app, Lesson 5, SAS on). Numbers are computed by the engine; the 45 m/s trim, modes and SAS gain are <b>validated against NASA GTM_DesignSim in MATLAB R2025b</b> (see Validation status). Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>.</sub>
 
 </div>
 
@@ -27,7 +27,7 @@
 
 > [!IMPORTANT]
 > **Honest status (12 December 2026):** the simulator **exists and runs** — a TypeScript 6-DOF engine, full (longitudinal + lateral) trim and linearisation, **11 guided lessons** (longitudinal modes, lateral-directional modes, stability augmentation, LQR, Kalman filter) plus a **free-mode sandbox**, a 3-D tunnel scene and an **English / Persian UI** (phases M0 and M2–M10 and the follow-up chunks 1–4, see the [roadmap](#-roadmap)). CI and the GitHub Pages deploy have both run successfully; the **live demo** is at <https://sahandrb.github.io/flight-modes-lab/>.
-> **It has _not_ been validated against NASA's MATLAB/Simulink model.** That run (phase M1: NASA `trimgtm` / `linmodel`) is **pending**, so every number the app shows is **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status).
+> **MATLAB check done (phase M1, 12 December 2026):** at the 45 m/s lesson point the full trim, longitudinal and lateral modes, LQR and SAS gains are **validated against NASA GTM_DesignSim in MATLAB R2025b** (NASA `trimgtm` / `linmodel`; 26 of 26 checks within tolerance). The **33.5 m/s longitudinal numbers do _not_ match** (short period off by 19 %, see below), and nonlinear time histories, the Example-1 replay and the Kalman filter were not part of the MATLAB run, so they stay **unvalidated**. What *has* been checked is summarised in [Validation status](#-validation-status).
 > Images are labelled: **app screenshot** = captured from the running app; **design preview** = concept render or mock-up made *before* the app existed (its numbers are not the app's).
 
 ## Why this project
@@ -140,7 +140,7 @@ Captured headlessly from the built app at 1920 × 1080 by [`tools/shoot.mjs`](to
 
 | Label used in this README | What it is | Numbers shown |
 |---|---|---|
-| **App screenshot** | captured from the running app (`docs/screenshots/`) | computed by the engine; **unvalidated** |
+| **App screenshot** | captured from the running app (`docs/screenshots/`) | computed by the engine; 45 m/s trim, modes and gains validated against NASA GTM_DesignSim in MATLAB R2025b, other numbers unvalidated |
 | **Design preview** | Blender concept render, animation or UI mock-up (`docs/assets/`) made before the app existed | illustrative only (from an early rough script); **superseded** by the app's numbers |
 
 The design previews use a dark control-room theme and a slightly different layout; the built app is lighter and simpler. Both are kept on purpose: the previews document the original design intent.
@@ -187,7 +187,7 @@ Both workflows have run successfully on GitHub. CI also runs the Playwright smok
 ## 🔬 Validation status
 
 > [!WARNING]
-> **Not validated against NASA's MATLAB/Simulink model.** That comparison needs a MATLAB run of NASA's own `trimgtm` / `linmodel` (phase **M1**) and has **not** been done. Everything below is a *cross-check*, not a validation. All numbers the app shows are **unvalidated**.
+> **MATLAB run done (MATLAB 25.2.0.2998904 R2025b, NASA GTM_DesignSim `trimgtm` + `linmodel(MWS,1)`, 12 December 2026).** Scripts: [`validation/matlab/`](validation/matlab/); full table: [`validation/results/COMPARISON_MATLAB.md`](validation/results/COMPARISON_MATLAB.md) (26 pass, 4 fail, 3 information-only). Only the items marked *validated* below passed; everything else stays a cross-check.
 
 **What the engine computes today** (NASA default configuration: 57.75 lb ≈ 26.2 kg, CG 21.99 % MAC, 800 ft, level flight, TAS = true airspeed):
 
@@ -196,7 +196,11 @@ Both workflows have run successfully on GitHub. CI also runs the Playwright smok
 | **45 m/s** (the lessons' operating point) | 3.932° | 1.607° | 34.8 % | −3.335 ± 6.948 j | 0.433 | 24.41 s | 0.103 |
 | 33.5 m/s | 8.007° | −1.417° | 30.6 % | −2.341 ± 3.470 j | 0.559 | 21.07 s | 0.049 |
 
-*Unvalidated.* The 33.5 m/s row replaces the earlier rough numbers (α 6.57°, δe −0.71°, SP −2.64 ± 4.45 j) that appear inside some design previews: those came from a simplified early script (22.5 kg, no thrust or CG offsets) and are **superseded**.
+**45 m/s row: validated against NASA GTM_DesignSim in MATLAB R2025b** — MATLAB gives SP −3.338 ± 6.943 j (ζ 0.433, 1.226 Hz), phugoid 24.38 s (ζ 0.103), within 0.15 %. The level-trim α/δe/throttle in this row come from a longitudinal-only trim, which is not a `trimgtm` condition; the full trim the lessons use (α 3.925°, δe 1.556°, throttle 34.71 %) matches MATLAB to < 10⁻⁶ °.
+
+**33.5 m/s row: mismatch, not validated.** NASA's full trim lands at α = 7.985°, δe = −1.539°, SP −2.322 ± 4.405 j, phugoid −0.023 ± 0.343 j. The app's longitudinal-only trim lands at α = 8.007°, just past the 8° breakpoint of the piecewise-linear aero tables, so the pitch stiffness M_α differs (−13.1 vs −21.1 s⁻²) and the short period is off by 19 %. The app's own full trim at 33.5 m/s (used for the lateral modes) does match MATLAB (α, δe, throttle, Dutch roll, roll, spiral all within 0.2 %).
+
+The 33.5 m/s row replaces the earlier rough numbers (α 6.57°, δe −0.71°, SP −2.64 ± 4.45 j) that appear inside some design previews: those came from a simplified early script (22.5 kg, no thrust or CG offsets) and are **superseded**.
 
 **What has been checked — and how far to trust it**
 
@@ -222,9 +226,9 @@ Everything is generated by `validation/compare.py` and listed in full in [`valid
 4. **Full trim and lateral modes.** Since chunk 2 every lesson uses the full trim (aileron / rudder / bank trimmed). At 45 m/s it gives α = 3.925°, δe = 1.556°, throttle = 34.71 % — slightly different from the wings-level row in the table above (α 3.932°, δe 1.607°), see [`validation/COMPARISON.md`](validation/COMPARISON.md) §D. The lateral checks are in [`validation/COMPARISON_LAT.md`](validation/COMPARISON_LAT.md): the app and the independent Python reference agree on the full trim and the Dutch-roll, roll-subsidence and spiral modes; a replay of NASA's **Example-1** doublet sequence (nonlinear 6-DOF, α = 3°) matches all **16** quantities read **by eye** from NASA `example_plots.pdf` p. 1 within the reading tolerance. No published NASA lateral eigenvalues were found to compare with.
 5. **LQR and Kalman filter** ([`validation/COMPARISON_CTL.md`](validation/COMPARISON_CTL.md)): LQR gains agree with SciPy `solve_continuous_are` to about **10⁻⁸ relative**, and the filter's steady-state σ with SciPy `solve_discrete_are` to about **10⁻⁹**. In 50 Monte-Carlo runs the mean normalised estimation error (ANEES) is 5.90 (app) / 6.03 (Python), against 6 expected for a consistent 6-state filter.
 
-All of these are **cross-checks, not validation**: every number is still **unvalidated** until the MATLAB/Simulink run is done.
+Items 1–5 are **cross-checks**. The MATLAB run above has since validated the 45 m/s full trim, longitudinal and lateral modes, the default LQR gains (largest element difference 1.4 %, lat. < 0.05 %) and the SAS gain (0.3 %). Not covered by MATLAB and still **unvalidated**: the 33.5 m/s longitudinal numbers (mismatch above), the Chakraborty et al. comparison (their own simplified model), the Example-1 replay and the Kalman-filter NEES.
 
-**Next step:** run NASA's `trimgtm` / `linmodel` at 45 m/s and 33.5 m/s in MATLAB and compare (phase M1, [plan](docs/phases/M1-matlab-validation.md); the prompt and golden-file schema are in [`docs/buildkit/matlab/`](docs/buildkit/matlab/)).
+**Next step:** fix the 33.5 m/s operating point (use the full trim for the longitudinal lesson numbers too) and re-run `validation/compare_matlab.py`; original M1 plan: (phase M1, [plan](docs/phases/M1-matlab-validation.md); the prompt and golden-file schema are in [`docs/buildkit/matlab/`](docs/buildkit/matlab/)).
 
 ---
 
@@ -386,14 +390,14 @@ $$
 
 So **every mode of the model runs about 4.3 × faster** than on the aircraft it represents. Damping ratios $\zeta$ are dimensionless and do not change.
 
-| What the engine computes for the model (**unvalidated**) | Full-scale equivalent ($\times k$ in time) |
+| What the engine computes for the model (45 m/s: **validated against NASA GTM_DesignSim in MATLAB R2025b**; 33.5 m/s: mismatch) | Full-scale equivalent ($\times k$ in time) |
 |---|---|
 | Tunnel speed 45 m/s (lesson operating point) | ≈ 192 m/s (≈ 373 kt) |
 | Short-period damped period 0.90 s (λ = −3.335 ± 6.948 j) | ≈ 3.9 s |
 | Phugoid period 24.4 s | ≈ 104 s |
 | *Also at 33.5 m/s:* short period 1.81 s, phugoid 21.1 s | ≈ 7.7 s, ≈ 90 s |
 
-<sub>Model-scale values are the engine's numbers from [Validation status](#-validation-status) and are **not yet validated against MATLAB/Simulink**; full-scale equivalents are those numbers multiplied by $k = 4.264$ (ζ unchanged). They replace the rough early figures (≈ 1.4 s and ≈ 17 s) used in the design previews.</sub>
+<sub>Model-scale values are the engine's numbers from [Validation status](#-validation-status) and at 45 m/s are validated against NASA GTM_DesignSim in MATLAB R2025b (the 33.5 m/s figures are not — see Validation status); full-scale equivalents are those numbers multiplied by $k = 4.264$ (ζ unchanged). They replace the rough early figures (≈ 1.4 s and ≈ 17 s) used in the design previews.</sub>
 
 **Full-scale-time toggle (`S` key, implemented):** the time axes of the plots (labelled *“s ≈ full-scale”*), the pole tooltips and a top-bar badge *“≈ full-scale time (Froude ×4.264)”* switch to full-scale equivalents. The physics is not recomputed — only the clock and the labels change. Not every readout follows the toggle yet (check the label next to each axis). The model label **“GTM 5.5 % dynamically scaled model”** is always visible, so nobody mistakes model-scale seconds for airliner seconds.
 
@@ -420,13 +424,13 @@ $$
 obtained by linearising the full nonlinear 6-DOF model about a trimmed flight condition.
 
 > [!NOTE]
-> Each lesson below shows an **app screenshot** (the real, built UI; numbers computed by the engine at 45 m/s, **unvalidated**) followed by its original **design preview** (a dark mock-up composed on Blender renders *before* the app existed; its numbers came from an early rough script at 33.5 m/s and are **illustrative only**, not the app's). Where they differ, the app screenshot is right and the design preview is not.
+> Each lesson below shows an **app screenshot** (the real, built UI; numbers computed by the engine at 45 m/s; trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b) followed by its original **design preview** (a dark mock-up composed on Blender renders *before* the app existed; its numbers came from an early rough script at 33.5 m/s and are **illustrative only**, not the app's). Where they differ, the app screenshot is right and the design preview is not.
 
 ### Lesson 1 — Trim and state space
 
 <p align="center">
   <img src="docs/screenshots/02-L1-trim.png" width="880" alt="App screenshot: Lesson 1, trim state in the tunnel"/>
-  <br/><sub><b>App screenshot</b> — Lesson 1, trim state in the tunnel. Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 1, trim state in the tunnel. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -454,7 +458,7 @@ The engine computes $A$ and $B$ numerically with central differences, $h_i = 10^
 
 <p align="center">
   <img src="docs/screenshots/03-L2-splane.png" width="880" alt="App screenshot: Lesson 2, open-loop poles on the s-plane"/>
-  <br/><sub><b>App screenshot</b> — Lesson 2, open-loop poles on the s-plane. Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 2, open-loop poles on the s-plane. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -482,7 +486,7 @@ $$
 
 <p align="center">
   <img src="docs/screenshots/04-L3-pure-sp.png" width="880" alt="App screenshot: Lesson 3, pure short-period start (linear model)"/>
-  <br/><sub><b>App screenshot</b> — Lesson 3, pure short-period start (linear model). Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 3, pure short-period start (linear model). Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -517,7 +521,7 @@ $$
 
 <p align="center">
   <img src="docs/screenshots/06-L4-modal.png" width="880" alt="App screenshot: Lesson 4, modal decomposition with SP and PH ghosts"/>
-  <br/><sub><b>App screenshot</b> — Lesson 4, modal decomposition with SP and PH ghosts. Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 4, modal decomposition with SP and PH ghosts. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -543,7 +547,7 @@ Eigenvector *shapes* are shown as bars over $(\Delta V/V_0,\ \alpha,\ q\bar c/2V
 
 <p align="center">
   <img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, SAS on: closed-loop poles ×, open-loop ○"/>
-  <br/><sub><b>App screenshot</b> — Lesson 5, SAS on: closed-loop poles ×, open-loop ○. Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 5, SAS on: closed-loop poles ×, open-loop ○. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -562,7 +566,7 @@ K = \begin{bmatrix}0 & 0 & 0 & 1\end{bmatrix}\mathcal{C}^{-1}\,\phi_d(A)
 \mathcal{C} = \begin{bmatrix}B & AB & A^2B & A^3B\end{bmatrix}
 $$
 
-The app places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $\omega_{n,\text{SP}}$ and keeps the phugoid poles where they were. At the 45 m/s lesson point the Ackermann gain is $K = [0.000771,\ 0.207,\ -0.0795,\ 0.000883]$ in rad per (m/s, rad, rad/s, rad) — *engine output, unvalidated*. The older design preview shows only the simplest special case, a **pitch damper** $\delta_e = -K_q\,q$, to build intuition.
+The app places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $\omega_{n,\text{SP}}$ and keeps the phugoid poles where they were. At the 45 m/s lesson point the Ackermann gain is $K = [0.000771,\ 0.207,\ -0.0795,\ 0.000883]$ in rad per (m/s, rad, rad/s, rad) — *validated against NASA GTM_DesignSim in MATLAB R2025b* (MATLAB `place`: [0.000770, 0.207, −0.0793, 0.000882], ≤ 0.3 % per element). The older design preview shows only the simplest special case, a **pitch damper** $\delta_e = -K_q\,q$, to build intuition.
 
 - **Predict.** *With feedback on, will the elevator move more or less after the same pulse?*
 - **Watch.** Press `C`: poles animate from ○ (open loop) to × (closed loop); the controller block diagram shows live signals; the elevator gauge shows the extra feedback activity.
@@ -574,7 +578,7 @@ The app places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $
 
 <p align="center">
   <img src="docs/screenshots/08-L6-gust-chase.png" width="880" alt="App screenshot: Lesson 6, 1−cos gust, chase camera"/>
-  <br/><sub><b>App screenshot</b> — Lesson 6, 1−cos gust, chase camera. Engine numbers, unvalidated.</sub>
+  <br/><sub><b>App screenshot</b> — Lesson 6, 1−cos gust, chase camera. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
@@ -602,7 +606,7 @@ In the engine the gust enters **only through the air-relative velocity** (no inj
 
 ## 🧭 Lateral modes, control, estimation, sandbox and Persian UI (chunks 1–4)
 
-Added after the first six lessons. Every number below is computed by the engine and is **unvalidated** (MATLAB/Simulink validation pending).
+Added after the first six lessons. Every number below is computed by the engine. The 45 m/s lateral modes and the default LQR gains are validated against NASA GTM_DesignSim in MATLAB R2025b; the Kalman-filter numbers were not part of the MATLAB run and stay **unvalidated**.
 
 ### Lessons 7–8 — lateral-directional modes
 
@@ -674,10 +678,10 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 | | Phase | What it delivers | Key idea | Status |
 |---|---|---|---|---|
 | **M0** | [Repository, licence zones, CI](docs/phases/M0-repo-setup-ci.md) | buildable, tested skeleton | reproducibility before physics | ✅ built; CI workflow passing on GitHub |
-| **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | ⏳ **pending** — needs MATLAB |
+| **M1** | [MATLAB audit, sweep & golden data](docs/phases/M1-matlab-validation.md) | NASA reference trims, A/B matrices, lesson condition | NASA's own `trimgtm`/`linmodel` as ground truth | 🟡 **partly done** — lesson points 45 / 33.5 m/s run in MATLAB R2025b ([results](validation/results/COMPARISON_MATLAB.md)); the α-sweep golden data is not generated yet |
 | **M2** | [Aero database conversion](docs/phases/M2-data-conversion.md) | bit-reproducible `.bin` + manifest | exact doubles → 1e-12 lookups | ✅ built |
 | **M3** | [6-DOF EOM + aero build-up](docs/phases/M3-eom-aero.md) | 12-state nonlinear model in TypeScript | rebuilt from papers, not copied | ✅ built (unvalidated) |
-| **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ — matches the Python reference; NASA match **pending** | golden tolerances (SP λ within 1 %) once M1 exists | ✅ built (unvalidated) |
+| **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ — matches the Python reference and, at 45 m/s, NASA `trimgtm`/`linmodel` in MATLAB R2025b; 33.5 m/s longitudinal mismatch | golden tolerances (SP λ within 1 %) once M1 exists | ✅ built (unvalidated) |
 | **M5** | [Modal analysis, SAS, gust](docs/phases/M5-modal-sas-gust.md) | eigen-structure, $A-BK$, 1−cos gust (no worker yet) | fixed-step RK4 at 200 Hz; modal sums from eigenvectors | ✅ built (unvalidated) |
 | **M6** | [s-plane & plots](docs/phases/M6-plots-splane.md) | lab-report-grade 2-D widgets | two accents, units everywhere | ✅ built |
 | **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, elevator driven about its hinge (sign checked in chunk 1: +δe moves the trailing edge down), smoke | calm engineering look | ✅ built (partial visual checks) |
@@ -762,9 +766,9 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | Design & specification | proposal, functional spec, architecture, validation plan, lesson scripts | ✅ done |
 | Visual development | GTM T2 rebuilt in Blender, tunnel concept renders, lesson mock-ups, animations | ✅ done (design previews) |
 | M0, M2 | repository and licence zones, aero-data conversion | ✅ built; CI workflow passing on GitHub |
-| M3–M5 | nonlinear engine, trim / linearisation, modes / SAS / gust | ✅ built — **unvalidated** against MATLAB/Simulink |
+| M3–M5 | nonlinear engine, trim / linearisation, modes / SAS / gust | ✅ built — 45 m/s trim / modes / SAS validated against NASA GTM_DesignSim in MATLAB R2025b; 33.5 m/s longitudinal mismatch |
 | M6–M9 | plots, 3-D tunnel, UI shell, six longitudinal lessons | ✅ built — app screenshots above |
-| **M1** | **NASA MATLAB golden run (`trimgtm` / `linmodel`) and comparison** | ⏳ **pending** — needs MATLAB; decides the six flagged mismatches |
+| **M1** | **NASA MATLAB golden run (`trimgtm` / `linmodel`) and comparison** | 🟡 **partly done** — 45 m/s validated, 33.5 m/s longitudinal mismatch found; NASA example α-sweep (the six flagged mismatches) still to run |
 | M10 | docs, Model & Sources page, screenshots | ✅ done |
 | M10 | public release `v0.1.0` (hosted demo, tag) | ⏳ planned |
 | Chunks 1–2 | elevator sign check, lateral engine and lessons 7–8, full trim in all lessons, LQR lessons 9–10, Kalman-filter lesson 11 | ✅ built — **unvalidated** against MATLAB/Simulink |
