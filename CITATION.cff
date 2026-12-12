@@ -3,7 +3,8 @@ message: "If you use Flight Modes Lab in teaching or research, please cite it as
 title: "Flight Modes Lab: an interactive 6-DOF wind-tunnel simulator for teaching longitudinal flight modes on the NASA Generic Transport Model"
 type: software
 authors:
-  - given-names: Sahand
+  - family-names: Ranjbaripour
+    given-names: Sahand
     alias: sahandrb
     affiliation: "University of Tehran (MSc student, Aerospace Engineering — Flight Dynamics and Control)"
 repository-code: "https://github.com/sahandrb/flight-modes-lab"

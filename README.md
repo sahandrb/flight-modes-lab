@@ -841,7 +841,7 @@ Physics discrepancies are the most valuable contribution: if a number disagrees 
 
 ## 👤 Author
 
-**Sahand** — MSc student in Aerospace Engineering (Flight Dynamics and Control), University of Tehran.
+**Sahand Ranjbaripour** — MSc student in Aerospace Engineering (Flight Dynamics and Control), University of Tehran.
 Interests: flight dynamics, flight control, state estimation, simulation and AI for aerospace.
 
 GitHub: [@sahandrb](https://github.com/sahandrb)
