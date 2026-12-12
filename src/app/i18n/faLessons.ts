@@ -65,7 +65,7 @@ export const FA_LESSONS: Record<string, string> = {
  "Feedback rewrites the A matrix — the poles go where we place them.": "فیدبک ماتریس A را بازنویسی می‌کند — قطب‌ها هرجا که ما بگذاریم می‌روند.",
  "Gust (1 − cos)": "تندباد (⁦1 − cos⁩)",
  "A disturbance wakes up the same modes.": "یک اغتشاش همان مودها را بیدار می‌کند.",
- "A 1−cos vertical gust, W_g = 1 m/s up, L_g = 20 m. It enters only through the air-relative velocity.": "تندباد قائم ⁦1−cos⁩، ⁦W_g = 1 m/s⁩ رو به بالا، ⁦L_g = 20 m⁩. فقط از طریق سرعت نسبی هوا وارد می‌شود.",
+ "A 1−cos vertical gust, W_g = 1 m/s up, L_g = 20 m. It enters only through the air-relative velocity. Before the gust arrives the aircraft sits in equilibrium (trim), so this step is a prediction, not a motion.": "تندباد قائم ⁦1−cos⁩، ⁦W_g = 1 m/s⁩ رو به بالا، ⁦L_g = 20 m⁩. فقط از طریق سرعت نسبی هوا وارد می‌شود. پیش از رسیدن تندباد، هواپیما در تعادل (تریم) است؛ پس این گام یک پیش‌بینی است، نه یک حرکت.",
  "Will a short vertical gust wake up the short period, the phugoid, or both?": "یک تندباد قائم کوتاه short-period را بیدار می‌کند، phugoid را، یا هر دو را؟",
  "Gust, SAS off": "تندباد، SAS خاموش",
  "The smoke lines bend as the gust passes; α jumps first.": "خطوط دود هنگام عبور تندباد خم می‌شوند؛ ابتدا α می‌جهد.",
