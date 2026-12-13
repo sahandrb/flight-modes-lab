@@ -37,6 +37,8 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
   - Playwright end-to-end smoke test (`tests-e2e/smoke.mjs`); GitHub Actions CI (type-check, unit tests, build, smoke test)
     and GitHub Pages deploy workflows. Committed but **not run yet** (nothing pushed).
   - App screenshots 09–23.
+  - Per-lesson brief panel for all 12 lessons (English and Persian) that minimises to a 'Lesson brief' button, and a
+    minimise/expand toggle on the in-stage text panels.
 
 ### Changed
 - README, roadmap, phase pages and architecture updated to the as-built state; rough illustrative numbers from the early
@@ -53,7 +55,8 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 - Persian translations have not had an independent technical review; some labels stay in English in the Persian UI.
 
 ### Planned
-- **Phase M1: NASA MATLAB/Simulink `trimgtm` / `linmodel` golden run and comparison — pending, not started.**
+- **Phase M1 (done for the full-trim lesson models):** MATLAB R2025b run of NASA `trimgtm` / `linmodel` compared with the
+  33.5 and 45 m/s lesson models, see `validation/`. Kalman filter, NASA Example-1 and time histories remain unvalidated.
 - Web Worker, first run of the CI and Pages workflows (after a push), public release `v0.1.0`.
 - Live demo (GitHub Pages; workflow committed, not run yet), validation dashboard with CI badge, LaTeX technical report, Colab notebook, instructor kit, Zenodo DOI.
 
