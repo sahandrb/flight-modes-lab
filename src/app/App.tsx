@@ -118,7 +118,7 @@ function TopBar() {
         {!s.menu && !s.sources && <span className="badge">×{eff.toFixed(eff < 1 ? 2 : 0)} {s.playing ? '▶' : '⏸'}</span>}
         {s.fullScale && <span className="badge">{t('≈ full-scale time (Froude ×{0})', (Math.sqrt(1 / 0.055)).toFixed(3))}</span>}
         <span className="model">{t('GTM 5.5 % dynamically scaled model')}</span>
-        <button className="langbtn" title={t('language: English / فارسی (K)')} onClick={() => { s.set({ lang: s.lang === 'fa' ? 'en' : 'fa' }); writeHash(); }}>{s.lang === 'fa' ? 'EN' : 'فا'}</button>
+        <button className="langbtn" title={t('language: English / فارسی (K)')} aria-label={t('language: English / فارسی (K)')} onClick={() => { s.set({ lang: s.lang === 'fa' ? 'en' : 'fa' }); writeHash(); }}>{s.lang === 'fa' ? 'EN' : 'فا'}</button>
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ function Drawer() {
   const d = s.data;
   return (
     <div className="drawer">
-      <div className="tabs">{tabs.map((tab) => <button key={tab} className={tab === s.drawerTab ? 'on' : ''} onClick={() => s.set({ drawerTab: tab })}>{t(tab)}</button>)}</div>
+      <div className="tabs">{tabs.map((tab) => <button key={tab} className={tab === s.drawerTab ? 'on' : ''} aria-pressed={tab === s.drawerTab} onClick={() => s.set({ drawerTab: tab })}>{t(tab)}</button>)}</div>
       <div className="tabbody">
         {s.drawerTab === 'Scenario' && d && <div className="prose">{t('Condition: V₀ = {0} m/s TAS, h = {1} m (800 ft), CG = {2} % MAC (NASA default 21.99 %).', d.point.cond.V0.toFixed(1), (d.point.trim.x[11]).toFixed(0), d.point.cond.cgPctMac.toFixed(2))}
           <label> {t('CG step:')} <input type="range" min={0} max={CG_STEPS.length - 1} value={s.cgIndex} onChange={(e) => { s.set({ cgIndex: +e.target.value }); recompute(); }} /> {CG_STEPS[s.cgIndex]} {t('% MAC (used in lesson 2, step 4)')}</label></div>}
