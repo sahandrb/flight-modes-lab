@@ -149,8 +149,8 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   return (
     <div className="panel">
       <div className="panel-h">{t('time histories')} <span className="muted">· {pb.label}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title="short-period window 0–15 s" unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
-      <Plot series={s2} tMax={T} w={w} h={160} title={`long window 0–${T.toFixed(0)} s`} unit="" />
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title={t('short-period window 0–15 s')} unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
+      <Plot series={s2} tMax={T} w={w} h={160} title={t('long window 0–{0} s', T.toFixed(0))} unit="" />
     </div>
   );
 }

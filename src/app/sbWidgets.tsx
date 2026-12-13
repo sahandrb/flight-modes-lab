@@ -81,9 +81,9 @@ export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
         <tr><th>ζ · T</th>{modes.map((m) => <td key={m.n}>{Number.isFinite(m.z) ? `${fmt(m.z, 3)} · ${fmt(m.T, 2)} s` : m.re > 0 ? `T₂ ${fmt(Math.log(2) / m.re, 1)} s` : `τ ${fmt(-1 / m.re, 2)} s`}</td>)}</tr></tbody></table></div>
       <div className="panel">
         <div className="panel-h">{t('time histories')} <span className="muted">· {d.lat!.label}</span></div>
-        <Plot series={s1} tMax={T} w={w} h={150} title="longitudinal" unit="" sat={[{ t: tr.t, m: tr.satE, label: 'δe' }]} />
-        <Plot series={s2} tMax={T} w={w} h={150} title="lateral-directional" unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
-        <Plot series={s3} tMax={T} w={w} h={150} title="slow states" unit="" />
+        <Plot series={s1} tMax={T} w={w} h={150} title={t('longitudinal')} unit="" sat={[{ t: tr.t, m: tr.satE, label: 'δe' }]} />
+        <Plot series={s2} tMax={T} w={w} h={150} title={t('lateral-directional')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
+        <Plot series={s3} tMax={T} w={w} h={150} title={t('slow states')} unit="" />
       </div>
     </>
   );
