@@ -45,6 +45,8 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
   concept script (e.g. SP −2.64 ± 4.45 j at 33.5 m/s) are superseded by the engine's numbers (SP −2.341 ± 3.470 j).
 - The project is explicitly **GTM-only**; no second aircraft is planned (ADR-0001, ADR-0004).
 - `PROGRESS.md` moved to `docs/PROGRESS.md`.
+- Persian mode: plot window titles are translated, the lesson 6 step 1 brief says it is an equilibrium prediction before the
+  gust, and the language button and drawer tabs have accessible labels (`aria-label`, `aria-pressed`).
 
 ### Known issues
 - Six mismatches against NASA's example plots at α = 6°, 8°, 10° (SP frequency at 6°, 8°, 10°; SP ζ and phugoid
