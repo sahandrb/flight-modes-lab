@@ -4,6 +4,9 @@ const m = (s: string) => '\u2066' + s + '\u2069';
 export const FA_UI: Record<string, string> = {
   'short-period window 0–15 s': 'پنجرهٔ کوتاه‌دوره ۰–۱۵ ثانیه', 'fast window 0–15 s': 'پنجرهٔ سریع ۰–۱۵ ثانیه', 'long window 0–{0} s': 'پنجرهٔ بلند ۰–{0} ثانیه',
   's ≈ full-scale': 's ≈ مقیاس کامل', 'dots: CG {0} % MAC': 'نقطه‌ها: مرکز جرم {0} ٪ MAC', 'shaded: {0} at limit (pos./rate)': 'سایه‌دار: {0} در حد (موقعیت/نرخ)',
+  'α_air = α + w_g/V  [°]  (vane)': `${m('α_air = α + w_g/V  [°]')} (پره)`, 'Δα (inertial) [°]': `${m('Δα')} (اینرسی) ${m('[°]')}`, 'gust w_g [m/s]': `تندباد ${m('w_g [m/s]')}`, 'gyro bias b_q [°/s]': `بایاس ژایرو ${m('b_q [°/s]')}`,
+  'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)': `خطای ${m('Δθ [°]')} (بایاس ${m('θ')} حسگر در حقیقت ${m('−0.09°')}، مدل‌نشده)`, 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)': `خطای ${m('ΔV [m/s]')} (بایاس ${m('KTAS')} در حقیقت ${m('+0.07 kt')}، مدل‌نشده)`,
+  'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)': `${m('NEES')}، یک اجرای غیرخطی · خط = ${m('χ²₆ 95 % (12.6)')}`, 'NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}': `${m('NEES')}، میانگین ${m('{0}')} اجرا (حقیقت خطی) · باند ${m('95 %')} ${m('{1}–{2}')}`,
   'longitudinal': 'طولی', 'lateral-directional': 'عرضی-جهتی', 'slow states': 'حالت‌های کند',
   'Lesson {0}/{1}': 'درس {0}/{1}',
   'Lesson brief': 'توضیح درس', 'reopen': 'بازکردن دوباره', 'Minimise': 'کوچک کردن', 'by': 'از', 'What this lesson shows': 'این درس چه نشان می‌دهد', 'Steps': 'گام‌ها',

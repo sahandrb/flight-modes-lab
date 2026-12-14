@@ -99,11 +99,11 @@ export function KfPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   const est = (i: number, k: number): Series[] => view === 'sensors' ? [] : [...band(i, k), { t, y: scale(kf.est[i], k), color: EST, label: 'estimate', width: 2 }];
   const truth = (i: number, k: number): Series => ({ t, y: scale(kf.truth[i], k), color: CTL, label: 'truth', width: 2 });
   const plots: { title: string; s: Series[]; tMax?: number }[] = [
-    { title: 'α_air = α + w_g/V  [°]  (vane)', s: [...(showMeas ? [{ t, y: scale(kf.meas[1], R2D), color: MEAS, label: 'vane', width: 1 }] : []), { t, y: Float64Array.from(t, (_, j) => (kf.truth[1][j] + kf.truth[4][j] / V0) * R2D), color: CTL, label: 'truth', width: 2 }, ...(view === 'sensors' ? [] : [{ t, y: Float64Array.from(t, (_, j) => (kf.est[1][j] + kf.est[4][j] / V0) * R2D), color: EST, label: 'estimate', width: 2 }])] },
+    { title: tl('α_air = α + w_g/V  [°]  (vane)'), s: [...(showMeas ? [{ t, y: scale(kf.meas[1], R2D), color: MEAS, label: 'vane', width: 1 }] : []), { t, y: Float64Array.from(t, (_, j) => (kf.truth[1][j] + kf.truth[4][j] / V0) * R2D), color: CTL, label: 'truth', width: 2 }, ...(view === 'sensors' ? [] : [{ t, y: Float64Array.from(t, (_, j) => (kf.est[1][j] + kf.est[4][j] / V0) * R2D), color: EST, label: 'estimate', width: 2 }])] },
     { title: 'q [°/s]', s: [...(showMeas ? [{ t, y: scale(kf.meas[2], R2D), color: MEAS, label: 'gyro (biased)', width: 1 }] : []), truth(2, R2D), ...est(2, R2D)], tMax: view === 'sensors' ? 6 : undefined },
-    { title: 'Δα (inertial) [°]', s: [truth(1, R2D), ...est(1, R2D)] },
-    { title: 'gust w_g [m/s]', s: [truth(4, 1), ...est(4, 1)] },
-    { title: 'gyro bias b_q [°/s]', s: [truth(5, R2D), ...est(5, R2D)] },
+    { title: tl('Δα (inertial) [°]'), s: [truth(1, R2D), ...est(1, R2D)] },
+    { title: tl('gust w_g [m/s]'), s: [truth(4, 1), ...est(4, 1)] },
+    { title: tl('gyro bias b_q [°/s]'), s: [truth(5, R2D), ...est(5, R2D)] },
   ];
   if (view === 'bias') plots.splice(2, 2);
   if (view === 'nees' || view === 'unmodelled') {
@@ -115,11 +115,11 @@ export function KfPanel({ d, w = 640 }: { d: StepData; w?: number }) {
         return [{ t, y: e, color: CTL, label: 'estimate − truth', width: 1.5 }, { t, y: s2, color: EST, dash: '4 4', label: '±2σ', width: 1 }, { t, y: Float64Array.from(s2, (v) => -v), color: EST, dash: '4 4', label: '', width: 1 }];
       };
       plots.splice(0, 2);
-      plots.push({ title: 'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)', s: err(3, R2D) }, { title: 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)', s: err(0, 1) });
+      plots.push({ title: tl('Δθ error [°] (truth sensor θ bias −0.09°, not modelled)'), s: err(3, R2D) }, { title: tl('ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)'), s: err(0, 1) });
     }
     const nees = mc ? mc.nees : kf.nees, nt = mc ? mc.t : t;
     const [lo, hi] = mc ? mc.band : [0, 12.59];
-    plots.push({ title: mc ? `NEES, mean of ${mc.runs} runs (linear truth) · 95 % band ${lo.toFixed(2)}–${hi.toFixed(2)}` : 'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)', s: [
+    plots.push({ title: mc ? tl('NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}', mc.runs, lo.toFixed(2), hi.toFixed(2)) : tl('NEES, single nonlinear run · line = χ²₆ 95 % (12.6)'), s: [
       { t: nt, y: nees, color: CTL, label: 'NEES', width: 1.5 }, { t: nt, y: new Float64Array(nt.length).fill(hi), color: EST, dash: '6 4', label: '', width: 1 },
       ...(mc ? [{ t: nt, y: new Float64Array(nt.length).fill(lo), color: EST, dash: '6 4', label: '', width: 1 }] : [])] });
   }
