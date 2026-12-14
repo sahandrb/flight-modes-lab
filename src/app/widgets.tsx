@@ -240,14 +240,14 @@ export function ControllerDiagram({ d }: { d: StepData }) {
           <text x={8} y={50} stroke="none" fill={CTL}>r = 0</text>
           <line x1={60} y1={45} x2={100} y2={45} /><circle cx={112} cy={45} r={12} style={{ fill: "none" }} /><text x={106} y={50} stroke="none" fill={CTL}>Σ</text>
           <line x1={124} y1={45} x2={200} y2={45} /><text x={60} y={16} stroke="none" fill={CTL}>δe − δe_trim = −K·Δx = {fmt(s.deFb, 2)}°</text>
-          <rect x={200} y={25} width={150} height={40} style={{ fill: "none" }} /><text x={215} y={50} stroke="none" fill={CTL}>aircraft (6-DOF)</text>
+          <rect x={200} y={25} width={150} height={40} style={{ fill: "none" }} /><text x={215} y={50} stroke="none" fill={CTL}>{t('aircraft (6-DOF)')}</text>
           <line x1={350} y1={45} x2={430} y2={45} /><text x={360} y={36} stroke="none" fill={CTL}>x</text>
           <line x1={430} y1={45} x2={430} y2={95} /><line x1={430} y1={95} x2={330} y2={95} strokeDasharray={sas ? undefined : '5 4'} />
           <rect x={230} y={80} width={100} height={30} style={{ fill: "none" }} strokeDasharray={sas ? undefined : '5 4'} /><text x={273} y={100} stroke="none" fill={CTL}>K</text>
           <line x1={230} y1={95} x2={112} y2={95} strokeDasharray={sas ? undefined : '5 4'} /><line x1={112} y1={95} x2={112} y2={57} strokeDasharray={sas ? undefined : '5 4'} /><text x={118} y={75} stroke="none" fill={CTL}>−</text>
         </g>
       </svg>
-      <div className="small">K = [{K.map((k) => k.toPrecision(3)).join(', ')}]  <span className="muted">units: rad per (m/s, rad, rad/s, rad)</span></div>
+      <div className="small">K = [{K.map((k) => k.toPrecision(3)).join(', ')}]  <span className="muted">{t('units: rad per (m/s, rad, rad/s, rad)')}</span></div>
     </div>
   );
 }

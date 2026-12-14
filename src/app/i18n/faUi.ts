@@ -15,6 +15,8 @@ export const FA_UI: Record<string, string> = {
   'nonlinear 6-DOF, NASA Example-1 sequence (α = 3°)': `مدل غیرخطی ۶ درجه آزادی، دنبالهٔ ${m('Example-1')} ناسا ${m('(α = 3°)')}`,
   'nonlinear 6-DOF in light turbulence (truth)': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی سبک (حقیقت)', 'nonlinear 6-DOF in turbulence, sensors with unmodelled NASA biases': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی، حسگرها با بایاس‌های مدل‌نشدهٔ ناسا',
   'no run — condition refused': 'اجرا نشد — شرایط رد شد',
+  // controller diagram
+  'aircraft (6-DOF)': 'مدل ۶ درجه آزادی', 'units: rad per (m/s, rad, rad/s, rad)': `یکاها: رادیان به ازای ${m('(m/s, rad, rad/s, rad)')}`,
   // longitudinal s-plane zoom note
   'SP zoom': `بزرگ‌نمایی ${m('SP')}`, 'PH zoom': `بزرگ‌نمایی ${m('PH')}`,
   // lateral full-trim card
