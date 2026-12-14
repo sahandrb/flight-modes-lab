@@ -81,8 +81,8 @@ export function KfCard() {
     <div className="card kfc">
       <b>{tl('Sensor model')}</b> <span className="muted">{tl('σ per sample, 50 Hz')}</span>
       <table><tbody>{rows.map((r) => <tr key={r[0]}><th>{r[0]}</th><td>{r[1]}</td><td className="muted">{r[2]}</td></tr>)}</tbody></table>
-      <div className="small">Source: NASA GTM_DesignSim <code>NoiseParams_T2.m</code> (σ from AirSTAR T2 flight 3, card 3; biases from data-compatibility analysis). Lesson truth gyro bias: MAG3 value 0.1547°/s from the same file.
-        Assumed: 50 Hz rate, light turbulence σ_w = {SIG_W.toFixed(2)} m/s, L_w = {L_W.toFixed(0)} m (MIL-F-8785C, 1st-order), model noise on V̇, α̇, q̇, θ̇, gyro-bias random walk, n_z at the CG, Δt = {KF_DT} s.</div>
+      <div className="small">{tl('Source: NASA GTM_DesignSim')} <code>NoiseParams_T2.m</code> {tl('(σ from AirSTAR T2 flight 3, card 3; biases from data-compatibility analysis). Lesson truth gyro bias: MAG3 value 0.1547°/s from the same file.')}
+        {' '}{tl('Assumed: 50 Hz rate, light turbulence σ_w = {0} m/s, L_w = {1} m (MIL-F-8785C, 1st-order), model noise on V̇, α̇, q̇, θ̇, gyro-bias random walk, n_z at the CG, Δt = {2} s.', SIG_W.toFixed(2), L_W.toFixed(0), KF_DT)}</div>
     </div>
   );
 }

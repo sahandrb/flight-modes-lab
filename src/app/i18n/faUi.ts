@@ -15,6 +15,9 @@ export const FA_UI: Record<string, string> = {
   'nonlinear 6-DOF, NASA Example-1 sequence (α = 3°)': `مدل غیرخطی ۶ درجه آزادی، دنبالهٔ ${m('Example-1')} ناسا ${m('(α = 3°)')}`,
   'nonlinear 6-DOF in light turbulence (truth)': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی سبک (حقیقت)', 'nonlinear 6-DOF in turbulence, sensors with unmodelled NASA biases': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی، حسگرها با بایاس‌های مدل‌نشدهٔ ناسا',
   'no run — condition refused': 'اجرا نشد — شرایط رد شد',
+  // Kalman-filter sensor model source note
+  '(σ from AirSTAR T2 flight 3, card 3; biases from data-compatibility analysis). Lesson truth gyro bias: MAG3 value 0.1547°/s from the same file.': `(${m('σ')} از پرواز ۳ ${m('AirSTAR T2')}، کارت ۳؛ بایاس‌ها از تحلیل سازگاری داده). بایاس ژایرو در حقیقت درس: مقدار ${m('MAG3')} یعنی ${m('0.1547°/s')} از همان فایل.`,
+  'Assumed: 50 Hz rate, light turbulence σ_w = {0} m/s, L_w = {1} m (MIL-F-8785C, 1st-order), model noise on V̇, α̇, q̇, θ̇, gyro-bias random walk, n_z at the CG, Δt = {2} s.': `فرض‌ها: نرخ ${m('50 Hz')}، آشفتگی سبک ${m('σ_w = {0} m/s')}، ${m('L_w = {1} m')} (${m('MIL-F-8785C')}، مرتبهٔ اول)، نویز مدل روی ${m('V̇, α̇, q̇, θ̇')}، گام تصادفی بایاس ژایرو، ${m('n_z')} در مرکز جرم، ${m('Δt = {2} s')}.`,
   // elevator inspector readout
   'δe = trim {0}° + command {1}° + feedback (−KΔx) {2}° =': `${m('δe')} = تریم ${m('{0}°')} + فرمان ${m('{1}°')} + بازخورد ${m('(−KΔx) {2}°')} =`,
   '±{0}° = NASA trimgtm elevator bound (physical servo limit: TBD). + = trailing edge down. Teal tick = trim.': `${m('±{0}°')} = حد الویتور ${m('NASA trimgtm')} (حد فیزیکی سروو: تعیین‌نشده). ${m('+')} = لبهٔ فرار به پایین. خط فیروزه‌ای = تریم.`,
