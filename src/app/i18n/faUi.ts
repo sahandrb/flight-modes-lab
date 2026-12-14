@@ -3,6 +3,7 @@ const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
   'short-period window 0–15 s': 'پنجرهٔ کوتاه‌دوره ۰–۱۵ ثانیه', 'fast window 0–15 s': 'پنجرهٔ سریع ۰–۱۵ ثانیه', 'long window 0–{0} s': 'پنجرهٔ بلند ۰–{0} ثانیه',
+  's ≈ full-scale': 's ≈ مقیاس کامل', 'shaded: {0} at limit (pos./rate)': 'سایه‌دار: {0} در حد (موقعیت/نرخ)',
   'longitudinal': 'طولی', 'lateral-directional': 'عرضی-جهتی', 'slow states': 'حالت‌های کند',
   'Lesson {0}/{1}': 'درس {0}/{1}',
   'Lesson brief': 'توضیح درس', 'reopen': 'بازکردن دوباره', 'Minimise': 'کوچک کردن', 'by': 'از', 'What this lesson shows': 'این درس چه نشان می‌دهد', 'Steps': 'گام‌ها',

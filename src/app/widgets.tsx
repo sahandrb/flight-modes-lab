@@ -123,10 +123,10 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
       <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#fafafa" stroke="#c9ccce" />
       {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#e3e5e6" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
       {[0, ...tt].filter((t) => X(t) < w - Rr - 44).map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
-      <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? 's ≈ full-scale' : 's'}</text>
+      <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? t('s ≈ full-scale') : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
       {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#3A3F44" opacity={0.10} />))}
-      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">shaded: {sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', ')} at limit (pos./rate)</text>}
+      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">{t('shaded: {0} at limit (pos./rate)', sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', '))}</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
       <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
       <g>{legendX(series.filter((s) => s.label)).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
