@@ -2,6 +2,7 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  'A, B at V₀ = {0} m/s (from the engine)': `${m('A, B')} در ${m('V₀ = {0} m/s')} (از موتور)`,
   'short-period window 0–15 s': 'پنجرهٔ کوتاه‌دوره ۰–۱۵ ثانیه', 'fast window 0–15 s': 'پنجرهٔ سریع ۰–۱۵ ثانیه', 'long window 0–{0} s': 'پنجرهٔ بلند ۰–{0} ثانیه',
   's ≈ full-scale': 's ≈ مقیاس کامل', 'dots: CG {0} % MAC': 'نقطه‌ها: مرکز جرم {0} ٪ MAC', 'shaded: {0} at limit (pos./rate)': 'سایه‌دار: {0} در حد (موقعیت/نرخ)',
   'α_air = α + w_g/V  [°]  (vane)': `${m('α_air = α + w_g/V  [°]')} (پره)`, 'Δα (inertial) [°]': `${m('Δα')} (اینرسی) ${m('[°]')}`, 'gust w_g [m/s]': `تندباد ${m('w_g [m/s]')}`, 'gyro bias b_q [°/s]': `بایاس ژایرو ${m('b_q [°/s]')}`,

@@ -200,7 +200,7 @@ export function ACard({ d }: { d: StepData }) {
   const f3 = (v: number) => (Math.abs(v) < 1e-12 ? '0' : v.toPrecision(3));
   return (
     <div className="card acard">
-      <div className="panel-h">A, B at V₀ = {d.point.trim.V.toFixed(2)} m/s (from the engine)</div>
+      <div className="panel-h">{t('A, B at V₀ = {0} m/s (from the engine)', d.point.trim.V.toFixed(2))}</div>
       <table><thead><tr><th></th>{units.map((u) => <th key={u}>{u}</th>)}<th>δe [rad]</th></tr></thead>
         <tbody>{A.map((r, i) => <tr key={i}><th>d/dt {units[i]}</th>{r.map((v, j) => <td key={j}>{f3(v)}</td>)}<td>{f3(B[i])}</td></tr>)}</tbody></table>
     </div>
