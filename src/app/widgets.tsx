@@ -43,7 +43,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   };
   return (
     <div className="panel">
-      <div className="panel-h">{t('s-plane')} <span className="muted">· {zoom} zoom {t('(click to switch)')}</span></div>
+      <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
         {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
