@@ -129,7 +129,7 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
       {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">{t('shaded: {0} at limit (pos./rate)', sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', '))}</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
       <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
-      <g>{legendX(series.filter((s) => s.label)).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
+      <g>{legendX(series.filter((s) => s.label).map((s) => ({ ...s, label: legendLabel(s.label) }))).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
     </svg>
   );
 }
@@ -155,6 +155,11 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   );
 }
 
+/** legend text in the UI language: the whole label, or only the overlay name after ", " (e.g. "Δα, SAS off"); symbols and units stay as they are */
+function legendLabel(l: string): string {
+  const i = l.lastIndexOf(', ');
+  return i > 0 ? `${l.slice(0, i)}, ${t(l.slice(i + 2))}` : t(l);
+}
 function legendX(ss: Series[]): [Series, number][] { let x = 0; return ss.map((s) => { const r: [Series, number] = [s, x]; x += 36 + 8.2 * s.label.length; return r; }); }
 function satRuns(b: SatBand, tMax: number): [number, number][] {
   const r: [number, number][] = []; let st = -1;
