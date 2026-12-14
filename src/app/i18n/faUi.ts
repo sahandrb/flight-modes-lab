@@ -7,6 +7,8 @@ export const FA_UI: Record<string, string> = {
   'α_air = α + w_g/V  [°]  (vane)': `${m('α_air = α + w_g/V  [°]')} (پره)`, 'Δα (inertial) [°]': `${m('Δα')} (اینرسی) ${m('[°]')}`, 'gust w_g [m/s]': `تندباد ${m('w_g [m/s]')}`, 'gyro bias b_q [°/s]': `بایاس ژایرو ${m('b_q [°/s]')}`,
   'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)': `خطای ${m('Δθ [°]')} (بایاس ${m('θ')} حسگر در حقیقت ${m('−0.09°')}، مدل‌نشده)`, 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)': `خطای ${m('ΔV [m/s]')} (بایاس ${m('KTAS')} در حقیقت ${m('+0.07 kt')}، مدل‌نشده)`,
   'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)': `${m('NEES')}، یک اجرای غیرخطی · خط = ${m('χ²₆ 95 % (12.6)')}`, 'NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}': `${m('NEES')}، میانگین ${m('{0}')} اجرا (حقیقت خطی) · باند ${m('95 %')} ${m('{1}–{2}')}`,
+  // lateral full-trim card
+  'at': 'در', 'aileron': 'شهپر', 'rudder': 'سکان عمودی',
   // plot legend labels
   // s-plane legend and off-scale note
   'SAS (lesson 5)': `${m('SAS')} (درس ۵)`, 'SAS (lon) + open-loop lat': `${m('SAS')} طولی + جانبی حلقه‌باز`, '◀ {0} closed-loop pole off-scale at {1}': `◀ ${m('{0}')} قطب حلقه‌بسته خارج از مقیاس در ${m('{1}')}`, '◀ {0} closed-loop poles off-scale at {1}': `◀ ${m('{0}')} قطب حلقه‌بسته خارج از مقیاس در ${m('{1}')}`,

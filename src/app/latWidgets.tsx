@@ -121,7 +121,7 @@ export function LatReadouts({ d }: { d: StepData }) {
 
 export function LatTrimCard({ d }: { d: StepData }) {
   const t = d.lat!.point.trim;
-  return <div className="card latTrim"><b>{tl('Full trim')}</b> (β = 0, γ = 0) at {fmt(t.V, 1)} m/s: α {fmt(t.alphaDeg, 3)}° · δe {fmt(t.de, 3)}° · throttle {fmt(t.thr, 2)} % · <b>aileron {fmt(t.da, 3)}°</b> · rudder {fmt(t.dr, 3)}° · φ {fmt(t.phiDeg, 3)}° <span className="muted">{tl('(unvalidated)')}</span></div>;
+  return <div className="card latTrim"><b>{tl('Full trim')}</b> (β = 0, γ = 0) {tl('at')} {fmt(t.V, 1)} m/s: α {fmt(t.alphaDeg, 3)}° · δe {fmt(t.de, 3)}° · {tl('throttle')} {fmt(t.thr, 2)} % · <b>{tl('aileron')} {fmt(t.da, 3)}°</b> · {tl('rudder')} {fmt(t.dr, 3)}° · φ {fmt(t.phiDeg, 3)}° <span className="muted">{tl('(unvalidated)')}</span></div>;
 }
 
 export function Example1Card({ d }: { d: StepData }) {
