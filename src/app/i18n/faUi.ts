@@ -15,6 +15,9 @@ export const FA_UI: Record<string, string> = {
   'nonlinear 6-DOF, NASA Example-1 sequence (α = 3°)': `مدل غیرخطی ۶ درجه آزادی، دنبالهٔ ${m('Example-1')} ناسا ${m('(α = 3°)')}`,
   'nonlinear 6-DOF in light turbulence (truth)': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی سبک (حقیقت)', 'nonlinear 6-DOF in turbulence, sensors with unmodelled NASA biases': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی، حسگرها با بایاس‌های مدل‌نشدهٔ ناسا',
   'no run — condition refused': 'اجرا نشد — شرایط رد شد',
+  // elevator inspector readout
+  'δe = trim {0}° + command {1}° + feedback (−KΔx) {2}° =': `${m('δe')} = تریم ${m('{0}°')} + فرمان ${m('{1}°')} + بازخورد ${m('(−KΔx) {2}°')} =`,
+  '±{0}° = NASA trimgtm elevator bound (physical servo limit: TBD). + = trailing edge down. Teal tick = trim.': `${m('±{0}°')} = حد الویتور ${m('NASA trimgtm')} (حد فیزیکی سروو: تعیین‌نشده). ${m('+')} = لبهٔ فرار به پایین. خط فیروزه‌ای = تریم.`,
   // controller diagram
   'aircraft (6-DOF)': 'مدل ۶ درجه آزادی', 'units: rad per (m/s, rad, rad/s, rad)': `یکاها: رادیان به ازای ${m('(m/s, rad, rad/s, rad)')}`,
   // longitudinal s-plane zoom note

@@ -221,8 +221,8 @@ export function ElevatorInspector({ d }: { d: StepData }) {
         {(() => { const a = ang(trim) - Math.PI / 2; return <line x1={150 + 100 * Math.cos(a)} y1={150 + 100 * Math.sin(a)} x2={150 + 132 * Math.cos(a)} y2={150 + 132 * Math.sin(a)} stroke={PH} strokeWidth={3} />; })()}
         {(() => { const a = ang(s.de) - Math.PI / 2; return <line x1={150} y1={150} x2={150 + 115 * Math.cos(a)} y2={150 + 115 * Math.sin(a)} stroke={CTL} strokeWidth={3} />; })()}
       </svg>
-      <div className="small">δe = trim {fmt(trim, 1)}° + command {fmt(cmd, 1)}° + feedback (−KΔx) {fmt(s.deFb, 1)}° = <b>{fmt(s.de, 1)}°</b> {s.sat && <span className="sat">SAT</span>}</div>
-      <div className="muted small">±{lim}° = NASA trimgtm elevator bound (physical servo limit: TBD). + = trailing edge down. Teal tick = trim.</div>
+      <div className="small">{t('δe = trim {0}° + command {1}° + feedback (−KΔx) {2}° =', fmt(trim, 1), fmt(cmd, 1), fmt(s.deFb, 1))} <b>{fmt(s.de, 1)}°</b> {s.sat && <span className="sat">SAT</span>}</div>
+      <div className="muted small">{t('±{0}° = NASA trimgtm elevator bound (physical servo limit: TBD). + = trailing edge down. Teal tick = trim.', lim)}</div>
     </div>
   );
 }
