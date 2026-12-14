@@ -37,11 +37,11 @@ export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepDat
         {c.ol.map((p, i) => inR(p) && <circle key={'o' + i} cx={X(p.re)} cy={Y(p.im)} r={8} fill="none" stroke={olColors?.[i] ?? olColor(c.kind, p)} strokeWidth={2.5} />)}
         {c.sas?.filter(inR).map((p, i) => <g key={'s' + i} stroke={SASC} strokeWidth={2.5}><line x1={X(p.re) - 7} y1={Y(p.im) - 7} x2={X(p.re) + 7} y2={Y(p.im) + 7} /><line x1={X(p.re) - 7} y1={Y(p.im) + 7} x2={X(p.re) + 7} y2={Y(p.im) - 7} /></g>)}
         {c.poles.filter(inR).map((p, i) => <rect key={'l' + i} x={X(p.re) - 6} y={Y(p.im) - 6} width={12} height={12} fill={CTL} />)}
-        {off.length > 0 && <text x={30} y={22} className="svgsmall" fill={CTL}>◀ {off.length} closed-loop pole{off.length > 1 ? 's' : ''} off-scale at {off.map((p) => fmt(p.re, 0)).join(', ')}</text>}
+        {off.length > 0 && <text x={30} y={22} className="svgsmall" fill={CTL}>{tl(off.length > 1 ? '◀ {0} closed-loop poles off-scale at {1}' : '◀ {0} closed-loop pole off-scale at {1}', off.length, off.map((p) => fmt(p.re, 0)).join(', '))}</text>}
         <g transform={`translate(30, ${h - 14})`} className="svgsmall">
-          <circle cx={6} cy={-5} r={6} fill="none" stroke="#8d9297" strokeWidth={2} /><text x={18} y={0}>open loop</text>
-          {c.sas && <><g stroke={SASC} strokeWidth={2}><line x1={120} y1={-11} x2={132} y2={1} /><line x1={120} y1={1} x2={132} y2={-11} /></g><text x={140} y={0}>SAS (lesson 5)</text></>}
-          {c.poles.length > 0 && <><rect x={c.sas ? 280 : 120} y={-11} width={11} height={11} fill={CTL} /><text x={c.sas ? 298 : 138} y={0}>{title ?? 'LQR'}</text></>}
+          <circle cx={6} cy={-5} r={6} fill="none" stroke="#8d9297" strokeWidth={2} /><text x={18} y={0}>{tl('open loop')}</text>
+          {c.sas && <><g stroke={SASC} strokeWidth={2}><line x1={120} y1={-11} x2={132} y2={1} /><line x1={120} y1={1} x2={132} y2={-11} /></g><text x={140} y={0}>{tl('SAS (lesson 5)')}</text></>}
+          {c.poles.length > 0 && <><rect x={c.sas ? 280 : 120} y={-11} width={11} height={11} fill={CTL} /><text x={c.sas ? 298 : 138} y={0}>{tl(title ?? 'LQR')}</text></>}
         </g>
       </svg>
     </div>

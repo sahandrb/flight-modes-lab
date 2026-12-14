@@ -8,6 +8,8 @@ export const FA_UI: Record<string, string> = {
   'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)': `خطای ${m('Δθ [°]')} (بایاس ${m('θ')} حسگر در حقیقت ${m('−0.09°')}، مدل‌نشده)`, 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)': `خطای ${m('ΔV [m/s]')} (بایاس ${m('KTAS')} در حقیقت ${m('+0.07 kt')}، مدل‌نشده)`,
   'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)': `${m('NEES')}، یک اجرای غیرخطی · خط = ${m('χ²₆ 95 % (12.6)')}`, 'NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}': `${m('NEES')}، میانگین ${m('{0}')} اجرا (حقیقت خطی) · باند ${m('95 %')} ${m('{1}–{2}')}`,
   // plot legend labels
+  // s-plane legend and off-scale note
+  'SAS (lesson 5)': `${m('SAS')} (درس ۵)`, 'SAS (lon) + open-loop lat': `${m('SAS')} طولی + جانبی حلقه‌باز`, '◀ {0} closed-loop pole off-scale at {1}': `◀ ${m('{0}')} قطب حلقه‌بسته خارج از مقیاس در ${m('{1}')}`, '◀ {0} closed-loop poles off-scale at {1}': `◀ ${m('{0}')} قطب حلقه‌بسته خارج از مقیاس در ${m('{1}')}`,
   'SP part': `سهم ${m('SP')}`, 'PH part': `سهم ${m('PH')}`, 'estimate': 'تخمین', 'truth': 'حقیقت', 'vane': 'پره', 'gyro (biased)': 'ژایرو (بایاس‌دار)', 'estimate − truth': 'تخمین − حقیقت', 'compare': 'مقایسه',
   'longitudinal': 'طولی', 'lateral-directional': 'عرضی-جهتی', 'slow states': 'حالت‌های کند',
   'Lesson {0}/{1}': 'درس {0}/{1}',
