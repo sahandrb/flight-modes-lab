@@ -51,7 +51,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#8d9297" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
-        {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">dots: CG {d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → ')} % MAC</text>}
+        {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">{t('dots: CG {0} % MAC', d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → '))}</text>}
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
         {d.polesCl?.map((m) => pole(m, 'cl', 'c' + m.name))}
       </svg>
