@@ -1,5 +1,5 @@
 // MIT — Sandbox (free mode) UI: set-up card, status/guard-rail card, right panel (poles | mode shapes, plots).
-import { t, trMsg } from './i18n';
+import { t, tLabel, trMsg } from './i18n';
 import { useState } from 'react';
 import type { StepData } from './lessons';
 import { useUI } from './store';
@@ -80,7 +80,7 @@ export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
         <tr><th>λ [1/s]</th>{modes.map((m) => <td key={m.n}>{fmt(m.re, 3)}{m.im ? ` ± ${fmt(m.im, 2)}j` : ''}</td>)}</tr>
         <tr><th>ζ · T</th>{modes.map((m) => <td key={m.n}>{Number.isFinite(m.z) ? `${fmt(m.z, 3)} · ${fmt(m.T, 2)} s` : m.re > 0 ? `T₂ ${fmt(Math.log(2) / m.re, 1)} s` : `τ ${fmt(-1 / m.re, 2)} s`}</td>)}</tr></tbody></table></div>
       <div className="panel">
-        <div className="panel-h">{t('time histories')} <span className="muted">· {d.lat!.label}</span></div>
+        <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(d.lat!.label)}</span></div>
         <Plot series={s1} tMax={T} w={w} h={150} title={t('longitudinal')} unit="" sat={[{ t: tr.t, m: tr.satE, label: 'δe' }]} />
         <Plot series={s2} tMax={T} w={w} h={150} title={t('lateral-directional')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
         <Plot series={s3} tMax={T} w={w} h={150} title={t('slow states')} unit="" />

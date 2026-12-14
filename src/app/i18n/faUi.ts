@@ -7,6 +7,14 @@ export const FA_UI: Record<string, string> = {
   'α_air = α + w_g/V  [°]  (vane)': `${m('α_air = α + w_g/V  [°]')} (پره)`, 'Δα (inertial) [°]': `${m('Δα')} (اینرسی) ${m('[°]')}`, 'gust w_g [m/s]': `تندباد ${m('w_g [m/s]')}`, 'gyro bias b_q [°/s]': `بایاس ژایرو ${m('b_q [°/s]')}`,
   'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)': `خطای ${m('Δθ [°]')} (بایاس ${m('θ')} حسگر در حقیقت ${m('−0.09°')}، مدل‌نشده)`, 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)': `خطای ${m('ΔV [m/s]')} (بایاس ${m('KTAS')} در حقیقت ${m('+0.07 kt')}، مدل‌نشده)`,
   'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)': `${m('NEES')}، یک اجرای غیرخطی · خط = ${m('χ²₆ 95 % (12.6)')}`, 'NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}': `${m('NEES')}، میانگین ${m('{0}')} اجرا (حقیقت خطی) · باند ${m('95 %')} ${m('{1}–{2}')}`,
+  // time-history header labels (trace source)
+  'trim (static)': 'تریم (ایستا)', 'nonlinear 6-DOF': 'مدل غیرخطی ۶ درجه آزادی', 'linear model': 'مدل خطی', 'linear model, pure SP': `مدل خطی، ${m('SP')} خالص`, 'linear model, pure PH': `مدل خطی، ${m('PH')} خالص`,
+  'nonlinear 6-DOF, SAS off': `مدل غیرخطی ۶ درجه آزادی، ${m('SAS')} خاموش`, 'nonlinear 6-DOF, SAS on': `مدل غیرخطی ۶ درجه آزادی، ${m('SAS')} روشن`, 'nonlinear 6-DOF, gust, LQR': 'مدل غیرخطی ۶ درجه آزادی، تندباد، LQR',
+  'nonlinear 6-DOF, rudder doublet': 'مدل غیرخطی ۶ درجه آزادی، دابلت سکان عمودی', 'nonlinear 6-DOF, aileron step': 'مدل غیرخطی ۶ درجه آزادی، پلهٔ شهپر', 'nonlinear 6-DOF, rudder doublet, LQR': 'مدل غیرخطی ۶ درجه آزادی، دابلت سکان عمودی، LQR',
+  'nonlinear 6-DOF, released at φ₀ = 10°': `مدل غیرخطی ۶ درجه آزادی، رهاشده در ${m('φ₀ = 10°')}`, 'nonlinear 6-DOF, released at φ₀ = 10°, LQR': `مدل غیرخطی ۶ درجه آزادی، رهاشده در ${m('φ₀ = 10°')}، LQR`,
+  'nonlinear 6-DOF, NASA Example-1 sequence (α = 3°)': `مدل غیرخطی ۶ درجه آزادی، دنبالهٔ ${m('Example-1')} ناسا ${m('(α = 3°)')}`,
+  'nonlinear 6-DOF in light turbulence (truth)': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی سبک (حقیقت)', 'nonlinear 6-DOF in turbulence, sensors with unmodelled NASA biases': 'مدل غیرخطی ۶ درجه آزادی در آشفتگی، حسگرها با بایاس‌های مدل‌نشدهٔ ناسا',
+  'no run — condition refused': 'اجرا نشد — شرایط رد شد',
   // lateral full-trim card
   'at': 'در', 'aileron': 'شهپر', 'rudder': 'سکان عمودی',
   // plot legend labels

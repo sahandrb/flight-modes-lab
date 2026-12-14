@@ -17,6 +17,14 @@ export function tr(s: string, lang: Lang, ...args: (string | number)[]): string 
 export function t(s: string, ...args: (string | number)[]): string { return tr(s, useUI.getState().lang, ...args); }
 export function hasFa(s: string) { return s in FA; }
 
+/** time-history header label in the UI language; sandbox labels join "nonlinear 6-DOF" and a controller note with " · " */
+export function tLabel(s: string): string {
+  const lang = useUI.getState().lang;
+  if (lang !== 'fa' || s in FA) return tr(s, lang);
+  const i = s.indexOf(' · ');
+  return i > 0 ? tr(s.slice(0, i), lang) + ' · ' + tr(s.slice(i + 3), lang) : s;
+}
+
 /** sandbox guard-rail messages carry numbers; translate by pattern (captures keep their LTR isolation) */
 export function trMsg(s: string, lang: Lang = useUI.getState().lang): string {
   if (lang !== 'fa') return s;

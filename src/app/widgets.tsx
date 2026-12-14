@@ -1,5 +1,5 @@
 // MIT — 2-D engineering widgets: s-plane, eigenvector bars, time plots, cards, gauges, controller diagram.
-import { t } from './i18n';
+import { t, tLabel } from './i18n';
 import { useEffect, useMemo, useState } from 'react';
 import katex from 'katex';
 import type { Mode } from '../core/linear';
@@ -148,7 +148,7 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   }
   return (
     <div className="panel">
-      <div className="panel-h">{t('time histories')} <span className="muted">· {pb.label}</span></div>
+      <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(pb.label)}</span></div>
       <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title={t('short-period window 0–15 s')} unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={t('long window 0–{0} s', T.toFixed(0))} unit="" />
     </div>

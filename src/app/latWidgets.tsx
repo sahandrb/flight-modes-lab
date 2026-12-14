@@ -1,6 +1,6 @@
 // MIT — lateral-directional panels (lessons 7–8). Colours: Dutch roll = muted plum DR, roll subsidence and
 // spiral = steel blue RL (filled square = roll, hollow square = spiral). Same neutral greys as the rest.
-import { t as tl } from './i18n';
+import { t as tl, tLabel } from './i18n';
 import { useState } from 'react';
 import type { LatMode } from '../core/linear';
 import type { LatTrace } from '../core/lat';
@@ -100,7 +100,7 @@ export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#b9bcbf', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#d3d5d7', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#b9bcbf', label: `φ, ${cl}`, width: 3 }); }
   return (
     <div className="panel">
-      <div className="panel-h">{tl('time histories')} <span className="muted">· {d.lat!.label}</span></div>
+      <div className="panel-h">{tl('time histories')} <span className="muted">· {tLabel(d.lat!.label)}</span></div>
       <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title={tl('fast window 0–15 s')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
       <Plot series={s2} tMax={T} w={w} h={160} title={tl('long window 0–{0} s', T.toFixed(0))} unit="" />
     </div>
