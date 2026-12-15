@@ -164,7 +164,7 @@ function Monitor() {
 
 function Dock() {
   const s = useUI();
-  const b = (label: string, key: string, title: string) => <button title={t(title)} onClick={() => onKey(new KeyboardEvent('keydown', { key }))}>{t(label)}</button>;
+  const b = (label: string, key: string, title: string) => <button title={t(title)} aria-label={/^[0-9\p{S}\p{P}⏮⏭⏸▶⟲−+]+$/u.test(label) ? t(title) : undefined} onClick={() => onKey(new KeyboardEvent('keydown', { key }))}>{t(label)}</button>;
   return (
     <div className="dock">
       {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
