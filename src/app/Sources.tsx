@@ -29,7 +29,7 @@ export function Sources({ onClose }: { onClose: () => void }) {
   const p = getLab().point(LESSON_CONDITION);
   return (
     <div className="sources">
-      <button className="close" onClick={onClose}>back (Esc / L)</button>
+      <button className="close" onClick={onClose}>{t('back (Esc / L)')}</button>
       <h2>Model & Sources</h2>
       {useUI.getState().lang === 'fa' && <p className="prose fa-note" dir="rtl">{t('This page is in English (citations and licences are quoted verbatim).')}</p>}
       <p><b>Status:</b> the engine is cross-checked against NASA-published plots and a NASA-data paper, and against an independent Python re-implementation. <b>Validated against NASA GTM_DesignSim in MATLAB R2025b (NASA trimgtm + linmodel, 12 Dec 2026):</b> full trim, longitudinal and lateral modes at 45 and 33.5 m/s, default LQR gains and the SAS gain at 45 m/s (see the MATLAB table below). <b>Still unvalidated:</b> the Kalman filter, the NASA Example-1 replay, the Chakraborty et al. comparison, non-default LQR weights, the sandbox and all time histories.</p>

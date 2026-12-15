@@ -2,6 +2,7 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  'back (Esc / L)': `بازگشت (${m('Esc / L')})`,
   'engine': 'موتور', 'elevator doublet: q max [deg/s]': `دابلت الویتور: بیشینهٔ ${m('q [deg/s]')}`, 'elevator doublet: q min [deg/s]': `دابلت الویتور: کمینهٔ ${m('q [deg/s]')}`,
   'rudder doublet: r max [deg/s]': `دابلت سکان عمودی: بیشینهٔ ${m('r [deg/s]')}`, 'rudder doublet: r min [deg/s]': `دابلت سکان عمودی: کمینهٔ ${m('r [deg/s]')}`,
   'rudder doublet: p max [deg/s]': `دابلت سکان عمودی: بیشینهٔ ${m('p [deg/s]')}`, 'aileron doublet: p min [deg/s]': `دابلت شهپر: کمینهٔ ${m('p [deg/s]')}`,
