@@ -73,7 +73,7 @@ export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   const modes = [...r.lonModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.zeta, T: m.period })), ...r.latModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.im ? m.zeta : NaN, T: m.im ? m.period : NaN }))];
   return (
     <>
-      <div className="sbtabs"><button className={tab === 'poles' ? 'on' : ''} onClick={() => setTab('poles')}>{t('poles')}</button><button className={tab === 'shapes' ? 'on' : ''} onClick={() => setTab('shapes')}>{t('mode shapes')}</button>
+      <div className="sbtabs"><button className={tab === 'poles' ? 'on' : ''} aria-pressed={tab === 'poles'} onClick={() => setTab('poles')}>{t('poles')}</button><button className={tab === 'shapes' ? 'on' : ''} aria-pressed={tab === 'shapes'} onClick={() => setTab('shapes')}>{t('mode shapes')}</button>
         <span className="muted small">{t('○ open loop')}{r.cl ? t(' · ■ closed loop') : ''}</span></div>
       {tab === 'poles' ? <CtlSPlane d={ctlData} h={250} olColors={colors} title={r.state.ctl === 'sas' ? 'SAS (lon) + open-loop lat' : 'LQR'} /> : <div className="sbshapes"><EigBars d={d} w={w} /><LatEigBars d={d} w={w} /></div>}
       <div className="panel sbmodes"><table><tbody><tr><th>{t('mode')}</th>{modes.map((m) => <th key={m.n}>{m.n}</th>)}</tr>
