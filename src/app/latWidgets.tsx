@@ -131,8 +131,8 @@ export function Example1Card({ d }: { d: StepData }) {
   return (
     <div className="card ex1">
       <b>{tl('NASA Example-1 vs this engine')}</b> <span className="muted">{tl('(NASA values read by eye from example_plots.pdf p.1; NASA sim includes servo dynamics)')}</span>
-      <table><thead><tr><th></th><th>NASA</th><th>engine</th></tr></thead><tbody>
-        {NASA_EX1.map((r) => <tr key={r.key}><th>{r.label}</th><td>{r.nasa.toFixed(1)}</td><td>{ours[r.key].toFixed(2)}</td></tr>)}
+      <table><thead><tr><th></th><th>NASA</th><th>{tl('engine')}</th></tr></thead><tbody>
+        {NASA_EX1.map((r) => <tr key={r.key}><th>{tl(r.label)}</th><td>{r.nasa.toFixed(1)}</td><td>{ours[r.key].toFixed(2)}</td></tr>)}
       </tbody></table>
       <div className="small muted prose">{tl('Unvalidated — not part of the MATLAB run (NASA values read by eye). Full table: validation/COMPARISON_LAT.md')}</div>
     </div>

@@ -2,6 +2,10 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  'engine': 'موتور', 'elevator doublet: q max [deg/s]': `دابلت الویتور: بیشینهٔ ${m('q [deg/s]')}`, 'elevator doublet: q min [deg/s]': `دابلت الویتور: کمینهٔ ${m('q [deg/s]')}`,
+  'rudder doublet: r max [deg/s]': `دابلت سکان عمودی: بیشینهٔ ${m('r [deg/s]')}`, 'rudder doublet: r min [deg/s]': `دابلت سکان عمودی: کمینهٔ ${m('r [deg/s]')}`,
+  'rudder doublet: p max [deg/s]': `دابلت سکان عمودی: بیشینهٔ ${m('p [deg/s]')}`, 'aileron doublet: p min [deg/s]': `دابلت شهپر: کمینهٔ ${m('p [deg/s]')}`,
+  'peak |Δδe| [°]': `قلهٔ ${m('|Δδe| [°]')}`, 'peak |β| [°]': `قلهٔ ${m('|β| [°]')}`, '|φ| at 20 s [°]': `${m('|φ|')} در ${m('20 s [°]')}`, 'cost J for': 'هزینهٔ J برای',
   'phase dial': 'عقربهٔ فاز', 'Dutch roll phase (vs φ):': `فاز ${m('Dutch roll')} (نسبت به ${m('φ')}):`,
   'A, B at V₀ = {0} m/s (from the engine)': `${m('A, B')} در ${m('V₀ = {0} m/s')} (از موتور)`,
   'short-period window 0–15 s': 'پنجرهٔ کوتاه‌دوره ۰–۱۵ ثانیه', 'fast window 0–15 s': 'پنجرهٔ سریع ۰–۱۵ ثانیه', 'long window 0–{0} s': 'پنجرهٔ بلند ۰–{0} ثانیه',
