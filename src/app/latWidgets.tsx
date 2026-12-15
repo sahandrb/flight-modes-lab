@@ -85,7 +85,7 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
           </g>
         ))}
       </svg>
-      <div className="small muted" style={{ paddingLeft: 6 }}>Dutch roll phase (vs φ): {rows.find((r) => r.m.name === 'DR')?.ph.slice(0, 3).map((v, i) => `${labels[i]} ${fmt(((v * R2D + 540) % 360) - 180, 0)}°`).join(' · ')}</div>
+      <div className="small muted" style={{ paddingLeft: 6 }}>{tl('Dutch roll phase (vs φ):')} {rows.find((r) => r.m.name === 'DR')?.ph.slice(0, 3).map((v, i) => `${labels[i]} ${fmt(((v * R2D + 540) % 360) - 180, 0)}°`).join(' · ')}</div>
     </div>
   );
 }

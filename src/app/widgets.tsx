@@ -78,7 +78,7 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   const labels = ['V̂', 'α', 'q̂', 'θ'];
   return (
     <div className="panel">
-      <div className="panel-h">{t('eigenvector shape')} <span className="muted">· |x̂ / θ|, phase dial · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
+      <div className="panel-h">{t('eigenvector shape')} <span className="muted">· |x̂ / θ|, {t('phase dial')} · x̂ = (ΔV/V₀, α, q c̄/2V₀, θ)</span></div>
       <div className="eigrow">
         {rows.map(({ m, mag, ph }) => {
           const mx = Math.max(...mag, 1e-9);
