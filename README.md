@@ -844,14 +844,6 @@ Physics discrepancies are the most valuable contribution: if a number disagrees 
 
 ---
 
-## 🎓 Scientific Background and Academic Contribution
-
-Flight Modes Lab is an implementation and graphical extension of an exercise from the **Advanced Flight Dynamics** course at the **University of Tehran**, taught by **Dr. M. A. Amiri Atashgah**. The theoretical framework, mathematical formulation and problem definition come from the course materials and the instructor's teaching.
-
-Software design, implementation, visualization and documentation: Sahand Ranjbaripour.
-
----
-
 ## 👤 Author
 
 **Sahand Ranjbaripour** — MSc student in Aerospace Engineering (Flight Dynamics and Control), University of Tehran.
@@ -859,3 +851,4 @@ Interests: flight dynamics, flight control, state estimation, simulation and AI 
 
 GitHub: [@sahandrb](https://github.com/sahandrb)
 
+<sub>Flight Modes Lab is a personal educational project. It is not affiliated with or endorsed by NASA or the University of Tehran.</sub>
