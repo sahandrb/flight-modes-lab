@@ -16,7 +16,6 @@ import { multiAngleStep, angleIndex, ANGLE_CAMS } from '../app/multiAngle';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
 const SP = '#E08A3C', PH = '#4ECDC4';
-const TRIM_GHOST = '#c9d3dc'; // fixed trim-reference ghost (wireframe, low opacity)
 /** Subtle test-section wall grid (0.5 unit pitch) on the 9 × 2.5 back wall. */
 const wallGrid = (() => {
   const v: number[] = [];
@@ -169,8 +168,7 @@ function TunnelScene() {
   const ui = useUI();
   const pitch = useRef<THREE.Group>(null);
   const ghostSP = useRef<THREE.Group>(null), ghostPH = useRef<THREE.Group>(null);
-  const deRef = useRef(0), aRef = useRef(0), clRef = useRef(0.5), zero = useRef(0), hlRef = useRef(0), trimDeRef = useRef(0);
-  const trimGhost = useRef<THREE.Group>(null);
+  const deRef = useRef(0), aRef = useRef(0), clRef = useRef(0.5), zero = useRef(0), hlRef = useRef(0);
   useFrame(() => {
     const ui2 = useUI.getState();
     const d = ui2.data; if (!d) return;
@@ -180,8 +178,6 @@ function TunnelScene() {
     const aVis = visAngle(tr.alphaDeg, s.alpha, k, VIS_LIMIT.angle);
     aRef.current = aVis; deRef.current = visAngle(tr.de, s.de, k, VIS_LIMIT.elevator); clRef.current = s.CL;
     hlRef.current = elevatorHighlight(s.de, tr.de);
-    trimDeRef.current = tr.de;
-    if (trimGhost.current) trimGhost.current.rotation.z = -tr.alphaDeg * D2R;
     if (pitch.current) pitch.current.rotation.z = -aVis * D2R;
     const g = d.playback.ghosts;
     if (g) {
@@ -201,7 +197,6 @@ function TunnelScene() {
         <Aircraft deRef={deRef} hlRef={hlRef} onElevatorClick={() => useUI.getState().set({ inspector: true })} />
         {ui.axes && <BodyAxes />}
       </group>
-      {ui.trimGhost && <group ref={trimGhost}><Aircraft deRef={trimDeRef} tint={TRIM_GHOST} /></group>}
       {showGhosts && ui.ghostSP && <group ref={ghostSP}><Aircraft deRef={zero} tint={SP} /></group>}
       {showGhosts && ui.ghostPH && <group ref={ghostPH}><Aircraft deRef={zero} tint={PH} /></group>}
       {ui.axes && <AlphaArc alphaRef={aRef} />}
@@ -287,20 +282,9 @@ function attitude(phi: number, th: number, psi: number) {
 }
 
 /** Lateral view: free-flight attitude about the CG (not a tunnel rig), horizon/ground reference, relative-wind arrow (β), ground track. */
-/** Lateral trim-reference ghost: fixed at the trim attitude (trim bank φ, pitch relative to trim = 0, heading = 0), elevator at trim. */
-function LatTrimGhost() {
-  const d = useUI((s) => s.data);
-  const t0 = d?.lat?.point.trim;
-  const deRef = useRef(t0?.de ?? 0);
-  deRef.current = t0?.de ?? 0;
-  if (!t0) return null;
-  return <group scale={0.62} quaternion={attitude((t0.phiDeg ?? 0) * D2R, 0, 0)}><Aircraft deRef={deRef} tint={TRIM_GHOST} /></group>;
-}
-
 function LatScene() {
   const ac = useRef<THREE.Group>(null), wind = useRef<THREE.Group>(null);
   const deRef = useRef(0), hlRef = useRef(0);
-  const trimGhost = useUI((s) => s.trimGhost);
   const track = useMemo(() => new THREE.BufferGeometry(), []);
   const cam = useUI((s) => s.cam);
   useFrame(() => {
@@ -329,7 +313,6 @@ function LatScene() {
       {cam === 'top' && <><primitive object={new THREE.Line(track, new THREE.LineBasicMaterial({ color: DRC }))} />
         <Html position={[0.8, -0.6, 1.2]} className="lbl3d small">ground track (distances 1:40)</Html></>}
       {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#E8EDF2" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#E8EDF2" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
-      {trimGhost && <LatTrimGhost />}
       <group ref={ac} scale={0.62}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
     </>
   );

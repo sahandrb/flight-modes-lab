@@ -101,7 +101,6 @@ function onKey(e: KeyboardEvent) {
   else if (k === '[') set({ rateIdx: Math.max(0, s.rateIdx - 1) });
   else if (k === ']') set({ rateIdx: Math.min(RATES.length - 1, s.rateIdx + 1) });
   else if (k === 'm' || k === 'M') set({ visGain: nextVisGain(s.visGain) });
-  else if (k === 'n' || k === 'N') set({ trimGhost: !s.trimGhost });
   else if (k === 'o' || k === 'O') set({ loop: !s.loop });
   else if (k === 's' || k === 'S') set({ fullScale: !s.fullScale });
   else if (k === 'z' || k === 'Z') set({ ghostSP: !s.ghostSP });
@@ -213,7 +212,6 @@ function Dock() {
       {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b('?', '?', 'shortcuts')}
       <span className="docksep" aria-hidden="true" />
       <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>{t('motion')} ×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
-      <button className={s.trimGhost ? 'on' : ''} aria-pressed={s.trimGhost} title={t('trim ghost: fixed aircraft outline at the trim attitude (N)')} aria-label={t('trim ghost: fixed aircraft outline at the trim attitude (N)')} onClick={() => s.set({ trimGhost: !s.trimGhost })}>{t('trim ghost')}</button>
       <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} title={t('loop playback: restart from t = 0 at the end (O)')} aria-label={t('loop playback: restart from t = 0 at the end (O)')} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
     </div>
   );
@@ -253,7 +251,7 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['N', 'trim ghost on/off'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
+  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
   return <div className="card help prose"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 
@@ -280,7 +278,6 @@ function MobileTransport() {
         <button onClick={() => key('v')}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button>
         {!lat && <button onClick={() => key('t')}>{t(s.scene === 'tunnel' ? 'free-flight' : 'tunnel')}</button>}
         <button className={s.sas ? 'on' : ''} aria-pressed={s.sas} onClick={() => key('c')}>{t(s.sas ? 'SAS on' : 'SAS off')}</button>
-        <button className={s.trimGhost ? 'on' : ''} aria-pressed={s.trimGhost} onClick={() => s.set({ trimGhost: !s.trimGhost })}>{t('trim ghost')}</button>
         <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
         <button title={t('shortcuts')} aria-label={t('shortcuts')} onClick={() => key('?')}>?</button>
       </div>}
