@@ -10,7 +10,14 @@ import { D2R } from '../core/units';
 import { latSample, DR as DRC } from '../app/latWidgets';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
-const SP = '#C8742B', PH = '#2F8C8C';
+const SP = '#E08A3C', PH = '#4ECDC4';
+/** Subtle test-section wall grid (0.5 unit pitch) on the 9 × 2.5 back wall. */
+const wallGrid = (() => {
+  const v: number[] = [];
+  for (let x = -4.5; x <= 4.5 + 1e-9; x += 0.5) v.push(x, -1.25, 0, x, 1.25, 0);
+  for (let y = -1.25; y <= 1.25 + 1e-9; y += 0.5) v.push(-4.5, y, 0, 4.5, y, 0);
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+})();
 
 function useModel(tint?: string) {
   const { scene } = useGLTF(MODEL_URL) as any;
@@ -20,7 +27,7 @@ function useModel(tint?: string) {
       if (o.isMesh) {
         o.material = tint
           ? new THREE.MeshBasicMaterial({ color: tint, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false })
-          : new THREE.MeshStandardMaterial({ color: o.material?.name === 'gtm_nozzle' || o.material?.name === 'gtm_fanface' ? '#55595e' : '#d9dbdd', roughness: 0.75, metalness: 0.0 });
+          : new THREE.MeshStandardMaterial({ color: o.material?.name === 'gtm_nozzle' || o.material?.name === 'gtm_fanface' ? '#3a3f45' : '#cfd3d7', roughness: 0.85, metalness: 0.0 });
         o.castShadow = !tint;
       }
     });
@@ -53,14 +60,15 @@ function TunnelRoom() {
   }, []);
   return (
     <group>
-      <mesh position={[0, -1.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#c9cbcd" roughness={1} /></mesh>
-      <mesh position={[0, 0, -1.5]}><planeGeometry args={[9, 2.5]} /><meshStandardMaterial color="#e4e5e6" roughness={1} /></mesh>
-      <mesh position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#eeeeef" roughness={1} side={THREE.DoubleSide} /></mesh>
-      <gridHelper args={[9, 18, '#b3b6b9', '#bfc2c4']} position={[0, -1.249, 0]} />
-      {ticks.map((p, i) => <Line key={i} points={p} color="#6b7075" lineWidth={1} />)}
+      <mesh position={[0, -1.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#1b1f25" roughness={1} /></mesh>
+      <mesh position={[0, 0, -1.5]}><planeGeometry args={[9, 2.5]} /><meshStandardMaterial color="#2c323a" roughness={1} /></mesh>
+      <mesh position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[9, 3]} /><meshBasicMaterial color="#20252c" side={THREE.DoubleSide} /></mesh>
+      <gridHelper args={[9, 18, '#3c434c', '#2a3038']} position={[0, -1.249, 0]} />
+      <lineSegments position={[0, 0, -1.499]} geometry={wallGrid}><lineBasicMaterial color="#363e48" /></lineSegments>
+      {ticks.map((p, i) => <Line key={i} points={p} color="#5a636d" lineWidth={1} />)}
       {/* sting from the floor to the CG gimbal */}
-      <mesh position={[0, -0.66, -0.0]}><cylinderGeometry args={[0.018, 0.03, 1.18, 16]} /><meshStandardMaterial color="#7b8086" roughness={0.6} /></mesh>
-      <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.14, 20]} /><meshStandardMaterial color="#5d6268" roughness={0.5} /></mesh>
+      <mesh position={[0, -0.66, -0.0]}><cylinderGeometry args={[0.018, 0.03, 1.18, 16]} /><meshStandardMaterial color="#5f6770" roughness={0.6} /></mesh>
+      <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.14, 20]} /><meshStandardMaterial color="#9aa3ac" roughness={0.5} /></mesh>
     </group>
   );
 }
@@ -70,7 +78,7 @@ function Smoke({ alphaRef, clRef }: { alphaRef: React.MutableRefObject<number>; 
   const last = useRef({ a: NaN, cl: NaN });
   const seeds = useMemo(() => Array.from({ length: 15 }, (_, i) => -0.84 + i * 0.12), []);
   const geoms = useMemo(() => seeds.map(() => new THREE.BufferGeometry()), [seeds]);
-  const mat = useMemo(() => new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95 }), []);
+  const mat = useMemo(() => new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }), []);
   useFrame(() => {
     const a = alphaRef.current, cl = clRef.current;
     if (Math.abs(a - last.current.a) < 0.01 && Math.abs(cl - last.current.cl) < 0.002) return;
@@ -96,8 +104,8 @@ function AlphaArc({ alphaRef }: { alphaRef: React.MutableRefObject<number> }) {
   });
   return (
     <group>
-      <primitive ref={ref} object={new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#3A3F44' }))} />
-      <Line points={[[-1.9, 0, 0.3], [0, 0, 0.3]]} color="#8a8f94" lineWidth={1} dashed dashSize={0.06} gapSize={0.04} />
+      <primitive ref={ref} object={new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#E8EDF2' }))} />
+      <Line points={[[-1.9, 0, 0.3], [0, 0, 0.3]]} color="#9AA5B1" lineWidth={1} dashed dashSize={0.06} gapSize={0.04} />
     </group>
   );
 }
@@ -105,8 +113,8 @@ function AlphaArc({ alphaRef }: { alphaRef: React.MutableRefObject<number> }) {
 function BodyAxes() {
   return (
     <group position={[0, 0, 0.3]}>
-      <Line points={[[0, 0, 0], [-1.9, 0, 0]]} color="#3A3F44" lineWidth={1.2} />
-      <Line points={[[0, 0, 0], [0, -0.45, 0]]} color="#3A3F44" lineWidth={1.2} />
+      <Line points={[[0, 0, 0], [-1.9, 0, 0]]} color="#E8EDF2" lineWidth={1.2} />
+      <Line points={[[0, 0, 0], [0, -0.45, 0]]} color="#E8EDF2" lineWidth={1.2} />
       <Html position={[-1.95, 0.02, 0]} center className="lbl3d">x<sub>b</sub></Html>
       <Html position={[0.04, -0.5, 0]} center className="lbl3d">z<sub>b</sub></Html>
     </group>
@@ -195,19 +203,19 @@ function FreeScene() {
   });
   return (
     <>
-      <mesh position={[0, 0, -3]}><planeGeometry args={[40, 20]} /><meshBasicMaterial color="#e9eaeb" /></mesh>
-      <Line points={[[-12, 0, -0.6], [12, 0, -0.6]]} color="#b5b9bc" lineWidth={1} dashed dashSize={0.1} gapSize={0.08} />
+      <mesh position={[0, 0, -3]}><planeGeometry args={[40, 20]} /><meshBasicMaterial color="#11151a" /></mesh>
+      <Line points={[[-12, 0, -0.6], [12, 0, -0.6]]} color="#4a525c" lineWidth={1} dashed dashSize={0.1} gapSize={0.08} />
       <Html position={[2.2, -0.05, -0.6]} className="lbl3d small">trim altitude (800 ft)</Html>
       {ticks.map((t) => (
         <group key={t}>
-          <Line points={[[-2.95, t * SY, -0.5], [-2.75, t * SY, -0.5]]} color="#6b7075" lineWidth={1} />
+          <Line points={[[-2.95, t * SY, -0.5], [-2.75, t * SY, -0.5]]} color="#8a95a1" lineWidth={1} />
           <Html position={[-3.2, t * SY, -0.5]} center className="lbl3d small">{t > 0 ? `+${t}` : t} m</Html>
         </group>
       ))}
       <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed 1:60 · aircraft size not to scale</Html>
       <primitive object={new THREE.Line(path, new THREE.LineBasicMaterial({ color: PH }))} />
       <group ref={ac} scale={0.55}><Aircraft deRef={deRef} /></group>
-      <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#3A3F44" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
+      <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#E8EDF2" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
     </>
   );
 }
@@ -242,13 +250,13 @@ function LatScene() {
   });
   return (
     <>
-      <mesh position={[0, -0.65, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[24, 24]} /><meshStandardMaterial color="#d3d5d7" roughness={1} /></mesh>
-      <gridHelper args={[24, 48, '#b9bcbf', '#c4c7c9']} position={[0, -0.649, 0]} />
-      {cam === 'rear' && <><Line points={[[-0.2, 0, -6], [-0.2, 0, 6]]} color="#9aa0a5" lineWidth={1} dashed dashSize={0.08} gapSize={0.06} />
+      <mesh position={[0, -0.65, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[24, 24]} /><meshStandardMaterial color="#1b1f25" roughness={1} /></mesh>
+      <gridHelper args={[24, 48, '#3c434c', '#2a3038']} position={[0, -0.649, 0]} />
+      {cam === 'rear' && <><Line points={[[-0.2, 0, -6], [-0.2, 0, 6]]} color="#6e7884" lineWidth={1} dashed dashSize={0.08} gapSize={0.06} />
         <Html position={[0, 0.03, -0.75]} className="lbl3d small">horizon reference</Html></>}
       {cam === 'top' && <><primitive object={new THREE.Line(track, new THREE.LineBasicMaterial({ color: DRC }))} />
         <Html position={[0.8, -0.6, 1.2]} className="lbl3d small">ground track (distances 1:40)</Html></>}
-      {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#3A3F44" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#3A3F44" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
+      {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#E8EDF2" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#E8EDF2" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
       <group ref={ac} scale={0.62}><Aircraft deRef={deRef} /></group>
     </>
   );
@@ -276,7 +284,7 @@ export function SceneCanvas() {
     // resize.offsetSize: measure the container with offsetWidth/offsetHeight (layout px). The default uses
     // getBoundingClientRect, which returns the *scaled* size when an ancestor has a CSS transform — the app scales its
     // fixed 1920×1080 stage to fit the window, so on phones the canvas was drawn at scale² (tiny, top-left corner).
-    <Canvas shadows dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#e9eaeb' }}>
+    <Canvas shadows dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0.05, 6.2], fov: 32 }} gl={{ antialias: true, preserveDrawingBuffer: true }} style={{ background: '#0f1216' }}>
       <ambientLight intensity={0.75} />
       <directionalLight position={[-2, 4, 3]} intensity={1.6} castShadow />
       <directionalLight position={[3, 1, 4]} intensity={0.4} />
