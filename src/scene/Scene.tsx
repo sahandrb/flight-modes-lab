@@ -262,8 +262,14 @@ function LatScene() {
   );
 }
 
+/** Desktop monitor aspect (inner 1134 × 864 px). Narrower views (phones) widen the vertical field of view so the
+ *  horizontal framing stays the same and the whole aircraft keeps fitting; desktop keeps fov 32°. */
+const REF_ASPECT = 1134 / 864;
+const fitFov = (aspect: number) => aspect >= REF_ASPECT || !(aspect > 0) ? 32 : (2 * Math.atan(Math.tan((16 * Math.PI) / 180) * REF_ASPECT / aspect) * 180) / Math.PI;
+
 function CameraRig() {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const aspect = size.height > 0 ? size.width / size.height : REF_ASPECT;
   const view = useUI((s) => s.view), cam = useUI((s) => s.cam), scene = useUI((s) => s.scene), lat = useUI((s) => !!s.data?.lat);
   useEffect(() => {
     if (view === 'tunnel') return;
@@ -273,8 +279,8 @@ function CameraRig() {
     else if (scene === 'free') { camera.position.set(0, 0.2, 9); camera.lookAt(0, 0, 0); }
     else if (cam === 'side') { camera.position.set(0, 0.05, 6.2); camera.lookAt(0, 0, 0); }
     else { camera.position.set(3.6, 1.25, 3.4); camera.lookAt(-0.3, 0, 0); }
-    (camera as THREE.PerspectiveCamera).fov = 32; camera.updateProjectionMatrix();
-  }, [view, cam, scene, camera, lat]);
+    (camera as THREE.PerspectiveCamera).fov = fitFov(aspect); camera.updateProjectionMatrix();
+  }, [view, cam, scene, camera, lat, aspect]);
   return view === 'tunnel' ? <OrbitControls target={[0, 0, 0]} minDistance={2.2} maxDistance={9} enableDamping={false} /> : null;
 }
 
