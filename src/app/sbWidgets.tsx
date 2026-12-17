@@ -20,7 +20,7 @@ export function SbForm({ sb, onChange }: { sb: SbState; onChange: (s: SbState) =
   const B = SB_BOUNDS;
   return (
     <div className="card sbform">
-      <div className="sbh" onClick={() => setOpen(!open)}><b>{t('Set-up')}</b> <span className="muted">{t(open ? '▾ hide' : '▸ show')}</span></div>
+      <div className="sbh" role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen(!open)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen(!open); } }}><b>{t('Set-up')}</b> <span className="muted">{t(open ? '▾ hide' : '▸ show')}</span></div>
       {open && <div className="sbgrid">
         <Num label="V (TAS)" v={sb.V} lo={B.V[0]} hi={B.V[1]} step={0.5} unit="m/s" on={(V) => set({ V })} />
         <Num label="altitude" v={sb.hFt} lo={B.hFt[0]} hi={B.hFt[1]} step={100} unit="ft" on={(hFt) => set({ hFt })} />
