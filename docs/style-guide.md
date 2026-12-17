@@ -7,11 +7,13 @@ CGI trailer. These rules apply to the app, the renders, the animations and the Y
 
 | Role | Colour | Notes |
 |---|---|---|
-| Background, panels | neutral greys `#0D0F12` … `#3A3F44` | dark control-room panels, mid-grey tunnel |
-| Text | `#E4E7EB` (primary), `#939BA5` (muted) | IBM Plex Sans / Plex Mono |
-| **Short period (SP)** | muted orange `#C8742B` (UI) / `#EB9234` (renders) | always with the label “SP”, a ○ marker or solid line |
-| **Phugoid (PH)** | muted teal `#2F8C8C` (UI) / `#3CB8AC` (renders) | always with the label “PH” or a distinct marker |
-| Control / closed loop | dark grey `#3A3F44`, × marker, dashed | never a third accent colour |
+| Background, panels | charcoal `#0F1216` (tunnel, stage), panels `rgba(16,19,24,.86–.95)` / `#14181F`, borders `rgba(255,255,255,.12)` | dark wind tunnel with a subtle wall and floor grid, dark translucent panels |
+| Text | `#E8EDF2` (primary), `#9AA5B1` (muted) | IBM Plex Sans / Plex Mono |
+| **Short period (SP)** | warm orange `#E08A3C` (UI) / `#EB9234` (renders) | always with the label “SP”, a ○ marker or solid line |
+| **Phugoid (PH)** | teal `#4ECDC4` (UI) / `#3CB8AC` (renders) | always with the label “PH” or a distinct marker |
+| Control / closed loop | light ink `#E8EDF2`, × marker, dashed | never a third accent colour |
+| Lateral modes | Dutch roll plum `#A98BC4`, roll / spiral steel blue `#7FA3C8` | lightened for contrast on the dark theme |
+| Aircraft | matte light grey `#CFD3D7` | no gloss, no reflections |
 | Smoke lines | thin white, slightly translucent | always labelled “schematic flow, not CFD” |
 
 Two accents only. **No** glow, bloom, lens flare, neon, gradient skies, HUD styling or motion blur.
@@ -27,8 +29,9 @@ Every accent is paired with a non-colour cue so screenshots read in greyscale.
 ## Orientation and theme
 
 - **The aircraft's nose points to the left** in every side view (decided; applies to the app, renders and animations).
-- The design previews use a dark control-room theme; the built app currently uses a light theme with the same two
-  accents (SP orange, PH teal). Screenshots and previews are always labelled as such in the README.
+- The built app uses the dark wind-tunnel theme (charcoal tunnel, white smoke lines, light-grey aircraft, dark
+  translucent panels) with the same accents (SP orange, PH teal). Comparison and reference traces are dim grey; the
+  live trace is bright.
 
 ## Camera and motion
 

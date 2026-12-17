@@ -248,3 +248,5 @@ Placing the GTM adapter code and the golden outputs under NOSA is a **conservati
 - `validation/gtm_ctl.py` — independent scipy reference; `tests/ctl.test.ts` compares.
 - Accent colours added (restrained): KF estimate muted olive `#6B7F3A`; SAS poles grey `#8a8f94` (×);
   LQR poles control dark `#3A3F44` (filled square); raw measurements `#b9bcbf`.
+  Dark theme (Dec 2026): KF estimate `#A3B865`, SAS poles `#9AA5B1`, LQR poles control ink `#E8EDF2`,
+  raw measurements `#56606B`.
