@@ -12,6 +12,7 @@ import { streamlines } from './flow';
 import { D2R } from '../core/units';
 import { latSample, DR as DRC } from '../app/latWidgets';
 import { visAngle, elevatorHighlight, advanceClock, VIS_LIMIT } from './visualMotion';
+import { multiAngleStep, angleIndex, ANGLE_CAMS } from '../app/multiAngle';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
 const SP = '#E08A3C', PH = '#4ECDC4';
@@ -68,6 +69,8 @@ function Aircraft({ deRef, tint, hlRef, onElevatorClick }: { deRef: React.Mutabl
 }
 
 function TunnelRoom() {
+  // the ceiling is hidden in the planform (top) view, which looks down from above it
+  const hideCeiling = useUI((s) => s.cam === 'top');
   const ticks = useMemo(() => {
     const t: [number, number, number][][] = [];
     for (let x = -4; x <= 4.001; x += 0.5) t.push([[x, -1.25, -1.5], [x, -1.15, -1.5]]);
@@ -77,7 +80,7 @@ function TunnelRoom() {
     <group>
       <mesh position={[0, -1.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#1b1f25" roughness={1} /></mesh>
       <mesh position={[0, 0, -1.5]}><planeGeometry args={[9, 2.5]} /><meshStandardMaterial color="#2c323a" roughness={1} /></mesh>
-      <mesh position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[9, 3]} /><meshBasicMaterial color="#20252c" side={THREE.DoubleSide} /></mesh>
+      {!hideCeiling && <mesh position={[0, 1.25, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[9, 3]} /><meshBasicMaterial color="#20252c" side={THREE.DoubleSide} /></mesh>}
       <gridHelper args={[9, 18, '#3c434c', '#2a3038']} position={[0, -1.249, 0]} />
       <lineSegments position={[0, 0, -1.499]} geometry={wallGrid}><lineBasicMaterial color="#363e48" /></lineSegments>
       {ticks.map((p, i) => <Line key={i} points={p} color="#5a636d" lineWidth={1} />)}
@@ -146,6 +149,13 @@ function Player() {
     if (s.playing && s.view === 'room') {
       const base = [0.25, 0.5, 1, 2, 5, 10, 20][s.rateIdx];
       const r = pb.autoRate ? base * (1 + 9 * Math.min(1, Math.max(0, (clock.t - 6) / 4))) : base;
+      if (s.multiAngle) {
+        // multi-angle replay: advance, and at the end of the 3 s segment hop to the next camera from t = 0
+        const m = multiAngleStep(clock.t + Math.min(dt, 0.05) * r, angleIndex(s.cam), T);
+        clock.t = m.t;
+        if (m.switched) useUI.getState().set({ cam: ANGLE_CAMS[m.idx], scene: 'tunnel', view: 'room' });
+        return;
+      }
       const nx = advanceClock(clock.t, Math.min(dt, 0.05), r, T, s.loop);
       clock.t = nx.t;
       if (nx.ended) useUI.getState().set({ playing: false });
@@ -337,8 +347,11 @@ function CameraRig() {
   useEffect(() => {
     if (view === 'tunnel') return;
     camera.up.set(0, 1, 0);
-    if (lat && cam === 'rear') { camera.position.set(3.9, 0.35, 0); camera.lookAt(0, 0, 0); }
-    else if (lat && cam === 'top') { camera.up.set(0, 0, -1); camera.position.set(0, 4.6, 0.001); camera.lookAt(0, 0, 0); }
+    // four engineering angles for every lesson (nose points to −X): 1 side, 2 front 3/4, 3 top, 4 rear 3/4
+    if (cam === 'rear' && lat) { camera.position.set(3.9, 0.35, 0); camera.lookAt(0, 0, 0); }
+    else if (cam === 'rear') { camera.position.set(4.3, 2.1, 3.9); camera.lookAt(0, 0, 0); }
+    else if (cam === 'top') { camera.up.set(0, 0, -1); camera.position.set(0, lat ? 4.6 : 6.4, 0.001); camera.lookAt(0, 0, 0); }
+    else if (cam === 'chase') { camera.position.set(-4.3, 1.9, 4.1); camera.lookAt(-0.1, 0, 0); }
     else if (scene === 'free') { camera.position.set(0, 0.2, 9); camera.lookAt(0, 0, 0); }
     else if (cam === 'side') { camera.position.set(0, 0.05, 6.2); camera.lookAt(0, 0, 0); }
     else { camera.position.set(3.6, 1.25, 3.4); camera.lookAt(-0.3, 0, 0); }

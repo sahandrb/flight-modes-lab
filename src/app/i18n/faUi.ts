@@ -2,6 +2,17 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+
+  // multi-angle replay and phone tabs
+  '360° 3s': 'چندزاویه ۳ث',
+  'multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)': `پخش چندزاویه: ۳ ثانیه از هر دوربین ۱ → ۲ → ۳ → ۴، به‌صورت تکراری (${m('A')})`,
+  'multi-angle 3 s replay': 'پخش چندزاویهٔ ۳ ثانیه‌ای',
+  'ANGLE {0}/4 · {1} (0–{2} s)': `زاویه ${m('{0}')} از ۴ · ${m('{1}')} (${m('۰ تا {2} ثانیه')})`,
+  'SIDE': 'نمای کنار', 'FRONT 3/4': 'نمای سه‌رخ جلو', 'TOP': 'نمای بالا', 'REAR 3/4': 'نمای سه‌رخ عقب',
+  'front 3/4 camera': 'دوربین سه‌رخ جلو', 'top camera': 'دوربین نمای بالا', 'rear 3/4 camera': 'دوربین سه‌رخ عقب',
+  'Front 3/4 (2)': `سه‌رخ جلو (${m('2')})`, 'Top (3)': `نمای بالا (${m('3')})`, 'Rear 3/4 (4)': `سه‌رخ عقب (${m('4')})`, 'Rear (4)': `نمای عقب (${m('4')})`,
+  'more controls': 'کنترل‌های بیشتر', 'playback': 'پخش', 'panels': 'پنل‌ها',
+  'plots': 'نمودارها', 'controls': 'کنترل‌ها', 'brief': 'خلاصهٔ درس',
   // teaching-video display options
   'motion': 'حرکت',
   'visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true': `بزرگ‌نمایی نمایشی حرکت ${m('×۱ / ×۳ / ×۵')} (${m('M')}) — فقط نمایش، اعداد واقعی می‌مانند`,
@@ -71,6 +82,9 @@ export const FA_UI: Record<string, string> = {
   'CAM 4 · REAR VIEW': 'دوربین ۴ · نمای پشت',
   'CAM 3 · TOP VIEW': 'دوربین ۳ · نمای بالا',
   'CAM 1 · SIDE': 'دوربین ۱ · نمای کنار',
+  'CAM 2 · FRONT 3/4': 'دوربین ۲ · نمای سه‌رخ جلو',
+  'CAM 3 · TOP': 'دوربین ۳ · نمای بالا',
+  'CAM 4 · REAR 3/4': 'دوربین ۴ · نمای سه‌رخ عقب',
   'CAM 2 · CHASE': 'دوربین ۲ · تعقیب',
   'FREE-FLIGHT VIEW (Earth frame)': 'نمای پرواز آزاد (دستگاه زمین)',
   'TUNNEL CAM 1 · SIDE': 'تونل، دوربین ۱ · نمای کنار',

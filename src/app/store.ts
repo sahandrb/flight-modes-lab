@@ -17,6 +17,8 @@ export interface UIState {
   ghostSP: boolean; ghostPH: boolean; smoke: boolean; axes: boolean; rec: boolean;
   playing: boolean; rateIdx: number;
   visGain: VisGain; trimGhost: boolean; loop: boolean; // teaching-video display options (visual only)
+  multiAngle: boolean; // multi-angle replay: 0–3 s from camera 1, then 2, 3, 4, … (teaching videos)
+  mTab: 'splane' | 'plots' | 'controls' | 'brief'; mMore: boolean; // phone layout: active bottom tab, expanded secondary controls
   data: StepData | null; computing: boolean;
   lang: 'en' | 'fa';
   set: (p: Partial<UIState>) => void;
@@ -24,7 +26,7 @@ export interface UIState {
 export const useUI = create<UIState>((set) => ({
   lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false, lqrS: null, sb: SB_DEFAULT,
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
-  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, trimGhost: true, loop: false, data: null, computing: false, lang: 'en',
+  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, trimGhost: true, loop: false, multiAngle: false, mTab: 'splane', mMore: false, data: null, computing: false, lang: 'en',
   set: (p) => set(p),
 }));
 

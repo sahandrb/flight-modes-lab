@@ -203,3 +203,76 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 
 /* phone: the visual-motion badge sits under the time / camera line so the two never overlap */
 .stage.mobile .visbadge{top:22px}
+
+/* multi-angle replay indicator */
+.anglebadge{position:absolute;left:12px;top:44px;font-size:17px;font-weight:600;color:#e8edf2;background:rgba(16,19,24,.9);border:1px solid rgba(255,255,255,.28);padding:2px 10px;border-radius:3px}
+.lang-fa .anglebadge{font-family:Vazirmatn,"Segoe UI",sans-serif}
+.dock button.ma{font-variant-numeric:tabular-nums}
+.dock button.ma.on,.mtransport button.on{background:#e8edf2;color:#0f1216;border-color:#e8edf2}
+
+/* ---- phone layout v2: compact header, compact read-out strip, 3-D in the middle, one transport row, tabbed bottom ---- */
+.viewport:has(.stage.mobile){height:100vh;height:100dvh}
+.stage.mobile{height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+.stage.mobile.mlesson .topbar{padding:3px 8px;flex-wrap:nowrap;gap:6px;min-height:34px}
+.stage.mobile.mlesson .tb-l{flex:1 1 auto;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.mobile.mlesson .tb-l b,.stage.mobile.mlesson .tb-byline,.stage.mobile.mlesson .model,.stage.mobile.mlesson .badge{display:none}
+.stage.mobile.mlesson .tb-r{flex:0 0 auto;flex-wrap:nowrap;gap:6px}
+.stage.mobile.mlesson .navbtn{min-height:30px;padding:2px 8px}
+.stage.mobile.mlesson .langbtn{min-height:30px}
+/* top: read-outs strip + trim cards, compact, scrolls if needed */
+.stage.mobile .mtop{flex:0 1 auto;max-height:24%;padding:5px 8px;gap:4px}
+.stage.mobile .mtop .readouts{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));font-size:12.5px;padding:4px 8px;gap:1px 8px}
+.stage.mobile .mtop .readouts.foldable{padding-top:4px}
+.stage.mobile .mtop .foldbtn{display:none}
+.stage.mobile .mtop .latTrim,.stage.mobile .mtop .ex1{font-size:12px}
+/* middle: 3-D, ~34 % of the screen */
+.stage.mobile .monitor,.stage.mobile .monitor.full{height:34vh;height:34dvh;min-height:150px}
+.stage.mobile .anglebadge{left:6px;top:40px;font-size:10px;padding:1px 6px}
+/* transport row */
+.stage.mobile .mtransport{flex:none;background:rgba(12,15,19,.97);border-bottom:1px solid var(--line)}
+.stage.mobile .mrow{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;flex-wrap:nowrap}
+.stage.mobile .mrow.msecondary{flex-wrap:wrap;border-top:1px solid var(--line);padding:4px 6px}
+.stage.mobile .mtransport button{font:inherit;font-size:13px;min-height:36px;min-width:34px;padding:2px 8px;background:#1b2028;border:1px solid var(--line2);border-radius:4px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.stage.mobile .mtransport button.play{font-size:16px;min-width:42px}
+.stage.mobile .mtransport button:focus-visible{outline:2px solid #7FA3C8;outline-offset:1px}
+.stage.mobile .mtransport .spd{display:flex;align-items:center;gap:2px}
+.stage.mobile .mtransport .rate{min-width:30px;font-size:12.5px}
+/* bottom: tabs */
+.stage.mobile .mbottom{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:0}
+.stage.mobile .mtabs{flex:none;display:flex;gap:4px;padding:5px 6px;border-bottom:1px solid var(--line);background:#0f1216}
+.stage.mobile .mtabs button{flex:1 1 0;min-width:0;font:inherit;font-size:13px;min-height:36px;padding:2px 4px;background:#1b2028;border:1px solid var(--line2);border-radius:4px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.mobile .mtabs button.on{background:#e8edf2;color:#0f1216;border-color:#e8edf2;font-weight:600}
+.stage.mobile .mtabs button:focus-visible{outline:2px solid #7FA3C8;outline-offset:1px}
+.stage.mobile .mtabbody{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 8px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.stage.mobile .mtabbody .right{display:flex;flex-direction:column;gap:6px}
+.stage.mobile .mcontrols,.stage.mobile .mbrief{display:flex;flex-direction:column;gap:6px}
+.stage.mobile .mcontrols>*,.stage.mobile .mbrief>*{position:relative !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;max-width:none !important;width:auto !important;min-width:0 !important;margin:0 !important;font-size:13px;box-sizing:border-box}
+.stage.mobile .mcontrols .card,.stage.mobile .mbrief .card{padding:6px 10px;overflow-x:auto}
+.stage.mobile .mbrief .steptext{display:block;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.stage.mobile .mbrief .takeaway{text-align:start}
+.stage.mobile .mcontrols .drawer{display:block}
+.stage.mobile .mcontrols svg,.stage.mobile .mbrief svg{max-width:100%;height:auto}
+.stage.mobile .mcontrols .katex-display,.stage.mobile .mbrief .katex-display{overflow-x:auto;overflow-y:hidden;margin:4px 0}
+.briefinline{font-size:13px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.briefinline h2{font-size:15px;margin:2px 0 4px}.briefinline h3{font-size:13.5px;margin:8px 0 2px;color:#c3ccd6}
+.briefinline p{margin:4px 0}.briefinline ul{margin:4px 0;padding-inline-start:1.3em}
+.briefinline.fa{font-family:Vazirmatn,"Segoe UI",sans-serif;line-height:1.85}
+.lang-fa .briefinline.prose{direction:rtl;text-align:right}
+/* phone s-plane tab: the s-plane panel takes whatever height is left, so the s-plane AND the eigenvector shape
+   fit in the tab without scrolling (the drawing keeps its aspect ratio and is centred) */
+.stage.mobile .mtabbody:has(> .right > .panel + .panel){display:flex;flex-direction:column;overflow-y:auto}
+.stage.mobile .mtabbody > .right:has(> .panel + .panel){flex:1 1 auto;min-height:0}
+.stage.mobile .mtabbody .right > .panel:first-child:has(> svg:not(.plot)){flex:1 1 auto;min-height:124px;display:flex;flex-direction:column}
+.stage.mobile .mtabbody .right > .panel:first-child > svg:not(.plot){flex:1 1 auto;min-height:0;display:block;width:auto;max-width:100%;height:0;margin-inline:auto}
+.stage.mobile .mtabbody .right > .panel + .panel{flex:none}
+@media (max-height: 780px){
+  .stage.mobile .monitor,.stage.mobile .monitor.full{height:27vh;height:27dvh;min-height:140px}
+  .stage.mobile .mtabbody{padding-top:4px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+}
+@media (max-height: 720px){
+  .stage.mobile .monitor,.stage.mobile .monitor.full{height:23vh;height:23dvh;min-height:140px}
+  .stage.mobile .mtabbody .right > .panel + .panel svg{max-height:64px;width:auto;max-width:100%}
+}
+/* phone: keep the scene captions from colliding — the lateral caption moves to the top-right corner */
+.stage.mobile .gimbal{display:none}
+.stage.mobile .debug{font-size:9px;padding:1px 5px;right:6px;bottom:4px}

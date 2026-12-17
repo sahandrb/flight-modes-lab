@@ -14,6 +14,31 @@ function Rich({ s }: { s: string }) {
   return <>{s.split('$').map((part, i) => i % 2 ? <span key={i} className="ltr" dir="ltr"><Tex src={part} /></span> : <span key={i}>{part}</span>)}</>;
 }
 
+/** Brief sections of a lesson, rendered inline (phone "Brief / Info" tab) instead of the modal panel. */
+export function BriefContent() {
+  const lang = useUI((s) => s.lang);
+  const lesson = useUI((s) => s.lesson);
+  const L = LESSONS[lesson];
+  const custom = BRIEFS[L.n]?.[lang];
+  const sections: BriefSection[] = custom?.sections ?? [
+    { h: t('What this lesson shows'), p: [t(L.promise)] },
+    { h: t('Steps'), ul: L.steps.map((st) => t(st.title) + (st.text ? ' — ' + t(st.text) : '')) },
+  ];
+  return (
+    <div className={'briefinline prose' + (lang === 'fa' ? ' fa' : '')}>
+      <h2>{t(L.title)}</h2>
+      {sections.map((sec, i) => (
+        <section key={i}>
+          <h3>{sec.h}</h3>
+          {sec.p?.map((p, j) => <p key={j}><Rich s={p} /></p>)}
+          {sec.eq?.map((e, j) => <div key={j} className="brief-eq" dir="ltr"><Tex src={e} block /></div>)}
+          {sec.ul && <ul>{sec.ul.map((u, j) => <li key={j}><Rich s={u} /></li>)}</ul>}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function BriefPanel() {
   const lang = useUI((s) => s.lang);
   const lesson = useUI((s) => s.lesson);

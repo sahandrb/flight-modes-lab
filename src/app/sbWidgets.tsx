@@ -54,7 +54,7 @@ export function SbStatus({ d }: { d: StepData }) {
   );
 }
 
-export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
+export function SbPanel({ d, w = 640, polesOnly = false, plotsOnly = false }: { d: StepData; w?: number; polesOnly?: boolean; plotsOnly?: boolean }) {
   const r = d.sandbox!;
   const [tab, setTab] = useState<'poles' | 'shapes'>('poles');
   const fs = useUI((s) => s.fullScale); void fs;
@@ -73,18 +73,19 @@ export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   const modes = [...r.lonModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.zeta, T: m.period })), ...r.latModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.im ? m.zeta : NaN, T: m.im ? m.period : NaN }))];
   return (
     <>
-      <div className="sbtabs"><button className={tab === 'poles' ? 'on' : ''} aria-pressed={tab === 'poles'} onClick={() => setTab('poles')}>{t('poles')}</button><button className={tab === 'shapes' ? 'on' : ''} aria-pressed={tab === 'shapes'} onClick={() => setTab('shapes')}>{t('mode shapes')}</button>
+      {!plotsOnly && <><div className="sbtabs"><button className={tab === 'poles' ? 'on' : ''} aria-pressed={tab === 'poles'} onClick={() => setTab('poles')}>{t('poles')}</button><button className={tab === 'shapes' ? 'on' : ''} aria-pressed={tab === 'shapes'} onClick={() => setTab('shapes')}>{t('mode shapes')}</button>
         <span className="muted small">{t('○ open loop')}{r.cl ? t(' · ■ closed loop') : ''}</span></div>
       {tab === 'poles' ? <CtlSPlane d={ctlData} h={250} olColors={colors} title={r.state.ctl === 'sas' ? 'SAS (lon) + open-loop lat' : 'LQR'} /> : <div className="sbshapes"><EigBars d={d} w={w} /><LatEigBars d={d} w={w} /></div>}
       <div className="panel sbmodes"><table><tbody><tr><th>{t('mode')}</th>{modes.map((m) => <th key={m.n}>{m.n}</th>)}</tr>
         <tr><th>λ [1/s]</th>{modes.map((m) => <td key={m.n}>{fmt(m.re, 3)}{m.im ? ` ± ${fmt(m.im, 2)}j` : ''}</td>)}</tr>
         <tr><th>ζ · T</th>{modes.map((m) => <td key={m.n}>{Number.isFinite(m.z) ? `${fmt(m.z, 3)} · ${fmt(m.T, 2)} s` : m.re > 0 ? `T₂ ${fmt(Math.log(2) / m.re, 1)} s` : `τ ${fmt(-1 / m.re, 2)} s`}</td>)}</tr></tbody></table></div>
-      <div className="panel">
+      </>}
+      {!polesOnly && <div className="panel">
         <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(d.lat!.label)}</span></div>
         <Plot series={s1} tMax={T} w={w} h={150} title={t('longitudinal')} unit="" sat={[{ t: tr.t, m: tr.satE, label: 'δe' }]} />
         <Plot series={s2} tMax={T} w={w} h={150} title={t('lateral-directional')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
         <Plot series={s3} tMax={T} w={w} h={150} title={t('slow states')} unit="" />
-      </div>
+      </div>}
     </>
   );
 }

@@ -8,7 +8,6 @@ import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInsp
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { NavMenu } from './NavMenu';
-import { BriefPanel } from './BriefPanel';
 import { useStageFolds } from './stageFolds';
 import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
@@ -17,6 +16,8 @@ import { SbForm, SbStatus, SbPanel } from './sbWidgets';
 import { t } from './i18n';
 import { useMobile } from './useMobile';
 import { nextVisGain } from '../scene/visualMotion';
+import { ANGLE_CAMS, angleSegment } from './multiAngle';
+import { BriefPanel, BriefContent } from './BriefPanel';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -74,24 +75,25 @@ function onKey(e: KeyboardEvent) {
     else if (k === 'Enter') go(s.lesson, 0);
     return;
   }
-  if (k === ' ') { e.preventDefault(); const pb = s.data?.playback; if (pb && clock.t >= pb.t[pb.t.length - 1]) clock.t = 0; set({ playing: !s.playing }); }
+  if (k === ' ') { e.preventDefault(); const pb = s.data?.playback; if (pb && clock.t >= pb.t[pb.t.length - 1]) clock.t = 0; set({ playing: !s.playing, ...(s.playing ? { multiAngle: false } : {}) }); }
   else if (k === 'ArrowRight') {
     const st = L.steps[s.step];
     if (st.title === 'CG aft' && s.cgIndex < CG_STEPS.length - 1) { set({ cgIndex: s.cgIndex + 1 }); recompute(); }
     else if (s.step < L.steps.length - 1) go(s.lesson, s.step + 1);
   } else if (k === 'ArrowLeft') { if (s.step > 0) go(s.lesson, s.step - 1); }
   else if (k === 'Home') go(s.lesson, 0);
-  else if (k === 'r' || k === 'R') { clock.t = 0; set({ playing: false }); }
+  else if (k === 'r' || k === 'R') { clock.t = 0; set({ playing: false, multiAngle: false }); }
   else if (k === 'l' || k === 'L') set({ menu: true, sources: false });
   else if (k === 'E' && e.shiftKey) set({ showACard: !s.showACard });
   else if (k === 'e') set({ showEq: !s.showEq });
   else if (k === 'v' || k === 'V') set({ view: s.view === 'room' ? 'tunnel' : 'room', playing: false });
   else if (k === 'Escape') set({ view: 'room', inspector: false, showACard: false, help: false });
-  else if (k === 't' || k === 'T') set({ scene: s.scene === 'tunnel' ? 'free' : 'tunnel' });
-  else if (k === '1') set({ cam: 'side', view: 'room' });
-  else if (k === '2') set({ cam: 'chase', view: 'room' });
-  else if (k === '3' && s.data?.lat) set({ cam: 'top', view: 'room' });
-  else if (k === '4' && s.data?.lat) set({ cam: 'rear', view: 'room' });
+  else if (k === 't' || k === 'T') set({ scene: s.scene === 'tunnel' ? 'free' : 'tunnel', multiAngle: false });
+  else if (k === '1') set({ cam: 'side', view: 'room', multiAngle: false });
+  else if (k === '2') set({ cam: 'chase', view: 'room', multiAngle: false });
+  else if (k === '3') set({ cam: 'top', view: 'room', multiAngle: false });
+  else if (k === '4') set({ cam: 'rear', view: 'room', multiAngle: false });
+  else if (k === 'a' || k === 'A') toggleMultiAngle();
   else if (k === 'c' || k === 'C') { set({ sas: !s.sas }); recompute(); }
   else if (k === 'g' || k === 'G') { if (s.lesson === 5) { clock.t = 0; set({ playing: true }); } }
   else if (k === 'd' || k === 'D') set({ drawer: !s.drawer });
@@ -130,30 +132,31 @@ function TopBar() {
 }
 
 /** Lesson cards, read-outs and step text. Drawn over the 3-D view on desktop; on a phone they move to the top section. */
-function Overlays() {
+function Overlays({ part = 'all' }: { part?: 'all' | 'top' | 'controls' | 'brief' }) {
   const s = useUI();
   const d = s.data; if (!d) return null;
   const st = LESSONS[s.lesson].steps[s.step];
+  const top = part === 'all' || part === 'top', ctl = part === 'all' || part === 'controls', brief = part === 'all' || part === 'brief';
   return (<>
-      {d.sandbox && !d.sandbox.ok ? null : d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
-      {d.lat && !d.sandbox && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
-      {d.lat?.showExample1 && <Example1Card d={d} />}
-      {d.ctl && <LqrCard d={d} onChange={(v) => { useUI.getState().set({ lqrS: v }); recompute(); }} />}
-      {d.sandbox && <SbForm sb={s.sb} onChange={(sb) => { useUI.getState().set({ sb }); recompute(); }} />}
-      {d.sandbox && <SbStatus d={d} />}
-      {d.kf && (d.kf.view === 'sensors' || d.kf.view === 'filter') && <KfCard />}
-      {(st.predict) && <div className="card predict prose"><b>{t('Predict:')}</b> {t(st.predict)}</div>}
-      {st.answer && <div className="card answer prose"><b>{t('Answer:')}</b> {t(st.answer)}</div>}
-      {st.takeaway && <div className="card takeaway prose">{t(st.takeaway)}</div>}
-      {d.trimCompare && <div className="card trimcmp">
+      {top && (d.sandbox && !d.sandbox.ok ? null : d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />)}
+      {(part === 'all' || part === 'controls') && d.lat && !d.sandbox && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
+      {(part === 'all' || part === 'controls') && d.lat?.showExample1 && <Example1Card d={d} />}
+      {ctl && d.ctl && <LqrCard d={d} onChange={(v) => { useUI.getState().set({ lqrS: v }); recompute(); }} />}
+      {ctl && d.sandbox && <SbForm sb={s.sb} onChange={(sb) => { useUI.getState().set({ sb }); recompute(); }} />}
+      {ctl && d.sandbox && <SbStatus d={d} />}
+      {ctl && d.kf && (d.kf.view === 'sensors' || d.kf.view === 'filter') && <KfCard />}
+      {brief && (st.predict) && <div className="card predict prose"><b>{t('Predict:')}</b> {t(st.predict)}</div>}
+      {brief && st.answer && <div className="card answer prose"><b>{t('Answer:')}</b> {t(st.answer)}</div>}
+      {brief && st.takeaway && <div className="card takeaway prose">{t(st.takeaway)}</div>}
+      {(part === 'all' || part === 'controls') && d.trimCompare && <div className="card trimcmp">
         <table><thead><tr><th></th><th>V [m/s]</th><th>α [deg]</th><th>δe [deg]</th><th>{t('throttle [%]')}</th></tr></thead><tbody>
           {[d.trimCompare, d.point].map((p, i) => <tr key={i}><th>{i ? '0.9 V₀' : 'V₀'}</th><td>{p.trim.V.toFixed(2)}</td><td>{p.trim.alphaDeg.toFixed(1)}</td><td>{p.trim.de.toFixed(1)}</td><td>{p.trim.thr.toFixed(1)}</td></tr>)}
         </tbody></table></div>}
-      {s.showEq && <EquationCard />}
-      {s.showACard && <ACard d={d} />}
-      {s.inspector && <ElevatorInspector d={d} />}
-      {d.showController && <ControllerDiagram d={d} />}
-      <div className="steptext prose"><b>{t(st.title)}.</b> {t(st.text)}</div>
+      {brief && s.showEq && <EquationCard />}
+      {brief && s.showACard && <ACard d={d} />}
+      {brief && s.inspector && <ElevatorInspector d={d} />}
+      {brief && d.showController && <ControllerDiagram d={d} />}
+      {brief && <div className="steptext prose"><b>{t(st.title)}.</b> {t(st.text)}</div>}
   </>);
 }
 
@@ -161,7 +164,7 @@ function Overlays() {
 function MobileTop() {
   useTick(15);
   const foldRef = useStageFolds();
-  return <div ref={foldRef} className="mtop"><Overlays /></div>;
+  return <div ref={foldRef} className="mtop"><Overlays part="top" /></div>;
 }
 
 function Monitor() {
@@ -173,7 +176,7 @@ function Monitor() {
   return (
     <div ref={foldRef} className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
       <SceneCanvas />
-      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : d.lat ? ({ rear: 'CAM 4 · REAR VIEW', top: 'CAM 3 · TOP VIEW', side: 'CAM 1 · SIDE', chase: 'CAM 2 · CHASE' } as const)[s.cam] : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE')}</div>
+      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : (s.scene === 'free' && !d.lat && s.cam === 'side' && !s.multiAngle) ? 'FREE-FLIGHT VIEW (Earth frame)' : ({ side: 'CAM 1 · SIDE', chase: 'CAM 2 · FRONT 3/4', top: 'CAM 3 · TOP', rear: d.lat ? 'CAM 4 · REAR VIEW' : 'CAM 4 · REAR 3/4' } as const)[s.cam])}</div>
       {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl prose">{t('schematic flow, not CFD')} <span className="muted">{t('(potential-flow surrogate, lift deflection ×3)')}</span></div>}
       {d.lat && <div className="gimbal prose">{t('free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale')}</div>}
       {!d.lat && s.scene === 'tunnel' && <div className="gimbal prose">{t('pitch gimbal at CG ({0} % MAC) · freestream horizontal', d.point.cond.cgPctMac.toFixed(2))}</div>}
@@ -181,20 +184,32 @@ function Monitor() {
       {s.visGain > 1
         ? <div className="visbadge prose" role="note">{t('visual motion ×{0} — numbers are true', s.lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹'[s.visGain] : s.visGain)}</div>
         : <div className="visbadge one prose" role="note">{t('1:1 true scale')}</div>}
+      {s.multiAngle && (() => { const i = ANGLE_CAMS.indexOf(s.cam); const seg = angleSegment(d.playback.t[d.playback.t.length - 1]); const fa = s.lang === 'fa'; const n = (v: number) => fa ? String(v).replace(/\d/g, (c) => ANGLE_FA[+c]) : String(v); return <div className="anglebadge prose" role="status">{t('ANGLE {0}/4 · {1} (0–{2} s)', n(i + 1), t(ANGLE_NAMES[Math.max(0, i)]), n(seg))}</div>; })()}
       {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">{t('computing (engine)…')}</div>}
     </div>
   );
 }
 
+/** Multi-angle replay: ON starts from t = 0 on camera 1 and cycles 1 → 2 → 3 → 4 → 1 every 3 s; OFF stops it. */
+function toggleMultiAngle() {
+  const s = useUI.getState();
+  if (s.multiAngle) { s.set({ multiAngle: false, playing: false }); return; }
+  clock.t = 0;
+  s.set({ multiAngle: true, playing: true, cam: 'side', scene: 'tunnel', view: 'room' });
+}
+
+const ANGLE_NAMES = ['SIDE', 'FRONT 3/4', 'TOP', 'REAR 3/4'] as const;
+const ANGLE_FA = ['۰', '۱', '۲', '۳', '۴'];
+
 function Dock() {
   const s = useUI();
   const b = (label: string, key: string, title: string) => <button title={t(title)} aria-label={/^[0-9\p{S}\p{P}⏮⏭⏸▶⟲−+]+$/u.test(label) ? t(title) : undefined} onClick={() => onKey(new KeyboardEvent('keydown', { key }))}>{t(label)}</button>;
   return (
     <div className="dock">
-      {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
+      {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}<button className={"ma" + (s.multiAngle ? " on" : "")} aria-pressed={s.multiAngle} title={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} aria-label={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} onClick={toggleMultiAngle}>{t('360° 3s')}</button>{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
       {b('−', '[', 'slower ([)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', ']', 'faster (])')}
-      {b('1', '1', 'side camera')}{b('2', '2', 'chase camera')}{s.data?.lat && <>{b('3', '3', 'top view')}{b('4', '4', 'rear view')}</>}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
+      {b('1', '1', 'side camera')}{b('2', '2', 'front 3/4 camera')}{b('3', '3', 'top camera')}{b('4', '4', s.data?.lat ? 'rear view' : 'rear 3/4 camera')}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
       {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b('?', '?', 'shortcuts')}
       <span className="docksep" aria-hidden="true" />
       <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>{t('motion')} ×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
@@ -204,8 +219,8 @@ function Dock() {
   );
 }
 
-function Drawer() {
-  const s = useUI(); if (!s.drawer) return null;
+function Drawer({ force = false }: { force?: boolean }) {
+  const s = useUI(); if (!s.drawer && !force) return null;
   const tabs = ['Scenario', 'Controller', 'Disturbance', 'Camera', 'Display'];
   const d = s.data;
   return (
@@ -216,7 +231,7 @@ function Drawer() {
           <label> {t('CG step:')} <input type="range" min={0} max={CG_STEPS.length - 1} value={s.cgIndex} onChange={(e) => { s.set({ cgIndex: +e.target.value }); recompute(); }} /> {CG_STEPS[s.cgIndex]} {t('% MAC (used in lesson 2, step 4)')}</label></div>}
         {s.drawerTab === 'Controller' && d && <div className="prose">{t('SAS {0} (C). Target ζ_SP = 0.7, ωn_SP = open-loop value, phugoid kept.', s.sas ? 'ON' : 'OFF')} {d.sasDesign ? <span dir="ltr">K = [{d.sasDesign.K.map((k) => k.toPrecision(3)).join(', ')}]</span> : t('K shown in lessons 5–6.')} {t('K_r = 0 (r = 0 in the MVP).')}</div>}
         {s.drawerTab === 'Disturbance' && <div className="prose">{t('1 − cos vertical gust, W_g = 1.0 m/s up, L_g = 20 m (lesson 6; G replays it). Enters only through the air-relative velocity.')}</div>}
-        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side' })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase' })}>{t('Chase (2)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room' })}>{t('enter tunnel (V)')}</button></div>}
+        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side', multiAngle: false })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase', multiAngle: false })}>{t('Front 3/4 (2)')}</button> <button onClick={() => s.set({ cam: 'top', multiAngle: false })}>{t('Top (3)')}</button> <button onClick={() => s.set({ cam: 'rear', multiAngle: false })}>{t(s.data?.lat ? 'Rear (4)' : 'Rear 3/4 (4)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room' })}>{t('enter tunnel (V)')}</button></div>}
         {s.drawerTab === 'Display' && <div>
           {(['smoke', 'axes', 'fullScale', 'ghostSP', 'ghostPH', 'rec'] as const).map((k) => <label key={k} className="chk"><input type="checkbox" checked={s[k]} onChange={() => s.set({ [k]: !s[k] } as any)} /> {t(({ smoke: 'smoke lines', axes: 'body axes + α arc', fullScale: 'full-scale time (S)', ghostSP: 'SP ghost (Z)', ghostPH: 'PH ghost (X)', rec: 'recording mode' } as any)[k])}</label>)}
           <button onClick={() => s.set({ sources: true })}>{t('Model & Sources')}</button></div>}
@@ -238,13 +253,72 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['N', 'trim ghost on/off'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
+  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['N', 'trim ghost on/off'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
   return <div className="card help prose"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 
-function RightPanels() {
+
+/** Phone layout: one transport row directly under the 3-D view. Primary controls stay visible; "⋯" reveals the rest. */
+function MobileTransport() {
+  const s = useUI();
+  const key = (k: string) => onKey(new KeyboardEvent('keydown', { key: k }));
+  const lat = !!s.data?.lat;
+  return (
+    <div className="mtransport">
+      <div className="mrow" role="toolbar" aria-label={t('playback')}>
+        <button className="step" title={t('previous step (←)')} aria-label={t('previous step (←)')} onClick={() => key('ArrowLeft')}>⏮</button>
+        <button className="play" title={t('play / pause (Space)')} aria-label={t('play / pause (Space)')} onClick={() => key(' ')}>{s.playing && !s.multiAngle ? '⏸' : '▶'}</button>
+        <button className={'ma' + (s.multiAngle ? ' on' : '')} aria-pressed={s.multiAngle} title={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} aria-label={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} onClick={toggleMultiAngle}>{t('360° 3s')}</button>
+        <button title={t('reset step (R)')} aria-label={t('reset step (R)')} onClick={() => key('r')}>⟲</button>
+        <span className="spd"><button title={t('slower ([)')} aria-label={t('slower ([)')} onClick={() => key('[')}>−</button><span className="rate">×{RATES[s.rateIdx]}</span><button title={t('faster (])')} aria-label={t('faster (])')} onClick={() => key(']')}>+</button></span>
+        <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
+        <button className={'more' + (s.mMore ? ' on' : '')} aria-expanded={s.mMore} title={t('more controls')} aria-label={t('more controls')} onClick={() => s.set({ mMore: !s.mMore })}>⋯</button>
+      </div>
+      {s.mMore && <div className="mrow msecondary" role="toolbar" aria-label={t('more controls')}>
+        <button className="step" title={t('next step (→)')} aria-label={t('next step (→)')} onClick={() => key('ArrowRight')}>⏭</button>
+        {(['1', '2', '3', '4'] as const).map((k) => <button key={k} className={ANGLE_CAMS[+k - 1] === s.cam && !s.multiAngle ? 'on' : ''} aria-pressed={ANGLE_CAMS[+k - 1] === s.cam} title={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} aria-label={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} onClick={() => key(k)}>{k}</button>)}
+        <button onClick={() => key('v')}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button>
+        {!lat && <button onClick={() => key('t')}>{t(s.scene === 'tunnel' ? 'free-flight' : 'tunnel')}</button>}
+        <button className={s.sas ? 'on' : ''} aria-pressed={s.sas} onClick={() => key('c')}>{t(s.sas ? 'SAS on' : 'SAS off')}</button>
+        <button className={s.trimGhost ? 'on' : ''} aria-pressed={s.trimGhost} onClick={() => s.set({ trimGhost: !s.trimGhost })}>{t('trim ghost')}</button>
+        <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
+        <button title={t('shortcuts')} aria-label={t('shortcuts')} onClick={() => key('?')}>?</button>
+      </div>}
+    </div>
+  );
+}
+
+const M_TABS = [['splane', 's-plane'], ['plots', 'plots'], ['controls', 'controls'], ['brief', 'brief']] as const;
+
+/** Phone layout, bottom section: tab bar + one scrollable tab body that uses the whole width and height. */
+function MobileBottom() {
+  const s = useUI();
+  const d = s.data; if (!d) return null;
+  const tab = s.mTab;
+  const hasS = !d.kf;
+  const tabs = M_TABS.filter(([id]) => hasS || id !== 'splane');
+  const active = !hasS && tab === 'splane' ? 'plots' : tab;
+  return (
+    <div className="mbottom">
+      <div className="mtabs" role="tablist" aria-label={t('panels')}>
+        {tabs.map(([id, label]) => <button key={id} role="tab" id={'mtab-' + id} aria-selected={active === id} aria-controls="mtabpanel" className={active === id ? 'on' : ''} onClick={() => s.set({ mTab: id })}>{t(label)}</button>)}
+      </div>
+      <div className="mtabbody" role="tabpanel" id="mtabpanel" aria-labelledby={'mtab-' + active}>
+        {active === 'splane' && <RightPanels part="splane" />}
+        {active === 'plots' && <RightPanels part="plots" />}
+        {active === 'controls' && <div className="mcontrols"><Overlays part="controls" /><Drawer force /></div>}
+        {active === 'brief' && <div className="mbrief"><Overlays part="brief" /><BriefContent /></div>}
+      </div>
+    </div>
+  );
+}
+
+function RightPanels({ part = 'all' }: { part?: 'all' | 'splane' | 'plots' }) {
   const s = useUI(); if (!s.data) return null;
-  return <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data!.sandbox ? <SbPanel d={s.data} /> : s.data!.kf ? <KfPanel d={s.data} /> : s.data!.ctl ? <><CtlSPlane d={s.data} />{s.data!.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data!.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>;
+  const d = s.data!;
+  const sp = d.sandbox ? null : d.kf ? null : d.ctl ? <CtlSPlane d={d} /> : d.lat ? <><LatSPlane d={d} /><LatEigBars d={d} /></> : <><SPlane d={d} /><EigBars d={d} /></>;
+  const pl = d.sandbox ? <SbPanel d={d} /> : d.kf ? <KfPanel d={d} /> : d.lat ? <LatPlots d={d} /> : <TimePlots d={d} />;
+  return <div className={`right ${s.focus ? 'focus' : ''}`}>{part === 'all' ? <>{sp}{pl}</> : part === 'splane' ? (d.sandbox ? <SbPanel d={d} polesOnly /> : sp) : (d.sandbox ? <SbPanel d={d} plotsOnly /> : pl)}</div>;
 }
 
 export function App() {
@@ -274,11 +348,11 @@ export function App() {
         {lessonOn && mobile && <MobileTop />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {mobile ? <div className="mbottom"><Dock /><Drawer /><RightPanels /></div> : <>{s.view === 'room' && <RightPanels />}<Drawer /><Dock /></>}
+          {mobile ? <><MobileTransport /><MobileBottom /></> : <>{s.view === 'room' && <RightPanels />}<Drawer /><Dock /></>}
           {s.help && <Help />}
         </>}
       </div>
-      {ready && !s.sources && !s.menu && s.data && <BriefPanel key={s.lesson} />}
+      {ready && !s.sources && !s.menu && s.data && !mobile && <BriefPanel key={s.lesson} />}
     </div>
   );
 }
