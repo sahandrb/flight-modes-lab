@@ -15,6 +15,7 @@ import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
 import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
 import { SbForm, SbStatus, SbPanel } from './sbWidgets';
 import { t } from './i18n';
+import { useMobile } from './useMobile';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -124,19 +125,12 @@ function TopBar() {
   );
 }
 
-function Monitor() {
-  const s = useUI(); useTick(15);
-  const foldRef = useStageFolds();
+/** Lesson cards, read-outs and step text. Drawn over the 3-D view on desktop; on a phone they move to the top section. */
+function Overlays() {
+  const s = useUI();
   const d = s.data; if (!d) return null;
   const st = LESSONS[s.lesson].steps[s.step];
-  const mm = Math.floor(clock.t / 60), ss = (clock.t % 60).toFixed(2).padStart(5, '0');
-  return (
-    <div ref={foldRef} className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
-      <SceneCanvas />
-      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : d.lat ? ({ rear: 'CAM 4 · REAR VIEW', top: 'CAM 3 · TOP VIEW', side: 'CAM 1 · SIDE', chase: 'CAM 2 · CHASE' } as const)[s.cam] : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE')}</div>
-      {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl prose">{t('schematic flow, not CFD')} <span className="muted">{t('(potential-flow surrogate, lift deflection ×3)')}</span></div>}
-      {d.lat && <div className="gimbal prose">{t('free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale')}</div>}
-      {!d.lat && s.scene === 'tunnel' && <div className="gimbal prose">{t('pitch gimbal at CG ({0} % MAC) · freestream horizontal', d.point.cond.cgPctMac.toFixed(2))}</div>}
+  return (<>
       {d.sandbox && !d.sandbox.ok ? null : d.lat ? <LatReadouts d={d} /> : <Readouts d={d} />}
       {d.lat && !d.sandbox && d.lat.label === 'trim (static)' && <LatTrimCard d={d} />}
       {d.lat?.showExample1 && <Example1Card d={d} />}
@@ -156,6 +150,30 @@ function Monitor() {
       {s.inspector && <ElevatorInspector d={d} />}
       {d.showController && <ControllerDiagram d={d} />}
       <div className="steptext prose"><b>{t(st.title)}.</b> {t(st.text)}</div>
+  </>);
+}
+
+/** Phone layout, top section: the lesson cards and read-outs, scrollable, never over the aircraft. */
+function MobileTop() {
+  useTick(15);
+  const foldRef = useStageFolds();
+  return <div ref={foldRef} className="mtop"><Overlays /></div>;
+}
+
+function Monitor() {
+  const s = useUI(); useTick(15);
+  const mobile = useMobile();
+  const foldRef = useStageFolds();
+  const d = s.data; if (!d) return null;
+  const mm = Math.floor(clock.t / 60), ss = (clock.t % 60).toFixed(2).padStart(5, '0');
+  return (
+    <div ref={foldRef} className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
+      <SceneCanvas />
+      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : d.lat ? ({ rear: 'CAM 4 · REAR VIEW', top: 'CAM 3 · TOP VIEW', side: 'CAM 1 · SIDE', chase: 'CAM 2 · CHASE' } as const)[s.cam] : s.scene === 'free' ? 'FREE-FLIGHT VIEW (Earth frame)' : s.cam === 'side' ? 'TUNNEL CAM 1 · SIDE' : 'TUNNEL CAM 2 · CHASE')}</div>
+      {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl prose">{t('schematic flow, not CFD')} <span className="muted">{t('(potential-flow surrogate, lift deflection ×3)')}</span></div>}
+      {d.lat && <div className="gimbal prose">{t('free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale')}</div>}
+      {!d.lat && s.scene === 'tunnel' && <div className="gimbal prose">{t('pitch gimbal at CG ({0} % MAC) · freestream horizontal', d.point.cond.cgPctMac.toFixed(2))}</div>}
+      {!mobile && <Overlays />}
       {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">{t('computing (engine)…')}</div>}
     </div>
@@ -213,6 +231,11 @@ function Help() {
   return <div className="card help prose"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 
+function RightPanels() {
+  const s = useUI(); if (!s.data) return null;
+  return <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data!.sandbox ? <SbPanel d={s.data} /> : s.data!.kf ? <KfPanel d={s.data} /> : s.data!.ctl ? <><CtlSPlane d={s.data} />{s.data!.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data!.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>;
+}
+
 export function App() {
   const scale = useStageScale();
   const s = useUI();
@@ -228,18 +251,19 @@ export function App() {
   // keep the document language in sync so screen readers and hyphenation follow the English / Persian switch
   useEffect(() => { document.documentElement.lang = s.lang; }, [s.lang]);
   void params;
+  const mobile = useMobile();
+  const lessonOn = ready && !s.sources && !s.menu && !!s.data;
   return (
     <div className="viewport">
-      <div className={`stage lang-${s.lang}`} style={{ transform: `scale(${scale})` }}>
+      <div className={`stage lang-${s.lang}${mobile ? ' mobile' : ''}${mobile && lessonOn ? ' mlesson' : ''}`} style={mobile ? undefined : { transform: `scale(${scale})` }}>
         <TopBar />
         {!ready && <div className="computing">{t('loading NASA tables…')}</div>}
         {ready && s.sources && <Sources onClose={() => s.set({ sources: false, menu: !s.data })} />}
         {ready && !s.sources && s.menu && <Menu />}
+        {lessonOn && mobile && <MobileTop />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {s.view === 'room' && <div className={`right ${s.focus ? 'focus' : ''}`}>{s.data.sandbox ? <SbPanel d={s.data} /> : s.data.kf ? <KfPanel d={s.data} /> : s.data.ctl ? <><CtlSPlane d={s.data} />{s.data.lat ? <LatPlots d={s.data} /> : <TimePlots d={s.data} />}</> : s.data.lat ? <><LatSPlane d={s.data} /><LatEigBars d={s.data} /><LatPlots d={s.data} /></> : <><SPlane d={s.data} /><EigBars d={s.data} /><TimePlots d={s.data} /></>}</div>}
-          <Drawer />
-          <Dock />
+          {mobile ? <div className="mbottom"><Dock /><Drawer /><RightPanels /></div> : <>{s.view === 'room' && <RightPanels />}<Drawer /><Dock /></>}
           {s.help && <Help />}
         </>}
       </div>

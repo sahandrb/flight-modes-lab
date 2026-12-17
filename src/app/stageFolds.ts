@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isMobileWidth } from './useMobile';
 
 /**
  * Gives every text panel inside the 3-D stage a small minimise/expand toggle.
@@ -15,7 +16,8 @@ const KEY = 'fml.fold.';
 function stored(kind: string): boolean | null {
   try { const v = localStorage.getItem(KEY + kind); return v === null ? null : v === '1'; } catch { return null; }
 }
-function narrow() { return window.innerWidth < 1000; }
+// phones in the stacked layout (≤ 768 px) show the cards open in their own top section, so only the scaled stage folds them
+function narrow() { return window.innerWidth < 1000 && !isMobileWidth(); }
 
 function decorate(root: HTMLElement) {
   for (const [cls, kind] of KINDS) {

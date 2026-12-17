@@ -114,3 +114,77 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 /* dark theme: SVG text without its own fill follows the ink colour */
 .stage svg text:not([fill]),.brief svg text:not([fill]){fill:var(--ink)}
 .stage input,.stage select{color:var(--ink)}
+
+/* ---- phone layout (≤ 768 px wide): stacked instead of the scaled 1920 × 1080 stage.
+   Top: header + lesson cards and read-outs (scrolls). Middle: the 3-D tunnel, nothing drawn over the aircraft.
+   Bottom: playback dock, drawer and the plot panels (scrolls). ---- */
+.stage.mobile{width:100vw;height:100vh;height:100dvh;font-size:14px;display:flex;flex-direction:column;overflow:hidden;transform:none}
+.stage.mobile .topbar{position:relative;flex:none;height:auto;min-height:0;padding:6px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 8px;row-gap:4px}
+.stage.mobile .tb-l{flex:1 1 100%;line-height:1.35;min-width:0}
+.stage.mobile .tb-r{flex:1 1 100%;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.stage.mobile .tb-byline{font-size:12px;margin-inline-start:8px;padding-inline-start:8px}
+.stage.mobile .model{font-size:12px;font-weight:600;color:var(--mute);order:3;flex:1 1 auto;text-align:end}
+.stage.mobile .badge{font-size:12px;padding:1px 6px}
+.stage.mobile .navbtn{font-size:13px;padding:4px 10px;min-height:32px}
+.stage.mobile .navlist{min-width:0;width:min(92vw,420px);max-height:70vh;overflow-y:auto}
+.lang-fa.mobile .navlist{left:auto;right:0}
+.stage.mobile .navlist button{font-size:14px;padding:9px 12px;white-space:normal}
+.stage.mobile .langbtn{font-size:14px;margin-left:0;min-height:32px;min-width:40px}
+/* top section */
+.stage.mobile .mtop{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.stage.mobile .mtop>*{position:relative !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;max-width:none !important;width:auto !important;min-width:0 !important;margin:0 !important;font-size:13px;box-sizing:border-box;flex:none}
+.stage.mobile .mtop .card{padding:6px 10px;overflow-x:auto}
+.stage.mobile .mtop .takeaway{text-align:start;font-size:14px}
+.stage.mobile .mtop .steptext{display:block;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.stage.mobile .mtop .readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:2px 10px;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:4px}
+.stage.mobile .mtop .readouts.folded{display:block}
+.stage.mobile .mtop table{font-size:12px}
+.stage.mobile .mtop .katex{font-size:1em}.stage.mobile .mtop .katex-display{overflow-x:auto;overflow-y:hidden;margin:4px 0}
+.stage.mobile .mtop svg{max-width:100%;height:auto}
+.stage.mobile .mtop .small,.stage.mobile .mtop .kfc .small,.stage.mobile .mtop .lqr .small{font-size:12px}
+.stage.mobile .mtop .sliders label{grid-template-columns:40px 1fr 46px}
+.stage.mobile .mtop .sbgrid label{grid-template-columns:86px 1fr 56px}
+.stage.mobile .mtop .sbgrid input[type=number],.stage.mobile .mtop .sbgrid select{font-size:14px;min-height:28px}
+.stage.mobile .foldbtn{width:30px;height:28px}
+/* middle: the tunnel */
+.stage.mobile .monitor,.stage.mobile .monitor.full{position:relative;left:auto;top:auto;flex:none;width:100%;height:clamp(220px,38vh,420px);border:0;border-radius:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stage.mobile .tc{font-size:10px;top:4px;right:6px;padding:1px 6px}
+.stage.mobile .smokelbl{font-size:10px;left:6px;bottom:24px;padding:1px 6px}
+.stage.mobile .gimbal{font-size:10px;left:6px;bottom:4px;padding:1px 6px}
+.stage.mobile .debug{font-size:9px;right:6px;bottom:4px;padding:1px 6px}
+.stage.mobile .computing{font-size:13px}
+/* bottom section */
+.stage.mobile .mbottom{flex:1.25 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:0 8px 10px;-webkit-overflow-scrolling:touch}
+.stage.mobile .dock{position:sticky;top:0;left:auto;bottom:auto;transform:none;z-index:6;height:auto;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;margin:0 -8px;border-radius:0;border-width:0 0 1px 0;background:rgba(12,15,19,.97)}
+.stage.mobile .dock button{font-size:13px;min-height:34px;min-width:34px;padding:2px 8px}
+.stage.mobile .rate{min-width:36px;font-size:13px}
+.stage.mobile .drawer{position:relative;left:auto;right:auto;bottom:auto;height:auto;font-size:13px;padding:6px 10px;z-index:auto}
+.stage.mobile .drawer .tabs{flex-wrap:wrap}.stage.mobile .drawer button{font-size:13px;min-height:32px}
+.stage.mobile .drawer input[type=range]{max-width:100%}
+.stage.mobile .right{position:relative;left:auto;top:auto;width:auto;height:auto;gap:6px}
+.stage.mobile .panel{padding:4px 6px;overflow:hidden}
+.stage.mobile .panel-h{font-size:13px}
+.stage.mobile .right svg{display:block;max-width:100%;height:auto}
+.stage.mobile .right .eigrow svg{flex:1 1 0;min-width:0}
+.stage.mobile .right .small,.stage.mobile .right .muted.small{font-size:11px}
+.stage.mobile .tip{font-size:12px;left:4px;right:4px;top:26px}
+.stage.mobile .sbtabs button{font-size:13px;min-height:30px}
+.stage.mobile .sbmodes table{font-size:11px}
+.stage.mobile .sbshapes{max-height:none}
+.stage.mobile .help{position:fixed !important;left:4vw !important;right:4vw;top:12vh !important;transform:none !important;max-height:72vh;overflow-y:auto;font-size:13px;z-index:45}
+/* menu and sources scroll as pages on a phone */
+.stage.mobile .menu{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:0;overflow-y:auto;padding:14px 12px 20px}
+.stage.mobile .menu h1{font-size:28px}.stage.mobile .sub{font-size:15px;margin-bottom:14px}
+.stage.mobile .tiles{grid-template-columns:1fr;gap:8px}
+.stage.mobile .tile{padding:10px 12px;gap:12px;font-size:14px}.stage.mobile .tile .n{font-size:26px;min-width:32px}
+.stage.mobile .menufoot{position:relative;left:auto;right:auto;bottom:auto;margin-top:14px;font-size:12px}
+.stage.mobile .sources{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:0;padding:8px 12px;font-size:14px;overflow:auto}
+.stage.mobile .sources table{font-size:12px;display:block;overflow-x:auto}
+.stage.mobile .sources .katex-display{overflow-x:auto;overflow-y:hidden}
+.stage.mobile .debug{bottom:40px;left:6px;right:auto}
+.stage.mobile .smokelbl,.stage.mobile .gimbal,.stage.mobile .tc{max-width:calc(100% - 12px);box-sizing:border-box;white-space:normal}
+.stage.mobile .lbl3d{font-size:11px}.stage.mobile .lbl3d.small{font-size:10px}
+.stage.mobile .mbottom{padding-bottom:58px}
+@media (max-width:768px){.briefbtn{right:10px;bottom:10px;font-size:13px;padding:6px 12px}}
+.stage.mobile .dock{gap:3px;padding:5px 4px}
+.stage.mobile .dock button{font-size:12.5px;min-height:34px;min-width:32px;padding:2px 7px}
