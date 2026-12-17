@@ -2,15 +2,20 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, OrbitControls, Line, Html } from '@react-three/drei';
+import { Line2 as Line2Class } from 'three/examples/jsm/lines/Line2.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import * as THREE from 'three';
 import { useUI, clock } from '../app/store';
 import { sampleAt } from '../app/playback';
 import { streamlines } from './flow';
 import { D2R } from '../core/units';
 import { latSample, DR as DRC } from '../app/latWidgets';
+import { visAngle, elevatorHighlight, advanceClock, VIS_LIMIT } from './visualMotion';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gtm_t2.glb`;
 const SP = '#E08A3C', PH = '#4ECDC4';
+const TRIM_GHOST = '#c9d3dc'; // fixed trim-reference ghost (wireframe, low opacity)
 /** Subtle test-section wall grid (0.5 unit pitch) on the 9 × 2.5 back wall. */
 const wallGrid = (() => {
   const v: number[] = [];
@@ -35,9 +40,18 @@ function useModel(tint?: string) {
   }, [scene, tint]);
 }
 
-/** Aircraft with its elevator hinges driven by δe (deg, +TE down). Pitch is set by the parent group. */
-function Aircraft({ deRef, tint, onElevatorClick }: { deRef: React.MutableRefObject<number>; tint?: string; onElevatorClick?: () => void }) {
+const EL_BASE = new THREE.Color('#cfd3d7'), EL_HOT = new THREE.Color(SP);
+/** Aircraft with its elevator hinges driven by δe (deg, +TE down). Pitch is set by the parent group.
+ *  hlRef (main aircraft only): elevator highlight strength 0…1 — the elevator turns warm short-period orange
+ *  while it is deflected away from trim, and returns to the matte aircraft grey at trim. */
+function Aircraft({ deRef, tint, hlRef, onElevatorClick }: { deRef: React.MutableRefObject<number>; tint?: string; hlRef?: React.MutableRefObject<number>; onElevatorClick?: () => void }) {
   const model = useModel(tint);
+  const elMats = useMemo(() => {
+    if (!hlRef) return [] as THREE.MeshStandardMaterial[];
+    const m: THREE.MeshStandardMaterial[] = [];
+    for (const n of ['elevator_L', 'elevator_R']) model.getObjectByName(n)?.traverse((o: any) => { if (o.isMesh) m.push(o.material); });
+    return m;
+  }, [model, hlRef]);
   const hinges = useMemo(() => ['elevator_hinge_L', 'elevator_hinge_R'].map((n) => model.getObjectByName(n)!).filter(Boolean), [model]);
   const base = useMemo(() => hinges.map((h) => h.quaternion.clone()), [hinges]);
   useFrame(() => {
@@ -46,6 +60,7 @@ function Aircraft({ deRef, tint, onElevatorClick }: { deRef: React.MutableRefObj
       const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, -1), deRef.current * D2R);
       h.quaternion.copy(base[i]).multiply(q);
     });
+    if (hlRef) for (const m of elMats) m.color.copy(EL_BASE).lerp(EL_HOT, hlRef.current);
   });
   return (
     <primitive object={model} onClick={(e: any) => { if (onElevatorClick && /elevator/.test(e.object.name)) { e.stopPropagation(); onElevatorClick(); } }} />
@@ -131,8 +146,9 @@ function Player() {
     if (s.playing && s.view === 'room') {
       const base = [0.25, 0.5, 1, 2, 5, 10, 20][s.rateIdx];
       const r = pb.autoRate ? base * (1 + 9 * Math.min(1, Math.max(0, (clock.t - 6) / 4))) : base;
-      clock.t = Math.min(T, clock.t + Math.min(dt, 0.05) * r);
-      if (clock.t >= T) useUI.getState().set({ playing: false });
+      const nx = advanceClock(clock.t, Math.min(dt, 0.05), r, T, s.loop);
+      clock.t = nx.t;
+      if (nx.ended) useUI.getState().set({ playing: false });
     }
   });
   void data;
@@ -143,19 +159,27 @@ function TunnelScene() {
   const ui = useUI();
   const pitch = useRef<THREE.Group>(null);
   const ghostSP = useRef<THREE.Group>(null), ghostPH = useRef<THREE.Group>(null);
-  const deRef = useRef(0), aRef = useRef(0), clRef = useRef(0.5), zero = useRef(0);
+  const deRef = useRef(0), aRef = useRef(0), clRef = useRef(0.5), zero = useRef(0), hlRef = useRef(0), trimDeRef = useRef(0);
+  const trimGhost = useRef<THREE.Group>(null);
   useFrame(() => {
-    const d = useUI.getState().data; if (!d) return;
+    const ui2 = useUI.getState();
+    const d = ui2.data; if (!d) return;
+    const k = ui2.visGain, tr = d.point.trim;
     const s = sampleAt(d.playback, clock.t);
-    aRef.current = s.alpha; deRef.current = s.de; clRef.current = s.CL;
-    if (pitch.current) pitch.current.rotation.z = -s.alpha * D2R;
+    // visual magnification applies only to deviations from trim (display only; the smoke and α arc follow the drawn model)
+    const aVis = visAngle(tr.alphaDeg, s.alpha, k, VIS_LIMIT.angle);
+    aRef.current = aVis; deRef.current = visAngle(tr.de, s.de, k, VIS_LIMIT.elevator); clRef.current = s.CL;
+    hlRef.current = elevatorHighlight(s.de, tr.de);
+    trimDeRef.current = tr.de;
+    if (trimGhost.current) trimGhost.current.rotation.z = -tr.alphaDeg * D2R;
+    if (pitch.current) pitch.current.rotation.z = -aVis * D2R;
     const g = d.playback.ghosts;
     if (g) {
       const i = s.i, f = s.f;
       const lerp = (arr: Float64Array) => arr[i] + (arr[Math.min(i + 1, arr.length - 1)] - arr[i]) * f;
-      // ghosts: trim + modal contribution (same scale as the main model)
-      if (ghostSP.current) ghostSP.current.rotation.z = -lerp(g.sp.alpha) * D2R;
-      if (ghostPH.current) ghostPH.current.rotation.z = -lerp(g.ph.alpha) * D2R;
+      // ghosts: trim + modal contribution (same visual scale as the main model)
+      if (ghostSP.current) ghostSP.current.rotation.z = -visAngle(tr.alphaDeg, lerp(g.sp.alpha), k, VIS_LIMIT.angle) * D2R;
+      if (ghostPH.current) ghostPH.current.rotation.z = -visAngle(tr.alphaDeg, lerp(g.ph.alpha), k, VIS_LIMIT.angle) * D2R;
     }
   });
   const showGhosts = !!ui.data?.ghostsAvailable;
@@ -164,9 +188,10 @@ function TunnelScene() {
       <TunnelRoom />
       {ui.smoke && <Smoke alphaRef={aRef} clRef={clRef} />}
       <group ref={pitch}>
-        <Aircraft deRef={deRef} onElevatorClick={() => useUI.getState().set({ inspector: true })} />
+        <Aircraft deRef={deRef} hlRef={hlRef} onElevatorClick={() => useUI.getState().set({ inspector: true })} />
         {ui.axes && <BodyAxes />}
       </group>
+      {ui.trimGhost && <group ref={trimGhost}><Aircraft deRef={trimDeRef} tint={TRIM_GHOST} /></group>}
       {showGhosts && ui.ghostSP && <group ref={ghostSP}><Aircraft deRef={zero} tint={SP} /></group>}
       {showGhosts && ui.ghostPH && <group ref={ghostPH}><Aircraft deRef={zero} tint={PH} /></group>}
       {ui.axes && <AlphaArc alphaRef={aRef} />}
@@ -176,7 +201,7 @@ function TunnelScene() {
 
 function FreeScene() {
   const ac = useRef<THREE.Group>(null), vel = useRef<THREE.Group>(null);
-  const deRef = useRef(0);
+  const deRef = useRef(0), hlRef = useRef(0);
   const path = useMemo(() => new THREE.BufferGeometry(), []);
   const data = useUI((st) => st.data);
   // horizontal compressed 1:60; vertical scale chosen so the whole Δh history fits (shown on screen)
@@ -192,10 +217,14 @@ function FreeScene() {
   useFrame(() => {
     const d = useUI.getState().data; if (!d) return;
     const pb = d.playback, s = sampleAt(pb, clock.t), h0 = pb.h[0];
-    deRef.current = s.de;
+    const k = useUI.getState().visGain, tr = d.point.trim;
+    deRef.current = visAngle(tr.de, s.de, k, VIS_LIMIT.elevator);
+    hlRef.current = elevatorHighlight(s.de, tr.de);
     const y = (s.h - h0) * SY;
-    if (ac.current) { ac.current.position.set(0, y, 0); ac.current.rotation.z = -s.theta * D2R; }
-    if (vel.current) { vel.current.position.set(0, y, 0.2); vel.current.rotation.z = -(s.theta - s.alpha) * D2R; }
+    const thVis = visAngle(tr.thetaDeg, s.theta, k, VIS_LIMIT.angle);
+    if (ac.current) { ac.current.position.set(0, y, 0); ac.current.rotation.z = -thVis * D2R; }
+    // velocity vector stays aligned with the drawn body: drawn pitch minus the drawn α (both magnified about trim)
+    if (vel.current) { vel.current.position.set(0, y, 0.2); vel.current.rotation.z = -(thVis - visAngle(tr.alphaDeg, s.alpha, k, VIS_LIMIT.angle)) * D2R; }
     const n = s.i + 1, arr = new Float32Array(n * 3);
     // the aircraft flies to the left (nose left), so the past path trails to the right
     for (let k = 0; k < n; k++) { arr[3 * k] = (s.xN - pb.xN[k]) * SX; arr[3 * k + 1] = (pb.h[k] - h0) * SY; arr[3 * k + 2] = -0.1; }
@@ -213,13 +242,31 @@ function FreeScene() {
         </group>
       ))}
       <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed 1:60 · aircraft size not to scale</Html>
-      <primitive object={new THREE.Line(path, new THREE.LineBasicMaterial({ color: PH }))} />
-      <group ref={ac} scale={0.55}><Aircraft deRef={deRef} /></group>
+      <Trail path={path} />
+      <group ref={ac} scale={0.55}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
       <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#E8EDF2" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
     </>
   );
 }
 
+
+/** Flight-path trail behind the aircraft (free-flight view): crisp light teal, wide enough to read on video, no glow. */
+function Trail({ path }: { path: THREE.BufferGeometry }) {
+  const line = useMemo(() => new Line2Class(new LineGeometry(), new LineMaterial({ color: new THREE.Color('#8fe6df').getHex(), linewidth: 2.5 })), []);
+  const { size } = useThree();
+  const last = useRef<THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null>(null);
+  useFrame(() => {
+    line.material.resolution.set(size.width, size.height);
+    const a = path.getAttribute('position');
+    if (!a || a === last.current) return;
+    last.current = a;
+    const src = a.array as Float32Array, n = a.count;
+    // LineGeometry needs at least two points
+    const pts = n >= 2 ? Array.from(src.subarray(0, n * 3)) : [src[0] ?? 0, src[1] ?? 0, -0.1, src[0] ?? 0, src[1] ?? 0, -0.1];
+    line.geometry.setPositions(pts);
+  });
+  return <primitive object={line} />;
+}
 
 /** Body attitude in glTF axes (+X aft, +Y up, +Z left wing): body x = −X, y = −Z, z = −Y; ZYX Euler (ψ, θ, φ). */
 function attitude(phi: number, th: number, psi: number) {
@@ -230,17 +277,32 @@ function attitude(phi: number, th: number, psi: number) {
 }
 
 /** Lateral view: free-flight attitude about the CG (not a tunnel rig), horizon/ground reference, relative-wind arrow (β), ground track. */
+/** Lateral trim-reference ghost: fixed at the trim attitude (trim bank φ, pitch relative to trim = 0, heading = 0), elevator at trim. */
+function LatTrimGhost() {
+  const d = useUI((s) => s.data);
+  const t0 = d?.lat?.point.trim;
+  const deRef = useRef(t0?.de ?? 0);
+  deRef.current = t0?.de ?? 0;
+  if (!t0) return null;
+  return <group scale={0.62} quaternion={attitude((t0.phiDeg ?? 0) * D2R, 0, 0)}><Aircraft deRef={deRef} tint={TRIM_GHOST} /></group>;
+}
+
 function LatScene() {
   const ac = useRef<THREE.Group>(null), wind = useRef<THREE.Group>(null);
-  const deRef = useRef(0);
+  const deRef = useRef(0), hlRef = useRef(0);
+  const trimGhost = useUI((s) => s.trimGhost);
   const track = useMemo(() => new THREE.BufferGeometry(), []);
   const cam = useUI((s) => s.cam);
   useFrame(() => {
     const d = useUI.getState().data; if (!d?.lat) return;
     const tr = d.lat.trace, s = latSample(tr, clock.t), t0 = d.lat.point.trim;
-    deRef.current = s.de;
-    // attitude relative to the trim heading; pitch shown relative to trim so the roll/yaw motion reads clearly
-    if (ac.current) ac.current.quaternion.copy(attitude(s.phi * D2R, (s.theta - t0.thetaDeg) * D2R, s.psi * D2R));
+    const k = useUI.getState().visGain;
+    deRef.current = visAngle(t0.de, s.de, k, VIS_LIMIT.elevator);
+    hlRef.current = elevatorHighlight(s.de, t0.de);
+    // attitude relative to the trim heading; pitch shown relative to trim so the roll/yaw motion reads clearly.
+    // visual magnification scales only the deviations from trim (display only)
+    const phi0 = t0.phiDeg ?? 0, L = VIS_LIMIT.angle;
+    if (ac.current) ac.current.quaternion.copy(attitude(visAngle(phi0, s.phi, k, L) * D2R, visAngle(0, s.theta - t0.thetaDeg, k, L) * D2R, visAngle(0, s.psi, k, L) * D2R));
     // relative wind along the velocity azimuth ψ + β
     if (wind.current) wind.current.rotation.set(0, -(s.psi + s.beta) * D2R, 0);
     // ground track (top view): x north → −X (nose left), y east → −Z, both compressed 1:40
@@ -257,7 +319,8 @@ function LatScene() {
       {cam === 'top' && <><primitive object={new THREE.Line(track, new THREE.LineBasicMaterial({ color: DRC }))} />
         <Html position={[0.8, -0.6, 1.2]} className="lbl3d small">ground track (distances 1:40)</Html></>}
       {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#E8EDF2" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#E8EDF2" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
-      <group ref={ac} scale={0.62}><Aircraft deRef={deRef} /></group>
+      {trimGhost && <LatTrimGhost />}
+      <group ref={ac} scale={0.62}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
     </>
   );
 }

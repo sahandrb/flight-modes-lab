@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import type { StepData } from './lessons';
 import { SB_DEFAULT, type SbState } from './sandbox';
+import type { VisGain } from '../scene/visualMotion';
 
 export const RATES = [0.25, 0.5, 1, 2, 5, 10, 20];
 export type View = 'room' | 'tunnel';
@@ -15,6 +16,7 @@ export interface UIState {
   showEq: boolean; showACard: boolean; drawer: boolean; drawerTab: string; inspector: boolean; help: boolean; focus: boolean;
   ghostSP: boolean; ghostPH: boolean; smoke: boolean; axes: boolean; rec: boolean;
   playing: boolean; rateIdx: number;
+  visGain: VisGain; trimGhost: boolean; loop: boolean; // teaching-video display options (visual only)
   data: StepData | null; computing: boolean;
   lang: 'en' | 'fa';
   set: (p: Partial<UIState>) => void;
@@ -22,7 +24,7 @@ export interface UIState {
 export const useUI = create<UIState>((set) => ({
   lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false, lqrS: null, sb: SB_DEFAULT,
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
-  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, data: null, computing: false, lang: 'en',
+  ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, trimGhost: true, loop: false, data: null, computing: false, lang: 'en',
   set: (p) => set(p),
 }));
 
