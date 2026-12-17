@@ -23,7 +23,7 @@ export const FA_UI: Record<string, string> = {
   'phase dial': 'عقربهٔ فاز', 'Dutch roll phase (vs φ):': `فاز ${m('Dutch roll')} (نسبت به ${m('φ')}):`,
   'A, B at V₀ = {0} m/s (from the engine)': `${m('A, B')} در ${m('V₀ = {0} m/s')} (از موتور)`,
   'short-period window 0–15 s': 'پنجرهٔ کوتاه‌دوره ۰–۱۵ ثانیه', 'fast window 0–15 s': 'پنجرهٔ سریع ۰–۱۵ ثانیه', 'long window 0–{0} s': 'پنجرهٔ بلند ۰–{0} ثانیه',
-  's ≈ full-scale': 's ≈ مقیاس کامل', 'dots: CG {0} % MAC': 'نقطه‌ها: مرکز جرم {0} ٪ MAC', 'shaded: {0} at limit (pos./rate)': 'سایه‌دار: {0} در حد (موقعیت/نرخ)',
+  's ≈ full-scale': 's ≈ مقیاس کامل', '(≈ full-scale)': '(≈ مقیاس کامل)', '(unstable)': '(ناپایدار)', 'dots: CG {0} % MAC': 'نقطه‌ها: مرکز جرم {0} ٪ MAC', 'shaded: {0} at limit (pos./rate)': 'سایه‌دار: {0} در حد (موقعیت/نرخ)',
   'α_air = α + w_g/V  [°]  (vane)': `${m('α_air = α + w_g/V  [°]')} (پره)`, 'Δα (inertial) [°]': `${m('Δα')} (اینرسی) ${m('[°]')}`, 'gust w_g [m/s]': `تندباد ${m('w_g [m/s]')}`, 'gyro bias b_q [°/s]': `بایاس ژایرو ${m('b_q [°/s]')}`,
   'Δθ error [°] (truth sensor θ bias −0.09°, not modelled)': `خطای ${m('Δθ [°]')} (بایاس ${m('θ')} حسگر در حقیقت ${m('−0.09°')}، مدل‌نشده)`, 'ΔV error [m/s] (truth KTAS bias +0.07 kt, not modelled)': `خطای ${m('ΔV [m/s]')} (بایاس ${m('KTAS')} در حقیقت ${m('+0.07 kt')}، مدل‌نشده)`,
   'NEES, single nonlinear run · line = χ²₆ 95 % (12.6)': `${m('NEES')}، یک اجرای غیرخطی · خط = ${m('χ²₆ 95 % (12.6)')}`, 'NEES, mean of {0} runs (linear truth) · 95 % band {1}–{2}': `${m('NEES')}، میانگین ${m('{0}')} اجرا (حقیقت خطی) · باند ${m('95 %')} ${m('{1}–{2}')}`,

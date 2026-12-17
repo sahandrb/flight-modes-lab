@@ -50,7 +50,7 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
       </svg>
       {hover && <div className="tip">{hover.name === 'DR'
         ? <>Dutch roll: λ = {fmt(hover.re, 3)} ± {fmt(hover.im, 3)}j · ζ = {fmt(hover.zeta, 3)} · T = {fmt(fs ? hover.period * FROUDE_K : hover.period, 3)} s</>
-        : <>{hover.name === 'ROLL' ? 'roll subsidence' : 'spiral'}: λ = {fmt(hover.re, 4)} 1/s · τ = {fmt(fs ? hover.tau * FROUDE_K : hover.tau, 3)} s{Number.isFinite(hover.tHalf) ? ` · t½ = ${fmt(fs ? hover.tHalf * FROUDE_K : hover.tHalf, 1)} s` : ''}{Number.isFinite(hover.tDouble) ? ` · t×2 = ${fmt(hover.tDouble, 1)} s (unstable)` : ''}</>}{fs ? ' (≈ full-scale)' : ''}</div>}
+        : <>{hover.name === 'ROLL' ? 'roll subsidence' : 'spiral'}: λ = {fmt(hover.re, 4)} 1/s · τ = {fmt(fs ? hover.tau * FROUDE_K : hover.tau, 3)} s{Number.isFinite(hover.tHalf) ? ` · t½ = ${fmt(fs ? hover.tHalf * FROUDE_K : hover.tHalf, 1)} s` : ''}{Number.isFinite(hover.tDouble) ? ` · t×2 = ${fmt(hover.tDouble, 1)} s ${tl('(unstable)')}` : ''}</>}{fs ? ' ' + tl('(≈ full-scale)') : ''}</div>}
     </div>
   );
 }

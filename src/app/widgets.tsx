@@ -55,7 +55,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
         {d.polesCl?.map((m) => pole(m, 'cl', 'c' + m.name))}
       </svg>
-      {hover && <div className="tip">{hover.name}: λ = {fmt(hover.re, 3)} ± {fmt(hover.im, 3)}j · ωn = {fmt(fs ? hover.wn / FROUDE_K : hover.wn, 3)} rad/s · ζ = {fmt(hover.zeta, 3)} · T = {fmt(fs ? hover.period * FROUDE_K : hover.period, 2)} s{fs ? ' (≈ full-scale)' : ''}</div>}
+      {hover && <div className="tip">{hover.name}: λ = {fmt(hover.re, 3)} ± {fmt(hover.im, 3)}j · ωn = {fmt(fs ? hover.wn / FROUDE_K : hover.wn, 3)} rad/s · ζ = {fmt(hover.zeta, 3)} · T = {fmt(fs ? hover.period * FROUDE_K : hover.period, 2)} s{fs ? ' ' + t('(≈ full-scale)') : ''}</div>}
     </div>
   );
 }
