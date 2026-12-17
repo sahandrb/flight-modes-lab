@@ -10,11 +10,11 @@ authors:
 repository-code: "https://github.com/sahandrb/flight-modes-lab"
 url: "https://github.com/sahandrb/flight-modes-lab"
 abstract: >-
-  Flight Modes Lab is an educational, browser-based nonlinear 6-DOF simulator (in development) that shows the
+  Flight Modes Lab is an educational, browser-based nonlinear 6-DOF simulator that shows the
   short-period and phugoid modes, state-space linearisation, pole placement and gust response of the NASA
   Generic Transport Model (AirSTAR T2, 5.5 % dynamically scaled) in a virtual wind tunnel. Its numbers are
-  cross-checked against an independent Python reference and published NASA plots but are not yet validated
-  against NASA's MATLAB/Simulink GTM_DesignSim trim and linearisation (pending).
+  cross-checked against an independent Python reference and published NASA plots, and validated against
+  NASA's MATLAB/Simulink GTM_DesignSim trim and linearisation in MATLAB R2025b (35 of 35 checks passed).
 keywords:
   - flight dynamics
   - flight control

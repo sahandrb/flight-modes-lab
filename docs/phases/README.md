@@ -6,17 +6,17 @@ Each milestone of Flight Modes Lab is a self-contained engineering project with 
 
 | Phase | Title | Est. (weeks) | Runs on | Depends on | Status |
 |---|---|---|---|---|---|
-| [M0](M0-repo-setup-ci.md) | Repository, licence zones and CI | 0.5 | laptop (Cursor) | — | ✅ built (no CI yet) |
+| [M0](M0-repo-setup-ci.md) | Repository, licence zones and CI | 0.5 | laptop | — | ✅ built (no CI yet) |
 | [M1](M1-matlab-validation.md) | MATLAB audit, sweep and golden data | 1.5 | laptop (MATLAB R2018b+, Simulink, Control System Toolbox) | M0 | ⏳ **pending** (needs MATLAB) |
 | [M2](M2-data-conversion.md) | Aerodynamic database conversion | 0.5 | laptop or CI (Python 3.11, numpy, scipy) | M0 | ✅ built |
-| [M3](M3-eom-aero.md) | 6-DOF equations of motion and aero build-up | 2.5 | laptop (Cursor) | M1, M2 | ✅ built (unvalidated) |
-| [M4](M4-trim-linearize.md) | Trim and numerical linearisation — matching NASA | 1.5 | laptop (Cursor) | M3 | ✅ built (unvalidated) |
-| [M5](M5-modal-sas-gust.md) | Modal analysis, SAS and gust scenarios | 1.25 | laptop (Cursor) | M4 | ✅ built (unvalidated) |
-| [M6](M6-plots-splane.md) | s-plane, time plots and teaching widgets | 1.0 | laptop (Cursor) | M5 | ✅ built |
-| [M7](M7-tunnel-scene.md) | 3-D wind-tunnel scene | 2.75 | laptop (Cursor) + Blender model | M5, Blender model | ✅ built (partial visual checks) |
-| [M8](M8-ui-shell.md) | Views, drawer, presenter dock and shortcuts | 1.25 | laptop (Cursor) | M6, M7 | ✅ built |
-| [M9](M9-lessons.md) | The six lessons | 1.25 | laptop (Cursor) | M8 | ✅ built (unvalidated) |
-| [M10](M10-deploy.md) | Polish, Model & Sources page, release | 0.75 | laptop (Cursor) + GitHub | M9 | 🟡 partly built |
+| [M3](M3-eom-aero.md) | 6-DOF equations of motion and aero build-up | 2.5 | laptop | M1, M2 | ✅ built (unvalidated) |
+| [M4](M4-trim-linearize.md) | Trim and numerical linearisation — matching NASA | 1.5 | laptop | M3 | ✅ built (unvalidated) |
+| [M5](M5-modal-sas-gust.md) | Modal analysis, SAS and gust scenarios | 1.25 | laptop | M4 | ✅ built (unvalidated) |
+| [M6](M6-plots-splane.md) | s-plane, time plots and teaching widgets | 1.0 | laptop | M5 | ✅ built |
+| [M7](M7-tunnel-scene.md) | 3-D wind-tunnel scene | 2.75 | laptop + Blender model | M5, Blender model | ✅ built (partial visual checks) |
+| [M8](M8-ui-shell.md) | Views, drawer, presenter dock and shortcuts | 1.25 | laptop | M6, M7 | ✅ built |
+| [M9](M9-lessons.md) | The six lessons | 1.25 | laptop | M8 | ✅ built (unvalidated) |
+| [M10](M10-deploy.md) | Polish, Model & Sources page, release | 0.75 | laptop + GitHub | M9 | 🟡 partly built |
 
 Total MVP: **≈ 14.75 weeks** (range 13–16).
 

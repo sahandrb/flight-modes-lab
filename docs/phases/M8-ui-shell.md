@@ -1,6 +1,6 @@
 # M8 — Views, drawer, presenter dock and shortcuts
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M6, M7
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop · **Depends on:** M6, M7
 
 [← all phases](README.md) · [project README](../../README.md)
 

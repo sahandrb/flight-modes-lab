@@ -32,14 +32,14 @@ Comparison environment: for L3–L6, use "validation mode": the NASA `layer1atm`
 | R4 | No clean flight condition at the default CG within α 2°–6° | Low / High | The sweep over TAS and CG reports all options; if needed, relax criteria with your approval, never silently | M1 |
 | R5 | The phugoid goes unstable at α ≈ 10°–13° (NASA example 3) | Known / Medium | Lessons stay at α ≲ 8°; preset tests assert it | M5, M9 |
 | R6 | The 5.5 % scale makes the modes about 4.3× faster than full scale, which looks "odd" to viewers | Known / Low | Model label + full-scale-time toggle (Froude factor 4.264) | M6 |
-| R7 | NOSA compliance mistakes (missing notice, change log, endorsement wording) | Medium / High | Licence zone from M0; `pnpm audit:licences`; wording rule in the Cursor rules | M0, M10 |
+| R7 | NOSA compliance mistakes (missing notice, change log, endorsement wording) | Medium / High | Licence zone from M0; `pnpm audit:licences`; wording rule in the project rules | M0, M10 |
 | R8 | 3D model licence unclear (3dassets "historical submissions" clause) or residual branding | Medium / Medium | Verify the model's own page; scripted brand-name check; fallback candidate (CC BY 4.0) | Blender step |
 | R9 | The elevator hinge is wrong on a swept tail (left/right axes differ) | Medium / Medium | Per-side hinge extras; TE-down tests in Blender and in M7 | Blender, M7 |
 | R10 | Smoke lines look like CFD and over-claim | Low / Medium | Simple vortex schematic plus a permanent "schematic flow, not CFD" label | M7 |
 | R11 | Performance on the integrated GPU (blur, lines) | Medium / Medium | Budgets; recording-mode fallbacks; preallocated buffers | M7, M8 |
 | R12 | Visa and admissions perception (aerospace and Iranian applicant) | Low / Medium | Civil transport model, neutral title, no military imagery, education framing | ongoing |
 | R13 | Schedule overrun (equation reconstruction, 3D) | Medium / Medium | The estimate already includes +0–1.5 weeks of risk; advisor checkpoints A and B decide cuts early (e.g. free-flight view → trajectory inset only) | ongoing |
-| R14 | Cursor "hallucinates" numbers or loosens tests | Medium / High | Cursor rules forbid it; DoD lists explicit tolerances; you review the diffs of `tests/golden` | all |
+| R14 | Tooling "hallucinates" numbers or loosens tests | Medium / High | Project rules forbid it; DoD lists explicit tolerances; you review the diffs of `tests/golden` | all |
 | R15 | MATLAB release differences (dlinmod, jsonencode precision) | Low / Medium | Record the release in the golden file; round-trip precision check | M1 |
 
 ## 3. What needs your approval (your standing rule: every action on your computer)

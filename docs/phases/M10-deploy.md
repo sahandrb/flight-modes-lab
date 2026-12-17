@@ -1,6 +1,6 @@
 # M10 — Polish, Model & Sources page, release
 
-> **Status:** 🟡 partly built — docs and Sources page done, public release not done · **Estimate:** ~0.75 weeks part-time · **Runs on:** laptop (Cursor) + GitHub · **Depends on:** M9
+> **Status:** 🟡 partly built — docs and Sources page done, public release not done · **Estimate:** ~0.75 weeks part-time · **Runs on:** laptop + GitHub · **Depends on:** M9
 
 [← all phases](README.md) · [project README](../../README.md)
 

@@ -1,6 +1,6 @@
 # M4 — Trim and numerical linearisation — matching NASA
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M3
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.5 weeks part-time · **Runs on:** laptop · **Depends on:** M3
 
 [← all phases](README.md) · [project README](../../README.md)
 

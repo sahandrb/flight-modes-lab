@@ -1,6 +1,6 @@
 # M7 — 3-D wind-tunnel scene
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) — partial visual checks · **Estimate:** ~2.75 weeks part-time · **Runs on:** laptop (Cursor) + Blender model · **Depends on:** M5, Blender model
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) — partial visual checks · **Estimate:** ~2.75 weeks part-time · **Runs on:** laptop + Blender model · **Depends on:** M5, Blender model
 
 [← all phases](README.md) · [project README](../../README.md)
 

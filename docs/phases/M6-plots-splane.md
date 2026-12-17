@@ -1,6 +1,6 @@
 # M6 — s-plane, time plots and teaching widgets
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.0 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M5
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.0 weeks part-time · **Runs on:** laptop · **Depends on:** M5
 
 [← all phases](README.md) · [project README](../../README.md)
 

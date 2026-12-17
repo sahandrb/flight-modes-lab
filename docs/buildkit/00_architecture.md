@@ -24,7 +24,6 @@ Status: build-kit v1, 11 Dec 2026. Anything marked **TBD** is settled by M1 (MAT
 
 ```
 flight-modes-lab/
-├─ .cursor/rules/flight-modes-lab.mdc        # from build kit
 ├─ .github/workflows/ci.yml                  # lint, typecheck, test, build, data-hash check
 ├─ .github/workflows/deploy.yml              # Pages deploy on tag/main (M10)
 ├─ .gitattributes  .editorconfig  .gitignore

@@ -1,6 +1,6 @@
 # M0 — Repository, licence zones and CI
 
-> **Status:** ✅ built — no CI workflow yet · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** —
+> **Status:** ✅ built — no CI workflow yet · **Estimate:** ~0.5 weeks part-time · **Runs on:** laptop · **Depends on:** —
 
 [← all phases](README.md) · [project README](../../README.md)
 
@@ -23,7 +23,6 @@ Scientific software lives or dies on reproducibility. Locking the structure, the
 
 - `.github/workflows/ci.yml`, `.editorconfig`, `.gitattributes`, `.gitignore`
 - `LICENSE` (MIT), `NOTICE.md`, `data/gtm-nasa/` (NOSA 1.3 text, NASA notice, change log, README, `source/SOURCE.md`)
-- Project rules for the coding agent (`.cursor/rules/`)
 
 ## Definition of done
 

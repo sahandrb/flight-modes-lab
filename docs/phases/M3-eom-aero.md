@@ -1,6 +1,6 @@
 # M3 — 6-DOF equations of motion and aero build-up
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~2.5 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M1, M2
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~2.5 weeks part-time · **Runs on:** laptop · **Depends on:** M1, M2
 
 [← all phases](README.md) · [project README](../../README.md)
 
