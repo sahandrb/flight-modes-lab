@@ -1,5 +1,5 @@
 // MIT — 3-D wind-tunnel test section (wind frame) and free-flight view (Earth frame).
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, OrbitControls, Line, Html } from '@react-three/drei';
 import { Line2 as Line2Class } from 'three/examples/jsm/lines/Line2.js';
@@ -207,10 +207,10 @@ function TunnelScene() {
 function FreeScene() {
   const ac = useRef<THREE.Group>(null), vel = useRef<THREE.Group>(null);
   const deRef = useRef(0), hlRef = useRef(0);
-  const path = useMemo(() => new THREE.BufferGeometry(), []);
   const data = useUI((st) => st.data);
-  // horizontal compressed 1:60; vertical scale chosen so the whole Δh history fits (shown on screen)
-  const SX = 1 / 60;
+  // vertical scale chosen so the whole Δh history fits (shown on screen); the horizontal compression is set by the
+  // trail each frame (at most 1:60, zoomed out so the full path since t = 0 fits right of the aircraft) and labelled
+  const scaleLbl = useRef<HTMLSpanElement>(null);
   const { SY, ticks } = useMemo(() => {
     const pb = data?.playback; const h0 = pb?.h[0] ?? 0;
     const m = pb ? Math.max(1, ...Array.from(pb.h, (h) => Math.abs(h - h0))) : 4;
@@ -230,10 +230,6 @@ function FreeScene() {
     if (ac.current) { ac.current.position.set(0, y, 0); ac.current.rotation.z = -thVis * D2R; }
     // velocity vector stays aligned with the drawn body: drawn pitch minus the drawn α (both magnified about trim)
     if (vel.current) { vel.current.position.set(0, y, 0.2); vel.current.rotation.z = -(thVis - visAngle(tr.alphaDeg, s.alpha, k, VIS_LIMIT.angle)) * D2R; }
-    const n = s.i + 1, arr = new Float32Array(n * 3);
-    // the aircraft flies to the left (nose left), so the past path trails to the right
-    for (let k = 0; k < n; k++) { arr[3 * k] = (s.xN - pb.xN[k]) * SX; arr[3 * k + 1] = (pb.h[k] - h0) * SY; arr[3 * k + 2] = -0.1; }
-    path.setAttribute('position', new THREE.BufferAttribute(arr, 3)); path.computeBoundingSphere();
   });
   return (
     <>
@@ -246,8 +242,8 @@ function FreeScene() {
           <Html position={[-3.2, t * SY, -0.5]} center className="lbl3d small">{t > 0 ? `+${t}` : t} m</Html>
         </group>
       ))}
-      <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed 1:60 · aircraft size not to scale</Html>
-      <Trail path={path} />
+      <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed <span ref={scaleLbl}>1:60</span> · aircraft size not to scale</Html>
+      <Trail SY={SY} scaleLbl={scaleLbl} />
       <group ref={ac} scale={0.55}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
       <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#E8EDF2" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
     </>
@@ -255,22 +251,60 @@ function FreeScene() {
 }
 
 
-/** Flight-path trail behind the aircraft (free-flight view): crisp light teal, wide enough to read on video, no glow. */
-function Trail({ path }: { path: THREE.BufferGeometry }) {
-  const line = useMemo(() => new Line2Class(new LineGeometry(), new LineMaterial({ color: new THREE.Color('#8fe6df').getHex(), linewidth: 2.5 })), []);
-  const { size } = useThree();
-  const last = useRef<THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null>(null);
-  useFrame(() => {
-    line.material.resolution.set(size.width, size.height);
-    const a = path.getAttribute('position');
-    if (!a || a === last.current) return;
-    last.current = a;
-    const src = a.array as Float32Array, n = a.count;
-    // LineGeometry needs at least two points
-    const pts = n >= 2 ? Array.from(src.subarray(0, n * 3)) : [src[0] ?? 0, src[1] ?? 0, -0.1, src[0] ?? 0, src[1] ?? 0, -0.1];
-    line.geometry.setPositions(pts);
+/**
+ * Flight-path trail behind the aircraft (free-flight view): crisp light teal, wide enough to read on video, no glow.
+ * The whole t = 0 … t_end path is uploaded once per run into a fixed-size LineGeometry; each frame only the
+ * drawn segment count (instanceCount) and the line's x offset change, so the visible part is exactly t = 0 … t_now,
+ * trailing to the right of the aircraft (it flies nose-left), with no per-frame allocation.
+ * (Calling setPositions every frame does not work: WebGL caches the instance count of the first draw, so a trail
+ * started with one segment stayed one segment long forever.)
+ */
+function Trail({ SY, scaleLbl }: { SY: number; scaleLbl: RefObject<HTMLSpanElement | null> }) {
+  const material = useMemo(() => new LineMaterial({ color: new THREE.Color('#8fe6df').getHex(), linewidth: 2.5 }), []);
+  const data = useUI((st) => st.data);
+  const line = useMemo(() => {
+    const geo = new LineGeometry();
+    const pb = data?.playback;
+    const n = pb ? Math.min(pb.xN.length, pb.h.length) : 0;
+    if (pb && n >= 2) {
+      // x in metres (−xN, scaled by line.scale.x); the line is shifted each frame so the aircraft (x = 0) sits at the tip
+      const pts = new Float32Array(n * 3), h0 = pb.h[0];
+      for (let k = 0; k < n; k++) { pts[3 * k] = -pb.xN[k]; pts[3 * k + 1] = (pb.h[k] - h0) * SY; pts[3 * k + 2] = -0.1; }
+      geo.setPositions(pts);
+    } else geo.setPositions([0, 0, -0.1, 0, 0, -0.1]);
+    geo.instanceCount = 0;
+    const l = new Line2Class(geo, material);
+    l.frustumCulled = false;
+    return l;
+  }, [data, SY, material]);
+  useEffect(() => () => line.geometry.dispose(), [line]);
+  useEffect(() => () => material.dispose(), [material]);
+  const shown = useRef(60);
+  useFrame(({ camera, size }) => {
+    material.resolution.set(size.width, size.height);
+    const pb = useUI.getState().data?.playback;
+    if (!pb || pb !== data?.playback) { line.geometry.instanceCount = 0; return; }
+    const s = sampleAt(pb, clock.t);
+    const segs = Math.min(pb.xN.length, pb.h.length) - 1;
+    // segments 0 … i cover t = 0 … t_(i+1); include the one the aircraft is currently on
+    line.geometry.instanceCount = Math.max(0, Math.min(segs, s.i + (s.f > 0 ? 1 : 0)));
+    // horizontal compression: 1:60, or zoomed out just enough that the whole path since t = 0 fits right of the aircraft
+    const c = camera as THREE.PerspectiveCamera;
+    const halfW = Math.tan((c.fov * D2R) / 2) * Math.hypot(c.position.y, c.position.z) * c.aspect;
+    const avail = Math.max(0.5, halfW - c.position.x - 0.25);
+    const SX = Math.min(1 / 60, avail / Math.max(1e-6, s.xN));
+    line.scale.x = SX;
+    line.position.x = s.xN * SX;
+    const ratio = niceRatio(1 / SX);
+    if (ratio !== shown.current && scaleLbl.current) { shown.current = ratio; scaleLbl.current.textContent = '1:' + ratio; }
   });
   return <primitive object={line} />;
+}
+
+/** Compression ratio for the label, rounded to two significant figures. */
+function niceRatio(r: number) {
+  const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(r)) - 1));
+  return Math.round(r / p) * p;
 }
 
 /** Body attitude in glTF axes (+X aft, +Y up, +Z left wing): body x = −X, y = −Z, z = −Y; ZYX Euler (ψ, θ, φ). */
