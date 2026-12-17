@@ -1,6 +1,6 @@
 # M5 — Modal analysis, SAS and gust scenarios
 
-> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop (Cursor) · **Depends on:** M4
+> **Status:** ✅ built (unvalidated against MATLAB/Simulink) · **Estimate:** ~1.25 weeks part-time · **Runs on:** laptop · **Depends on:** M4
 
 [← all phases](README.md) · [project README](../../README.md)
 

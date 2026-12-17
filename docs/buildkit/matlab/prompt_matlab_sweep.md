@@ -1,6 +1,6 @@
 # Paste-ready prompt — MATLAB audit + sweep + golden export
 
-Attach in Cursor: `@matlab/matlab_spec.md` (from the kit, copied to `docs/buildkit/matlab/`), `@golden_schema.md`, `@00_architecture.md`, `@.cursor/rules/flight-modes-lab.mdc`. If you have the NASA repo cloned locally, also attach `trimgtm.m`, `linmodel.m`, `init_design.m` and `AC_baseparams_T2.m` from it (read-only reference).
+Attach: `@matlab/matlab_spec.md` (from the kit, copied to `docs/buildkit/matlab/`), `@golden_schema.md`, `@00_architecture.md`. If you have the NASA repo cloned locally, also attach `trimgtm.m`, `linmodel.m`, `init_design.m` and `AC_baseparams_T2.m` from it (read-only reference).
 
 ```text
 You are writing MATLAB scripts (R2018b-compatible: no string arrays in jsonencode edge cases, no
@@ -73,4 +73,4 @@ in JSON. Keep each script < 300 lines, commented, with a header stating: "Calls 
 After writing, show me the exact commands to run in MATLAB and the expected outputs list.
 ```
 
-**After Cursor writes the scripts:** check `approval_checklist.md`, then you run `run_all_fml` in MATLAB yourself (or approve an assistant to run it).
+**After the scripts are written:** check `approval_checklist.md`, then you run `run_all_fml` in MATLAB yourself (or approve an assistant to run it).

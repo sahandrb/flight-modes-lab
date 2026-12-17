@@ -7,7 +7,7 @@
 *Short period · Phugoid · Dutch roll · Roll and spiral · LQR · Kalman filter · Sandbox — on the NASA Generic Transport Model (AirSTAR T2, 5.5 % dynamically scaled). English / فارسی.*
 
 <!-- status -->
-![status](https://img.shields.io/badge/status-in%20development-C8742B?style=flat-square)
+![status](https://img.shields.io/badge/status-MATLAB%20validated%2035%2F35-2F8C8C?style=flat-square)
 ![phase](https://img.shields.io/badge/built-M0%2C%20M2%E2%80%93M10%20%2B%2011%20lessons%20%2B%20sandbox%20(partly%20validated)-3A3F44?style=flat-square)
 ![demo](https://img.shields.io/badge/live%20demo-online-2F8C8C?style=flat-square)
 ![validation](https://img.shields.io/badge/MATLAB%20R2025b%20vs%20NASA%20GTM__DesignSim-45%20and%2033.5%20m%2Fs%20validated-4C6A88?style=flat-square)
@@ -40,7 +40,7 @@ Every aerospace student meets the short-period and phugoid modes as two pairs of
 - **trim and numerical linearisation** to the familiar 4 × 4 longitudinal model $\dot{x} = Ax + Bu$, $x = [V,\ \alpha,\ q,\ \theta]^\mathsf{T}$, $u = \delta_e$,
 - a **virtual wind tunnel** where the model pitches on a gimbal at its CG and thin smoke lines respond to α and gusts, plus rear and top views for the lateral modes,
 - **eleven 2–5 minute lessons** (longitudinal, lateral-directional, control and estimation) and a **sandbox**, each lesson opening with a *Predict* question and closing with a one-line takeaway,
-- numbers that come **from the engine, never typed in** — and that are meant to be checked against NASA's own Simulink trim/linearisation (that check is still **pending**).
+- numbers that come **from the engine, never typed in** — and that are meant to be checked against NASA's own Simulink trim/linearisation (MATLAB R2025b vs NASA GTM_DesignSim: **35 of 35 checks passed**).
 
 It is designed for two audiences at once: **students and professors** who want rigorous, verifiable numbers, and **YouTube viewers** who need to *see* the physics in a calm, engineering-style picture — never a game.
 
@@ -706,7 +706,7 @@ flowchart TB
     CONV["tools/convert_aero.py"]
     BIN[("generated/<br/>aero .bin + manifest<br/>params.json")]
     ADP["adapter/gtm.ts<br/>GTM aero + propulsion + mass"]
-    GOLD[("golden/<br/>NOT YET (M1 pending)")]
+    RES[("validation/results/<br/>MATLAB comparison<br/>35 pass, 0 fail")]
   end
 
   subgraph CORE["src/core · MIT · no DOM or React"]
@@ -733,8 +733,8 @@ flowchart TB
   MAT -. "read off the .slx" .-> REF
   REF --> CMP
   LAB -. "engine output" .-> CMP
-  SIM -. "MATLAB run: pending (M1)" .-> GOLD
-  GOLD -. "future golden tests" .-> LIN
+  SIM -. "MATLAB R2025b run: 35/35 passed" .-> RES
+  RES -. "compared with" .-> LIN
 ```
 
 **Design rules**
