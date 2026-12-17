@@ -29,7 +29,7 @@ export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepDat
   return (
     <div className="panel">
       <div className="panel-h">{tl('s-plane')} <span className="muted">· {tl(zoom ? 'zoom near origin' : 'all poles')} {tl('(click to switch)')}</span></div>
-      <svg width={w} height={h} onClick={() => setZoom(!zoom)}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(!zoom)}>
         {[0.3, 0.5, 0.7].map((z) => { const L = R * 1.5, s = Math.sqrt(1 - z * z); return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * s)} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * s)} stroke="#2E353E" /><text x={X(-R * 1.05 * z)} y={Math.max(16, Y(R * 1.05 * s) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
         <line x1={20} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text></g>)}

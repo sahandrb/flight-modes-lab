@@ -33,7 +33,7 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
   return (
     <div className="panel">
       <div className="panel-h">{tl('s-plane, lateral')} <span className="muted">· {tl(zoom === 'all' ? 'all poles' : 'zoom near origin')} {tl('(click to switch)')}</span></div>
-      <svg width={w} height={h} onClick={() => setZoom(zoom === 'all' ? 'slow' : 'all')}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'all' ? 'slow' : 'all')}>
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#6E7884" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
@@ -70,7 +70,7 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   return (
     <div className="panel">
       <div className="panel-h">{tl('eigenvector shape')} <span className="muted">· |x̂|, x̂ = (β, p̂, r̂, φ), p̂ = pb/2V</span></div>
-      <svg width={w} height={150}>
+      <svg width={w} height={150} viewBox={`0 0 ${w} 150`}>
         {rows.map((r, n) => (
           <g key={r.m.name} transform={`translate(${n * cw},0)`}>
             <text x={6} y={16} className="svgtxt" fill={colorOf(r.m)}>{r.m.name === 'DR' ? 'Dutch roll' : r.m.name === 'ROLL' ? 'roll' : 'spiral'}</text>

@@ -44,7 +44,7 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   return (
     <div className="panel">
       <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span></div>
-      <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
         {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
@@ -83,7 +83,7 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
         {rows.map(({ m, mag, ph }) => {
           const mx = Math.max(...mag, 1e-9);
           return (
-            <svg key={m.name} width={w / 2 - 8} height={150}>
+            <svg key={m.name} width={w / 2 - 8} height={150} viewBox={`0 0 ${w / 2 - 8} 150`}>
               <text x={6} y={18} className="svgtxt" fill={m.name === 'SP' ? SP : PH}>{m.name}</text>
               {mag.map((v, i) => {
                 const x = 30 + i * ((w / 2 - 50) / 4), bh = (v / mx) * 90;
@@ -118,7 +118,7 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
   const tc = Math.min(clock.t, tMax);
   const tt = niceTicks(tMax * 1.0001); const yt = [lo + pad, 0, hi - pad];
   return (
-    <svg width={w} height={h} className="plot">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="plot">
       <text x={L} y={17} className="svgsmall">{title}</text>
       <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#12161C" stroke="#3A424C" />
       {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#262C34" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
@@ -215,7 +215,7 @@ export function ElevatorInspector({ d }: { d: StepData }) {
   return (
     <div className="card inspector">
       <div className="panel-h">{t('elevator inspector ')}<span className="muted">(I / Esc)</span></div>
-      <svg width={300} height={170}>
+      <svg width={300} height={170} viewBox="0 0 300 170">
         <path d={`M ${150 + 120 * Math.cos(Math.PI)} 150 A 120 120 0 0 1 270 150`} fill="none" stroke="#3A424C" strokeWidth={10} />
         {[-30, -20, -10, 0, 10, 20, 30].map((v) => { const a = ang(v) - Math.PI / 2; return <g key={v}><line x1={150 + 108 * Math.cos(a)} y1={150 + 108 * Math.sin(a)} x2={150 + 128 * Math.cos(a)} y2={150 + 128 * Math.sin(a)} stroke="#8A95A1" /><text x={150 + 142 * Math.cos(a)} y={150 + 142 * Math.sin(a) + 5} textAnchor="middle" className="svgsmall">{v}</text></g>; })}
         {(() => { const a = ang(trim) - Math.PI / 2; return <line x1={150 + 100 * Math.cos(a)} y1={150 + 100 * Math.sin(a)} x2={150 + 132 * Math.cos(a)} y2={150 + 132 * Math.sin(a)} stroke={PH} strokeWidth={3} />; })()}
@@ -235,7 +235,7 @@ export function ControllerDiagram({ d }: { d: StepData }) {
   return (
     <div className="card ctl">
       <div className="panel-h">{t('inside the controller')} {t(sas ? '(SAS ON)' : '(SAS OFF — press C)')}</div>
-      <svg width={560} height={120}>
+      <svg width={560} height={120} viewBox="0 0 560 120">
         <g className="svgsmall" fill="none" stroke={CTL} strokeWidth={1.5}>
           <text x={8} y={50} stroke="none" fill={CTL}>r = 0</text>
           <line x1={60} y1={45} x2={100} y2={45} /><circle cx={112} cy={45} r={12} style={{ fill: "none" }} /><text x={106} y={50} stroke="none" fill={CTL}>Σ</text>
