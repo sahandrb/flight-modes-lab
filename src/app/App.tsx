@@ -16,6 +16,7 @@ import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
 import { SbForm, SbStatus, SbPanel } from './sbWidgets';
 import { t } from './i18n';
 import { useMobile } from './useMobile';
+import { nextVisGain } from '../scene/visualMotion';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -97,6 +98,9 @@ function onKey(e: KeyboardEvent) {
   else if (k === 'i' || k === 'I') set({ inspector: !s.inspector });
   else if (k === '[') set({ rateIdx: Math.max(0, s.rateIdx - 1) });
   else if (k === ']') set({ rateIdx: Math.min(RATES.length - 1, s.rateIdx + 1) });
+  else if (k === 'm' || k === 'M') set({ visGain: nextVisGain(s.visGain) });
+  else if (k === 'n' || k === 'N') set({ trimGhost: !s.trimGhost });
+  else if (k === 'o' || k === 'O') set({ loop: !s.loop });
   else if (k === 's' || k === 'S') set({ fullScale: !s.fullScale });
   else if (k === 'z' || k === 'Z') set({ ghostSP: !s.ghostSP });
   else if (k === 'x' || k === 'X') set({ ghostPH: !s.ghostPH });
@@ -174,6 +178,9 @@ function Monitor() {
       {d.lat && <div className="gimbal prose">{t('free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale')}</div>}
       {!d.lat && s.scene === 'tunnel' && <div className="gimbal prose">{t('pitch gimbal at CG ({0} % MAC) · freestream horizontal', d.point.cond.cgPctMac.toFixed(2))}</div>}
       {!mobile && <Overlays />}
+      {s.visGain > 1
+        ? <div className="visbadge prose" role="note">{t('visual motion ×{0} — numbers are true', s.lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹'[s.visGain] : s.visGain)}</div>
+        : <div className="visbadge one prose" role="note">{t('1:1 true scale')}</div>}
       {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">{t('computing (engine)…')}</div>}
     </div>
@@ -189,6 +196,10 @@ function Dock() {
       {b('−', '[', 'slower ([)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', ']', 'faster (])')}
       {b('1', '1', 'side camera')}{b('2', '2', 'chase camera')}{s.data?.lat && <>{b('3', '3', 'top view')}{b('4', '4', 'rear view')}</>}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
       {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b('?', '?', 'shortcuts')}
+      <span className="docksep" aria-hidden="true" />
+      <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>{t('motion')} ×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
+      <button className={s.trimGhost ? 'on' : ''} aria-pressed={s.trimGhost} title={t('trim ghost: fixed aircraft outline at the trim attitude (N)')} aria-label={t('trim ghost: fixed aircraft outline at the trim attitude (N)')} onClick={() => s.set({ trimGhost: !s.trimGhost })}>{t('trim ghost')}</button>
+      <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} title={t('loop playback: restart from t = 0 at the end (O)')} aria-label={t('loop playback: restart from t = 0 at the end (O)')} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
     </div>
   );
 }
@@ -227,7 +238,7 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
+  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['N', 'trim ghost on/off'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
   return <div className="card help prose"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 

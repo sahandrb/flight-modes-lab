@@ -2,6 +2,19 @@
 const m = (s: string) => '\u2066' + s + '\u2069';
 
 export const FA_UI: Record<string, string> = {
+  // teaching-video display options
+  'motion': 'حرکت',
+  'visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true': `بزرگ‌نمایی نمایشی حرکت ${m('×۱ / ×۳ / ×۵')} (${m('M')}) — فقط نمایش، اعداد واقعی می‌مانند`,
+  'visual motion magnification ×{0} (M) — display only, numbers stay true': `بزرگ‌نمایی نمایشی حرکت ${m('×{0}')} (${m('M')}) — فقط نمایش، اعداد واقعی می‌مانند`,
+  'visual motion ×{0} — numbers are true': `بزرگ‌نمایی نمایشی ${m('×{0}')} — اعداد واقعی`,
+  '1:1 true scale': 'مقیاس واقعی ۱:۱',
+  'trim ghost': 'شبح تریم',
+  'trim ghost: fixed aircraft outline at the trim attitude (N)': `شبح تریم: خط دور هواپیما، ثابت در وضعیت تریم (${m('N')})`,
+  'trim ghost on/off': 'شبح تریم روشن/خاموش',
+  'loop': 'تکرار',
+  'loop playback: restart from t = 0 at the end (O)': `تکرار پخش: در پایان دوباره از ${m('t = 0')} (${m('O')})`,
+  'loop playback on/off': 'تکرار پخش روشن/خاموش',
+  'visual motion ×1 / ×3 / ×5': `بزرگ‌نمایی نمایشی حرکت ${m('×۱ / ×۳ / ×۵')}`,
   'back (Esc / L)': `بازگشت (${m('Esc / L')})`,
   'engine': 'موتور', 'elevator doublet: q max [deg/s]': `دابلت الویتور: بیشینهٔ ${m('q [deg/s]')}`, 'elevator doublet: q min [deg/s]': `دابلت الویتور: کمینهٔ ${m('q [deg/s]')}`,
   'rudder doublet: r max [deg/s]': `دابلت سکان عمودی: بیشینهٔ ${m('r [deg/s]')}`, 'rudder doublet: r min [deg/s]': `دابلت سکان عمودی: کمینهٔ ${m('r [deg/s]')}`,

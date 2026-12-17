@@ -188,3 +188,18 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 @media (max-width:768px){.briefbtn{right:10px;bottom:10px;font-size:13px;padding:6px 12px}}
 .stage.mobile .dock{gap:3px;padding:5px 4px}
 .stage.mobile .dock button{font-size:12.5px;min-height:34px;min-width:32px;padding:2px 7px}
+
+/* teaching-video display options */
+.dock .docksep{width:1px;align-self:stretch;margin:4px 4px;background:var(--line2)}
+.dock button.on{background:#e8edf2;color:#0f1216;border-color:#e8edf2}
+.dock button.visgain{font-variant-numeric:tabular-nums;min-width:92px}
+.dock button:focus-visible{outline:2px solid #7FA3C8;outline-offset:2px}
+.visbadge{position:absolute;left:12px;top:10px;font-size:19px;font-weight:600;color:#0f1216;background:#E08A3C;border:1px solid #E08A3C;padding:2px 10px;border-radius:3px;letter-spacing:.1px}
+.visbadge.one{background:rgba(16,19,24,.86);color:#9aa5b1;border-color:var(--line2);font-weight:400}
+.lang-fa .visbadge{font-family:Vazirmatn,"Segoe UI",sans-serif}
+.stage.mobile .visbadge{left:6px;top:4px;font-size:10px;padding:1px 6px}
+.stage.mobile .dock .docksep{display:none}
+.stage.mobile .dock button.visgain{min-width:0}
+
+/* phone: the visual-motion badge sits under the time / camera line so the two never overlap */
+.stage.mobile .visbadge{top:22px}
