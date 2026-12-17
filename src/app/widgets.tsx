@@ -8,7 +8,7 @@ import { useUI, clock } from './store';
 import { sampleAt } from './playback';
 import { FROUDE_K, R2D } from '../core/units';
 
-export const SP = '#C8742B', PH = '#2F8C8C', CTL = '#3A3F44';
+export const SP = '#E08A3C', PH = '#4ECDC4', CTL = '#E8EDF2';
 
 export function useTick(fps = 15) {
   const [, set] = useState(0);
@@ -45,10 +45,10 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
     <div className="panel">
       <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
-        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#d5d7d9" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
-        <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
-        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
-          {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#8d9297" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
+        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+        <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
+        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
+          {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#6E7884" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
         {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">{t('dots: CG {0} % MAC', d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → '))}</text>}
@@ -90,7 +90,7 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
                 return <g key={i}>
                   <rect x={x} y={120 - bh} width={22} height={bh} fill={m.name === 'SP' ? SP : PH} opacity={0.85} />
                   <text x={x + 11} y={142} textAnchor="middle" className="svgsmall">{labels[i]}</text>
-                  <circle cx={x + 48} cy={100} r={11} fill="none" stroke="#9ba0a4" />
+                  <circle cx={x + 48} cy={100} r={11} fill="none" stroke="#6E7884" />
                   <line x1={x + 48} y1={100} x2={x + 48 + 11 * Math.cos(-ph[i] / R2D)} y2={100 + 11 * Math.sin(-ph[i] / R2D)} stroke={CTL} strokeWidth={2} />
                   <text x={x + 11} y={116 - bh} textAnchor="middle" className="svgsmall">{v.toFixed(v < 0.1 ? 3 : 2)}</text>
                 </g>;
@@ -120,15 +120,15 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
   return (
     <svg width={w} height={h} className="plot">
       <text x={L} y={17} className="svgsmall">{title}</text>
-      <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#fafafa" stroke="#c9ccce" />
-      {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#e3e5e6" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
+      <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#12161C" stroke="#3A424C" />
+      {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#262C34" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
       {[0, ...tt].filter((t) => X(t) < w - Rr - 44).map((t) => <text key={t} x={X(t)} y={h - 8} textAnchor="middle" className="svgsmall">{(t * k).toFixed(t * k < 10 ? 1 : 0)}</text>)}
       <text x={w - Rr} y={h - 8} textAnchor="end" className="svgsmall">{fs ? t('s ≈ full-scale') : 's'}</text>
       <text x={8} y={T + 12} className="svgsmall">{unit}</text>
-      {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#3A3F44" opacity={0.10} />))}
-      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#3A3F44">{t('shaded: {0} at limit (pos./rate)', sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', '))}</text>}
+      {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#E8EDF2" opacity={0.10} />))}
+      {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#E8EDF2">{t('shaded: {0} at limit (pos./rate)', sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', '))}</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
-      <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#3A3F44" strokeWidth={1} />
+      <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#E8EDF2" strokeWidth={1} />
       <g>{legendX(series.filter((s) => s.label).map((s) => ({ ...s, label: legendLabel(s.label) }))).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
     </svg>
   );
@@ -139,9 +139,9 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
   const ghosts = useUI((s) => s.ghostSP || s.ghostPH);
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
   const T = pb.t[pb.t.length - 1];
-  const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#8a8f94', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
-  const s2: Series[] = [{ t: pb.t, y: rel(pb.V, V0), color: CTL, label: 'ΔV [m/s]' }, { t: pb.t, y: rel(pb.theta, th0), color: '#8a8f94', label: 'Δθ [deg]', width: 1.5 }];
-  if (pb.compare) { const c = pb.compare, cl = pb.compareLabel ?? 'SAS off'; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#b9bcbf', label: `Δα, ${cl}`, width: 3 }, { t: c.t, y: rel(c.de, de0), color: '#b9bcbf', dash: '6 4', label: `Δδe, ${cl}`, width: 2 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#b9bcbf', label: `ΔV, ${cl}`, width: 3 }); }
+  const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#9AA5B1', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
+  const s2: Series[] = [{ t: pb.t, y: rel(pb.V, V0), color: CTL, label: 'ΔV [m/s]' }, { t: pb.t, y: rel(pb.theta, th0), color: '#9AA5B1', label: 'Δθ [deg]', width: 1.5 }];
+  if (pb.compare) { const c = pb.compare, cl = pb.compareLabel ?? 'SAS off'; s1.unshift({ t: c.t, y: rel(c.alpha, a0), color: '#56606B', label: `Δα, ${cl}`, width: 3 }, { t: c.t, y: rel(c.de, de0), color: '#56606B', dash: '6 4', label: `Δδe, ${cl}`, width: 2 }); s2.unshift({ t: c.t, y: rel(c.V, V0), color: '#56606B', label: `ΔV, ${cl}`, width: 3 }); }
   if (pb.ghosts && d.ghostsAvailable && ghosts) {
     s1.push({ t: pb.t, y: rel(pb.ghosts.sp.alpha, a0), color: SP, dash: '2 3', label: 'SP part' }, { t: pb.t, y: rel(pb.ghosts.ph.alpha, a0), color: PH, dash: '8 4', label: 'PH part' });
     s2.push({ t: pb.t, y: rel(pb.ghosts.sp.V, V0), color: SP, dash: '2 3', label: '' }, { t: pb.t, y: rel(pb.ghosts.ph.V, V0), color: PH, dash: '8 4', label: '' });
@@ -216,8 +216,8 @@ export function ElevatorInspector({ d }: { d: StepData }) {
     <div className="card inspector">
       <div className="panel-h">{t('elevator inspector ')}<span className="muted">(I / Esc)</span></div>
       <svg width={300} height={170}>
-        <path d={`M ${150 + 120 * Math.cos(Math.PI)} 150 A 120 120 0 0 1 270 150`} fill="none" stroke="#c9ccce" strokeWidth={10} />
-        {[-30, -20, -10, 0, 10, 20, 30].map((v) => { const a = ang(v) - Math.PI / 2; return <g key={v}><line x1={150 + 108 * Math.cos(a)} y1={150 + 108 * Math.sin(a)} x2={150 + 128 * Math.cos(a)} y2={150 + 128 * Math.sin(a)} stroke="#6b7075" /><text x={150 + 142 * Math.cos(a)} y={150 + 142 * Math.sin(a) + 5} textAnchor="middle" className="svgsmall">{v}</text></g>; })}
+        <path d={`M ${150 + 120 * Math.cos(Math.PI)} 150 A 120 120 0 0 1 270 150`} fill="none" stroke="#3A424C" strokeWidth={10} />
+        {[-30, -20, -10, 0, 10, 20, 30].map((v) => { const a = ang(v) - Math.PI / 2; return <g key={v}><line x1={150 + 108 * Math.cos(a)} y1={150 + 108 * Math.sin(a)} x2={150 + 128 * Math.cos(a)} y2={150 + 128 * Math.sin(a)} stroke="#8A95A1" /><text x={150 + 142 * Math.cos(a)} y={150 + 142 * Math.sin(a) + 5} textAnchor="middle" className="svgsmall">{v}</text></g>; })}
         {(() => { const a = ang(trim) - Math.PI / 2; return <line x1={150 + 100 * Math.cos(a)} y1={150 + 100 * Math.sin(a)} x2={150 + 132 * Math.cos(a)} y2={150 + 132 * Math.sin(a)} stroke={PH} strokeWidth={3} />; })()}
         {(() => { const a = ang(s.de) - Math.PI / 2; return <line x1={150} y1={150} x2={150 + 115 * Math.cos(a)} y2={150 + 115 * Math.sin(a)} stroke={CTL} strokeWidth={3} />; })()}
       </svg>

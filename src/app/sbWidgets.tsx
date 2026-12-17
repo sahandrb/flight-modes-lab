@@ -65,10 +65,10 @@ export function SbPanel({ d, w = 640 }: { d: StepData; w?: number }) {
   const colors = r.ol.map((_, i) => (i < 4 ? lonC(i) : latC(i)));
   const ctlData: StepData = { ...d, ctl: { kind: 'lon', s: [], labels: [], K: [], P: [], poles: r.cl ?? [], ol: r.ol, peak: { label: '', lqr: 0, ref: 0, refLabel: '' } } };
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
-  const s1: Series[] = [{ t: tr.t, y: rel(tr.alpha, t0.alphaDeg), color: CTL, label: 'Δα [°]' }, { t: tr.t, y: tr.q, color: '#8a8f94', label: 'q [°/s]', width: 1.5 }, { t: tr.t, y: rel(tr.de, t0.de), color: CTL, dash: '6 4', label: 'Δδe [°]', width: 1.2 }];
-  const s2: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.p, color: '#8a8f94', label: 'p [°/s]', width: 1.5 }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 },
+  const s1: Series[] = [{ t: tr.t, y: rel(tr.alpha, t0.alphaDeg), color: CTL, label: 'Δα [°]' }, { t: tr.t, y: tr.q, color: '#9AA5B1', label: 'q [°/s]', width: 1.5 }, { t: tr.t, y: rel(tr.de, t0.de), color: CTL, dash: '6 4', label: 'Δδe [°]', width: 1.2 }];
+  const s2: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.p, color: '#9AA5B1', label: 'p [°/s]', width: 1.5 }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 },
     { t: tr.t, y: rel(tr.da, t0.da), color: RL, dash: '6 4', label: 'Δδa', width: 1.2 }, { t: tr.t, y: rel(tr.dr, t0.dr), color: CTL, dash: '2 3', label: 'Δδr', width: 1.2 }];
-  const s3: Series[] = [{ t: tr.t, y: rel(tr.V, t0.V), color: CTL, label: 'ΔV [m/s]' }, { t: tr.t, y: rel(tr.theta, t0.thetaDeg), color: '#8a8f94', label: 'Δθ [°]', width: 1.5 }, { t: tr.t, y: rel(tr.phi, t0.phiDeg), color: RL, label: 'Δφ [°]', width: 1.5 },
+  const s3: Series[] = [{ t: tr.t, y: rel(tr.V, t0.V), color: CTL, label: 'ΔV [m/s]' }, { t: tr.t, y: rel(tr.theta, t0.thetaDeg), color: '#9AA5B1', label: 'Δθ [°]', width: 1.5 }, { t: tr.t, y: rel(tr.phi, t0.phiDeg), color: RL, label: 'Δφ [°]', width: 1.5 },
     ...(r.state.input === 'thr' ? [{ t: tr.t, y: rel(tr.thr, t0.thr), color: CTL, dash: '6 4', label: 'Δthr [%]', width: 1.2 }] : []), ...(r.state.input === 'gust' ? [{ t: tr.t, y: tr.wg, color: CTL, dash: '6 4', label: 'w_g [m/s]', width: 1.2 }] : [])];
   const modes = [...r.lonModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.zeta, T: m.period })), ...r.latModes.map((m) => ({ n: m.name, re: m.re, im: m.im, z: m.im ? m.zeta : NaN, T: m.im ? m.period : NaN }))];
   return (

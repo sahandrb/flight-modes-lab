@@ -1,7 +1,7 @@
 // MIT — panels for the LQR (9–10) and Kalman filter (11) lessons.
-// Colours (documented in docs/buildkit/00_architecture.md): LQR closed loop = control dark #3A3F44 (filled square),
-// SAS = mid grey #8a8f94 (×), open loop = hollow circle in the mode colour; KF estimate = muted olive #6B7F3A,
-// truth = control dark, raw measurements = light grey #b9bcbf. Nothing else is new.
+// Colours (documented in docs/buildkit/00_architecture.md): LQR closed loop = control ink #E8EDF2 (light on the dark theme) (filled square),
+// SAS = mid grey #9AA5B1 (×), open loop = hollow circle in the mode colour; KF estimate = muted olive #A3B865,
+// truth = control ink, raw measurements = dim grey #56606B. Nothing else is new.
 import { t as tl } from './i18n';
 import { useState } from 'react';
 import type { StepData, Pole } from './lessons';
@@ -11,7 +11,7 @@ import { DR, RL } from './latWidgets';
 import { R2D } from '../core/units';
 import { R_SIG, KT, SIG_W, L_W, KF_DT } from '../core/kf';
 
-export const EST = '#6B7F3A', SASC = '#8a8f94', MEAS = '#b9bcbf';
+export const EST = '#A3B865', SASC = '#9AA5B1', MEAS = '#56606B';
 const olColor = (kind: 'lon' | 'lat', p: Pole) => kind === 'lon' ? (Math.abs(p.im) > 2 ? SP : PH) : Math.abs(p.im) > 1e-6 ? DR : RL;
 
 export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepData; w?: number; h?: number; olColors?: string[]; title?: string }) {
@@ -30,16 +30,16 @@ export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepDat
     <div className="panel">
       <div className="panel-h">{tl('s-plane')} <span className="muted">· {tl(zoom ? 'zoom near origin' : 'all poles')} {tl('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(!zoom)}>
-        {[0.3, 0.5, 0.7].map((z) => { const L = R * 1.5, s = Math.sqrt(1 - z * z); return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * s)} stroke="#d5d7d9" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * s)} stroke="#d5d7d9" /><text x={X(-R * 1.05 * z)} y={Math.max(16, Y(R * 1.05 * s) + 4)} textAnchor="middle" className="svgsmall" fill="#9ba0a4">ζ {z}</text></g>; })}
-        <line x1={20} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
-        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text></g>)}
+        {[0.3, 0.5, 0.7].map((z) => { const L = R * 1.5, s = Math.sqrt(1 - z * z); return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * s)} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * s)} stroke="#2E353E" /><text x={X(-R * 1.05 * z)} y={Math.max(16, Y(R * 1.05 * s) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+        <line x1={20} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
+        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text></g>)}
         <text x={24} y={y0 - 8} className="svgsmall">Re λ [1/s]</text>
         {c.ol.map((p, i) => inR(p) && <circle key={'o' + i} cx={X(p.re)} cy={Y(p.im)} r={8} fill="none" stroke={olColors?.[i] ?? olColor(c.kind, p)} strokeWidth={2.5} />)}
         {c.sas?.filter(inR).map((p, i) => <g key={'s' + i} stroke={SASC} strokeWidth={2.5}><line x1={X(p.re) - 7} y1={Y(p.im) - 7} x2={X(p.re) + 7} y2={Y(p.im) + 7} /><line x1={X(p.re) - 7} y1={Y(p.im) + 7} x2={X(p.re) + 7} y2={Y(p.im) - 7} /></g>)}
         {c.poles.filter(inR).map((p, i) => <rect key={'l' + i} x={X(p.re) - 6} y={Y(p.im) - 6} width={12} height={12} fill={CTL} />)}
         {off.length > 0 && <text x={30} y={22} className="svgsmall" fill={CTL}>{tl(off.length > 1 ? '◀ {0} closed-loop poles off-scale at {1}' : '◀ {0} closed-loop pole off-scale at {1}', off.length, off.map((p) => fmt(p.re, 0)).join(', '))}</text>}
         <g transform={`translate(30, ${h - 14})`} className="svgsmall">
-          <circle cx={6} cy={-5} r={6} fill="none" stroke="#8d9297" strokeWidth={2} /><text x={18} y={0}>{tl('open loop')}</text>
+          <circle cx={6} cy={-5} r={6} fill="none" stroke="#6E7884" strokeWidth={2} /><text x={18} y={0}>{tl('open loop')}</text>
           {c.sas && <><g stroke={SASC} strokeWidth={2}><line x1={120} y1={-11} x2={132} y2={1} /><line x1={120} y1={1} x2={132} y2={-11} /></g><text x={140} y={0}>{tl('SAS (lesson 5)')}</text></>}
           {c.poles.length > 0 && <><rect x={c.sas ? 280 : 120} y={-11} width={11} height={11} fill={CTL} /><text x={c.sas ? 298 : 138} y={0}>{tl(title ?? 'LQR')}</text></>}
         </g>

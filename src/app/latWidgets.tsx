@@ -11,7 +11,7 @@ import { idxAt } from './playback';
 import { Plot, type Series, fmt, CTL, useTick } from './widgets';
 import { FROUDE_K, R2D } from '../core/units';
 
-export const DR = '#7B5E8E', RL = '#4C6A88';
+export const DR = '#A98BC4', RL = '#7FA3C8';
 const colorOf = (m: LatMode) => (m.name === 'DR' ? DR : RL);
 
 export function latSample(tr: LatTrace, t: number) {
@@ -34,14 +34,14 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
     <div className="panel">
       <div className="panel-h">{tl('s-plane, lateral')} <span className="muted">· {tl(zoom === 'all' ? 'all poles' : 'zoom near origin')} {tl('(click to switch)')}</span></div>
       <svg width={w} height={h} onClick={() => setZoom(zoom === 'all' ? 'slow' : 'all')}>
-        <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#8d9297" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#8d9297" />
-        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#8d9297" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
-          {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#8d9297" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
+        <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
+        {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
+          {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#6E7884" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {ms.map((m) => {
           const c = colorOf(m), off = m.re < -R * 1.05;
           const marks = m.name === 'DR' ? [1, -1].map((sg) => <circle key={sg} cx={X(m.re)} cy={Y(sg * m.im)} r={8} fill="none" stroke={c} strokeWidth={2.5} />)
-            : [<rect key="r" x={X(m.re) - 7} y={y0 - 7} width={14} height={14} fill={m.name === 'ROLL' ? c : '#f6f6f6'} stroke={c} strokeWidth={2.5} />];
+            : [<rect key="r" x={X(m.re) - 7} y={y0 - 7} width={14} height={14} fill={m.name === 'ROLL' ? c : '#14181F'} stroke={c} strokeWidth={2.5} />];
           const lx = X(m.re), right = lx > w - 150, ly = m.name === 'DR' ? Y(m.im) - 12 : m.name === 'ROLL' ? y0 - 16 : y0 + 34;
           const name = m.name === 'DR' ? 'Dutch roll' : m.name === 'ROLL' ? 'roll subsidence' : 'spiral';
           return <g key={m.name} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)}>{marks}
@@ -93,11 +93,11 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
 export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   const tr = d.lat!.trace, T = tr.t[tr.t.length - 1], t0 = d.lat!.point.trim;
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
-  const s1: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 }, { t: tr.t, y: tr.p, color: '#8a8f94', label: 'p [°/s]', width: 1.5 },
+  const s1: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 }, { t: tr.t, y: tr.p, color: '#9AA5B1', label: 'p [°/s]', width: 1.5 },
     { t: tr.t, y: rel(tr.dr, t0.dr), color: CTL, dash: '6 4', label: 'Δδr [°]', width: 1.2 }, { t: tr.t, y: rel(tr.da, t0.da), color: RL, dash: '6 4', label: 'Δδa [°]', width: 1.2 }];
-  const s2: Series[] = [{ t: tr.t, y: tr.phi, color: CTL, label: 'φ [°]' }, { t: tr.t, y: tr.psi, color: '#8a8f94', label: 'ψ [°]', width: 1.5 }];
+  const s2: Series[] = [{ t: tr.t, y: tr.phi, color: CTL, label: 'φ [°]' }, { t: tr.t, y: tr.psi, color: '#9AA5B1', label: 'ψ [°]', width: 1.5 }];
   const c = d.lat!.compare, cl = d.lat!.compareLabel ?? 'compare';
-  if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#b9bcbf', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#d3d5d7', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#b9bcbf', label: `φ, ${cl}`, width: 3 }); }
+  if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#56606B', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#3E4650', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#56606B', label: `φ, ${cl}`, width: 3 }); }
   return (
     <div className="panel">
       <div className="panel-h">{tl('time histories')} <span className="muted">· {tLabel(d.lat!.label)}</span></div>
