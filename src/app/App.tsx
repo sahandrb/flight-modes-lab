@@ -225,6 +225,8 @@ export function App() {
     (window as any).__fml = { useUI, clock, go };
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onHash); };
   }, []);
+  // keep the document language in sync so screen readers and hyphenation follow the English / Persian switch
+  useEffect(() => { document.documentElement.lang = s.lang; }, [s.lang]);
   void params;
   return (
     <div className="viewport">
