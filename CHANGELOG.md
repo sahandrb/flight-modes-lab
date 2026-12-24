@@ -8,6 +8,9 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 ## [Unreleased]
 
 ### Added
+- Classroom / projector presenter mode (`?present=1`, header toggle, `P`) with larger high-contrast type, tunnel/plots focus views, lecture shortcuts (`[ ]`, `L` loop, `?` cheat-sheet) and English / Persian labels.
+- Board-style state-space and modal inspector (`B`): live 4×4 `A`, `B` and closed-loop `A − BK`, derivative tooltips, eigenvalue table at 5.5 % and Froude full scale, and pole ↔ eigenvector highlighting.
+- Time-history scrubber: click or drag a plot to set `t`, pause playback and update the 3-D attitude, surfaces and read-outs.
 - Project README with honest status, the real NASA AirSTAR GTM T2 (credited NASA photos), the rebuilt Blender
   digital twin, wind-tunnel concept renders and animations, the six lesson designs, and the 5.5 %-scale explanation.
 - Phase documents M0–M10 in `docs/phases/`, each with goal, method, key equations, deliverables and definition of done.
