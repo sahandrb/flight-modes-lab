@@ -139,6 +139,54 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   check(/سهند رنجبری‌پور/.test(await pg.$eval('.tb-l .byline', (e) => e.textContent) ?? ''), 'Persian signature is shown in Persian mode');
   await pg.close();
 }
+
+// 8) classroom presenter mode, board inspector, plot scrubber
+{
+  const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  pg.on('pageerror', (e) => errs.push('pageerror (present): ' + String(e)));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (present): ' + m.text()); });
+  await pg.goto(base + '?present=1#/l/2/s/2?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  const presentOn = await pg.evaluate(() => window.__fml.useUI.getState().present);
+  check(presentOn && (await pg.$('.stage.present')) !== null, '?present=1 opens classroom presenter mode');
+  await pg.waitForSelector('.board', { timeout: 10000 }).catch(() => {});
+  check((await pg.$('.board')) !== null, 'presenter mode opens the state-space board');
+  const aText = (await pg.locator('.board').textContent().catch(() => '')) ?? '';
+  check(/A/.test(aText) && /\d/.test(aText), 'board shows numeric A matrix entries');
+  await pg.keyboard.press('p'); await pg.waitForTimeout(200);
+  check(!(await pg.evaluate(() => window.__fml.useUI.getState().present)), 'P leaves presenter mode');
+  await pg.keyboard.press('p'); await pg.waitForTimeout(200);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().present), 'P re-enters presenter mode');
+  await pg.keyboard.press('?'); await pg.waitForTimeout(150);
+  check((await pg.$('.help')) !== null, '? opens the keyboard shortcut overlay');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
+  await pg.getByTitle(/focus the 3-D tunnel|تمرکز روی تونل/).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().focusView === 'tunnel'), 'focus view can spotlight the tunnel');
+  await pg.getByTitle(/focus the plots and s-plane|تمرکز روی نمودارها/).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().focusView === 'plots'), 'focus view can spotlight the plots');
+  await pg.goto(base + '#/l/3/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  await pg.keyboard.press('b'); await pg.waitForTimeout(200);
+  check((await pg.$('.board')) !== null, 'B opens the board inspector');
+  await pg.locator('.board-modes tbody tr').first().hover();
+  const hi = await pg.evaluate(() => window.__fml.useUI.getState().highlight);
+  check(!!hi, `hovering a modal row highlights a mode (${hi})`);
+  await pg.keyboard.press('b'); await pg.waitForTimeout(150);
+  const plot = pg.locator('svg.plot.scrub').first();
+  const box = await plot.boundingBox();
+  if (box) await pg.mouse.click(box.x + box.width * 0.55, box.y + box.height * 0.5);
+  await pg.waitForTimeout(150);
+  const tScrub = await pg.evaluate(() => window.__fml.clock.t);
+  check(tScrub > 0.4, `clicking a time-history plot scrubs t (t = ${tScrub.toFixed(2)})`);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().playing) === false, 'scrubbing pauses playback');
+  await pg.keyboard.press('b'); await pg.waitForTimeout(150);
+  await pg.keyboard.press('k'); await pg.waitForTimeout(200);
+  check(await pg.evaluate(() => document.documentElement.lang === 'fa' || window.__fml.useUI.getState().lang === 'fa'), 'K still toggles Persian in the lecture UI');
+  const boardFa = (await pg.locator('.board-h').textContent().catch(() => '')) ?? '';
+  check(/[\u0600-\u06FF]/.test(boardFa), 'board inspector title is translated in Persian');
+  await pg.close();
+}
+
 // 5) console
 check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);
 await browser.close();
