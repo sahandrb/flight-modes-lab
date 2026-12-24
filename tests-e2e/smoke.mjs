@@ -187,6 +187,37 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.close();
 }
 
+// 9) Wave 2: grid, flying qualities, snapshot, notes, CSV/SVG export hooks
+{
+  const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  pg.on('pageerror', (e) => errs.push('pageerror (wave2): ' + String(e)));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (wave2): ' + m.text()); });
+  await pg.goto(base + '#/l/2/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  await pg.getByTitle(/teaching grid/).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().grid), 'teaching grid toggles on');
+  check((await pg.locator('svg.splane').textContent() ?? '').includes('0.707'), 'grid labels the ζ = 0.707 ray');
+  await pg.getByTitle(/MIL-F-8785C/).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().fq), 'flying-qualities overlay toggles on');
+  check(/Level/.test((await pg.locator('.fqbadge').textContent()) ?? ''), 's-plane shows a live flying-qualities Level badge');
+  await pg.getByRole('button', { name: 'snapshot', exact: true }).click();
+  check(await pg.evaluate(() => !!window.__fml.useUI.getState().snapshot), 'snapshot freezes the current run');
+  await pg.keyboard.press('c'); await pg.waitForFunction(() => !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  check(/Δζ/.test((await pg.locator('.comparebar .delta').textContent()) ?? ''), 'compare strip shows Δζ after SAS toggle');
+  await pg.getByRole('button', { name: 'clear snapshot' }).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().snapshot === null), 'clear snapshot removes the overlay');
+  await pg.getByRole('button', { name: 'Instructor notes' }).click();
+  check((await pg.$('.notes')) !== null, 'instructor notes drawer opens');
+  await pg.getByRole('button', { name: 'reveal answer' }).click();
+  check(/Answer:/.test((await pg.locator('.notes').textContent()) ?? ''), 'instructor notes reveal the prediction answer');
+  const csv = await pg.evaluate(() => { const s = window.__fml.useUI.getState(); return s.data ? true : false; });
+  check(csv && (await pg.getByRole('button', { name: 'export CSV' }).count()) === 1, 'CSV export button is present');
+  check((await pg.locator('svg.splane').count()) === 1 && (await pg.locator('svg.plot').count()) >= 1, 's-plane and plot SVGs are exportable');
+  await pg.keyboard.press('k'); await pg.waitForTimeout(200);
+  check(/یادداشت استاد/.test((await pg.locator('.notes-h').textContent()) ?? ''), 'instructor notes title is Persian');
+  await pg.close();
+}
+
 // 5) console
 check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);
 await browser.close();
