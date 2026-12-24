@@ -14,10 +14,17 @@ describe('3-D teaching vectors', () => {
   });
   it('the scene draws the body triad and velocity arrow only from the vectors flag', () => {
     const src = readFileSync('src/scene/Scene.tsx', 'utf8');
-    expect(src).toMatch(/ui\.vectors && <TeachTriad/);
-    expect(src).toMatch(/ui\.vectors && <TeachVelocity/);
+    expect(src).toMatch(/vectors && <TeachTriad/);
+    expect(src).toMatch(/V \(at γ\)/);
     expect(src).toMatch(/x<sub>b<\/sub>/);
     expect(src).toMatch(/y<sub>b<\/sub>/);
     expect(src).toMatch(/z<sub>b<\/sub>/);
+  });
+  it('longitudinal lessons render only the free-flight scene', () => {
+    const src = readFileSync('src/scene/Scene.tsx', 'utf8');
+    expect(src).not.toMatch(/TunnelScene|TunnelRoom|function Smoke|streamlines/);
+    expect(src).toMatch(/lat \? <LatScene \/> : <FreeScene \/>/);
+    expect(src).toMatch(/ghostSP/);
+    expect(src).toMatch(/axes && <BodyAxes/);
   });
 });
