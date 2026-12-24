@@ -7,6 +7,8 @@ import type { Playback, StepData } from './lessons';
 import { useUI, clock } from './store';
 import { sampleAt, timeFromPlotX } from './playback';
 import { FROUDE_K, R2D } from '../core/units';
+import { FqBadge, GridMarks, SPlaneToggles } from './splaneGrid';
+import { snapSeries } from './snapshot';
 
 export const SP = '#E08A3C', PH = '#4ECDC4', CTL = '#E8EDF2';
 
@@ -22,6 +24,8 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   const fs = useUI((s) => s.fullScale);
   const highlight = useUI((s) => s.highlight);
   const present = useUI((s) => s.present);
+  const gridOn = useUI((s) => s.grid || s.fq);
+  const snap = useUI((s) => s.snapshot);
   const [hover, setHover] = useState<Mode | null>(null);
   const [zoom, setZoom] = useState<'SP' | 'PH'>('SP');
   const all = [...d.poles, ...(d.polesCl ?? []), ...(d.poleTrail?.flatMap((t) => t.modes) ?? [])];
@@ -50,15 +54,18 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   };
   return (
     <div className="panel">
-      <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span></div>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
-        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+      <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span> <SPlaneToggles /></div>
+      <FqBadge d={d} />
+      <svg className="splane" data-export="splane" width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
+        {!gridOn && [0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+        <GridMarks R={R} X={X} Y={Y} x0={x0} y0={y0} w={w} />
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#6E7884" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
         {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">{t('dots: CG {0} % MAC', d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → '))}</text>}
+        {snap?.poles.filter((m) => m.name === 'SP' || m.name === 'PH').map((m) => [1, -1].map((sg) => <circle key={'snap' + m.name + sg} cx={X(m.re)} cy={Y(sg * m.im)} r={7} fill="none" stroke="#6E7884" strokeWidth={1.5} opacity={0.55} />))}
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
         {d.polesCl?.map((m) => pole(m, 'cl', 'c' + m.name))}
       </svg>
@@ -161,6 +168,7 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
 export function TimePlots({ d, w = 640, compact = false }: { d: StepData; w?: number; compact?: boolean }) {
   const pb = d.playback, a0 = d.point.trim.alphaDeg, th0 = d.point.trim.thetaDeg, V0 = d.point.trim.V, de0 = d.point.trim.de;
   const ghosts = useUI((s) => s.ghostSP || s.ghostPH);
+  const snap = useUI((s) => s.snapshot);
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
   const T = pb.t[pb.t.length - 1];
   const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#9AA5B1', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
@@ -170,6 +178,9 @@ export function TimePlots({ d, w = 640, compact = false }: { d: StepData; w?: nu
     s1.push({ t: pb.t, y: rel(pb.ghosts.sp.alpha, a0), color: SP, dash: '2 3', label: 'SP part' }, { t: pb.t, y: rel(pb.ghosts.ph.alpha, a0), color: PH, dash: '8 4', label: 'PH part' });
     s2.push({ t: pb.t, y: rel(pb.ghosts.sp.V, V0), color: SP, dash: '2 3', label: '' }, { t: pb.t, y: rel(pb.ghosts.ph.V, V0), color: PH, dash: '8 4', label: '' });
   }
+  const sa = snapSeries(snap, 'alpha'), sv = snapSeries(snap, 'V');
+  if (sa) s1.unshift({ t: sa.t, y: sa.y, color: '#6E7884', label: t('snapshot'), width: 3, opacity: 0.55 });
+  if (sv) s2.unshift({ t: sv.t, y: sv.y, color: '#6E7884', label: t('snapshot'), width: 3, opacity: 0.55 });
   return (
     <div className="panel">
       <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(pb.label)} · {t('click or drag to scrub t')}</span></div>

@@ -1,6 +1,7 @@
 // MIT — UI state (zustand) + a mutable playback clock (read per frame, never triggers React renders).
 import { create } from 'zustand';
 import type { StepData } from './lessons';
+import type { Snapshot } from './snapshot';
 import { SB_DEFAULT, type SbState } from './sandbox';
 import type { VisGain } from '../scene/visualMotion';
 
@@ -25,6 +26,7 @@ export interface UIState {
   focusView: 'split' | 'tunnel' | 'plots'; // presenter spotlight
   board: boolean; // board-style state-space & modal inspector
   highlight: string | null; // cross-highlight: SP, PH, DR, ROLL, SPIRAL, or CL variants
+  grid: boolean; fq: boolean; notes: boolean; snapshot: Snapshot | null;
   set: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>((set) => ({
@@ -32,6 +34,7 @@ export const useUI = create<UIState>((set) => ({
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
   ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, loop: false, multiAngle: false, mTab: 'splane', mMore: false, data: null, computing: false, lang: 'en',
   present: false, focusView: 'split', board: false, highlight: null,
+  grid: false, fq: false, notes: false, snapshot: null,
   set: (p) => set(p),
 }));
 

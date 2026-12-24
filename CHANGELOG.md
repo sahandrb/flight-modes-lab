@@ -8,6 +8,9 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 ## [Unreleased]
 
 ### Added
+- S-plane teaching grid (ζ = 0.2, 0.4, 0.707, 0.9 and ωn arcs) and MIL-F-8785C Class III / Category B flying-qualities Level badges.
+- Snapshot & compare overlay with Δζ, Δωn and Δpeak, plus instructor notes for all 12 lessons (EN + FA).
+- One-click CSV run export (trim, A, B, time histories) and slide-ready SVG export of the s-plane or a time-history plot.
 - Classroom / projector presenter mode (`?present=1`, header toggle, `P`) with larger high-contrast type, tunnel/plots focus views, lecture shortcuts (`[ ]`, `L` loop, `?` cheat-sheet) and English / Persian labels.
 - Board-style state-space and modal inspector (`B`): live 4×4 `A`, `B` and closed-loop `A − BK`, derivative tooltips, eigenvalue table at 5.5 % and Froude full scale, and pole ↔ eigenvector highlighting.
 - Time-history scrubber: click or drag a plot to set `t`, pause playback and update the 3-D attitude, surfaces and read-outs.

@@ -5,6 +5,7 @@ import { useUI } from './store';
 import type { StepData } from './lessons';
 import { boardModel, boardModes, entryHint, entrySymbol, fmtEntry, type BoardModel } from './boardMath';
 import { fmt } from './widgets';
+import { flyingQualities, levelLabel } from './flyingQualities';
 
 function hintOf(model: BoardModel, kind: 'A' | 'B', i: number, j: number) {
   const lang = useUI.getState().lang;
@@ -68,6 +69,7 @@ export function BoardInspector({ d }: { d: StepData }) {
       <div className="board-h">
         <b>{t('state-space and modal inspector')}</b>
         <span className="muted"> · {model.axis === 'lon' ? t('longitudinal 4×4') : t('lateral-directional 4×4')} · {loopName} · V₀ = {model.V.toFixed(2)} m/s</span>
+        {s.fq && flyingQualities(d, s.sas).map((r) => <span key={r.mode} className={'fqbadge lv' + r.level}>{r.mode} {t(levelLabel(r.level))}</span>)}
         <button className="board-x" onClick={() => s.set({ board: false })} aria-label={t('close inspector')}>{t('close')}</button>
       </div>
       <div className="board-body">
