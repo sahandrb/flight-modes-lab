@@ -5,11 +5,12 @@ import { LESSONS } from './lessons';
 import { loadLab, getLab, params } from './engine';
 import { SceneCanvas } from '../scene/Scene';
 import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInspector, ControllerDiagram, useTick } from './widgets';
+import { sampleAt } from './playback';
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { NavMenu } from './NavMenu';
 import { useStageFolds } from './stageFolds';
-import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
+import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card, latSample } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
 import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
 import { SbForm, SbStatus, SbPanel } from './sbWidgets';
@@ -121,7 +122,7 @@ function onKey(e: KeyboardEvent) {
   else if (k === 'o' || k === 'O') set({ loop: !s.loop });
   else if (k === 'E' && e.shiftKey) set({ showACard: !s.showACard });
   else if (k === 'e') set({ showEq: !s.showEq });
-  else if (k === 'v' || k === 'V') set({ view: s.view === 'room' ? 'tunnel' : 'room', playing: false });
+  else if (k === 'v' || k === 'V') set({ vectors: !s.vectors });
   else if (k === 'Escape') set({ view: 'room', inspector: false, showACard: false, help: false, board: s.present ? s.board : false, highlight: null });
   else if (k === 't' || k === 'T') set({ scene: s.scene === 'tunnel' ? 'free' : 'tunnel', multiAngle: false });
   else if (k === '1') set({ cam: 'side', view: 'room', multiAngle: false });
@@ -166,6 +167,7 @@ function TopBar() {
           <button className={'presentbtn' + (s.focusView === 'plots' ? ' on' : '')} aria-pressed={s.focusView === 'plots'} title={t('focus the plots and s-plane')} onClick={() => s.set({ focusView: s.focusView === 'plots' ? 'split' : 'plots' })}>{t('plots')}</button>
         </>}
         {!s.menu && !s.sources && <button className={'presentbtn' + (s.board && s.focusView === 'split' ? ' on' : '')} aria-pressed={s.board} title={t('state-space and modal inspector (B)')} aria-label={t('state-space and modal inspector (B)')} onClick={() => s.set({ board: !s.board, focusView: 'split' })}>{t('board')}</button>}
+        {!s.menu && !s.sources && <button className={'presentbtn' + (s.vectors ? ' on' : '')} aria-pressed={s.vectors} title={t('body axes and velocity vector (V)')} aria-label={t('body axes and velocity vector (V)')} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>}
         <button className="langbtn" title={t('language: English / فارسی (K)')} aria-label={t('language: English / فارسی (K)')} onClick={() => { s.set({ lang: s.lang === 'fa' ? 'en' : 'fa' }); writeHash(); }}>{s.lang === 'fa' ? 'EN' : 'فا'}</button>
       </div>
     </div>
@@ -208,6 +210,16 @@ function MobileTop() {
   return <div ref={foldRef} className="mtop"><Overlays part="top" /></div>;
 }
 
+function VectorLegend({ d }: { d: NonNullable<ReturnType<typeof useUI.getState>['data']> }) {
+  useTick(15);
+  if (d.lat) {
+    const s = latSample(d.lat.trace, clock.t);
+    return <div className="vecpill" role="status" dir="ltr">α {s.alpha.toFixed(1)}° · β {s.beta.toFixed(1)}°</div>;
+  }
+  const s = sampleAt(d.playback, clock.t);
+  return <div className="vecpill" role="status" dir="ltr">α {s.alpha.toFixed(1)}° · β 0.0°</div>;
+}
+
 function Monitor() {
   const s = useUI(); useTick(15);
   const mobile = useMobile();
@@ -226,6 +238,7 @@ function Monitor() {
         ? <div className="visbadge prose" role="note">{t('visual motion ×{0} — numbers are true', s.lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹'[s.visGain] : s.visGain)}</div>
         : <div className="visbadge one prose" role="note">{t('1:1 true scale')}</div>}
       {s.multiAngle && (() => { const i = ANGLE_CAMS.indexOf(s.cam); const seg = angleSegment(d.playback.t[d.playback.t.length - 1]); const fa = s.lang === 'fa'; const n = (v: number) => fa ? String(v).replace(/\d/g, (c) => ANGLE_FA[+c]) : String(v); return <div className="anglebadge prose" role="status">{t('ANGLE {0}/4 · {1} (0–{2} s)', n(i + 1), t(ANGLE_NAMES[Math.max(0, i)]), n(seg))}</div>; })()}
+      {s.vectors && <VectorLegend d={d} />}
       {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">{t('computing (engine)…')}</div>}
     </div>
@@ -250,7 +263,7 @@ function Dock() {
     <div className="dock">
       {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}<button className={"ma" + (s.multiAngle ? " on" : "")} aria-pressed={s.multiAngle} title={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} aria-label={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} onClick={toggleMultiAngle}>{t('360° 3s')}</button>{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
       {b('−', ',', 'slower (,)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', '.', 'faster (.)')}
-      {b('1', '1', 'side camera')}{b('2', '2', 'front 3/4 camera')}{b('3', '3', 'top camera')}{b('4', '4', s.data?.lat ? 'rear view' : 'rear 3/4 camera')}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
+      {b('1', '1', 'side camera')}{b('2', '2', 'front 3/4 camera')}{b('3', '3', 'top camera')}{b('4', '4', s.data?.lat ? 'rear view' : 'rear 3/4 camera')}<button title={t('enter or leave the tunnel')} aria-label={t('enter or leave the tunnel')} onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room', playing: false })}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button><button className={s.vectors ? 'on' : ''} aria-pressed={s.vectors} title={t('body axes and velocity vector (V)')} aria-label={t('body axes and velocity vector (V)')} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>
       {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b(s.board ? 'board ▾' : 'board', 'b', 'state-space and modal inspector (B)')}{b('?', '?', 'shortcuts')}
       <span className="docksep" aria-hidden="true" />
       <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>{t('motion')} ×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
@@ -271,7 +284,7 @@ function Drawer({ force = false }: { force?: boolean }) {
           <label> {t('CG step:')} <input type="range" min={0} max={CG_STEPS.length - 1} value={s.cgIndex} onChange={(e) => { s.set({ cgIndex: +e.target.value }); recompute(); }} /> {CG_STEPS[s.cgIndex]} {t('% MAC (used in lesson 2, step 4)')}</label></div>}
         {s.drawerTab === 'Controller' && d && <div className="prose">{t('SAS {0} (C). Target ζ_SP = 0.7, ωn_SP = open-loop value, phugoid kept.', s.sas ? 'ON' : 'OFF')} {d.sasDesign ? <span dir="ltr">K = [{d.sasDesign.K.map((k) => k.toPrecision(3)).join(', ')}]</span> : t('K shown in lessons 5–6.')} {t('K_r = 0 (r = 0 in the MVP).')}</div>}
         {s.drawerTab === 'Disturbance' && <div className="prose">{t('1 − cos vertical gust, W_g = 1.0 m/s up, L_g = 20 m (lesson 6; G replays it). Enters only through the air-relative velocity.')}</div>}
-        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side', multiAngle: false })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase', multiAngle: false })}>{t('Front 3/4 (2)')}</button> <button onClick={() => s.set({ cam: 'top', multiAngle: false })}>{t('Top (3)')}</button> <button onClick={() => s.set({ cam: 'rear', multiAngle: false })}>{t(s.data?.lat ? 'Rear (4)' : 'Rear 3/4 (4)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room' })}>{t('enter tunnel (V)')}</button></div>}
+        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side', multiAngle: false })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase', multiAngle: false })}>{t('Front 3/4 (2)')}</button> <button onClick={() => s.set({ cam: 'top', multiAngle: false })}>{t('Top (3)')}</button> <button onClick={() => s.set({ cam: 'rear', multiAngle: false })}>{t(s.data?.lat ? 'Rear (4)' : 'Rear 3/4 (4)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room' })}>{t('enter tunnel')}</button></div>}
         {s.drawerTab === 'Display' && <div>
           {(['smoke', 'axes', 'fullScale', 'ghostSP', 'ghostPH', 'rec'] as const).map((k) => <label key={k} className="chk"><input type="checkbox" checked={s[k]} onChange={() => s.set({ [k]: !s[k] } as any)} /> {t(({ smoke: 'smoke lines', axes: 'body axes + α arc', fullScale: 'full-scale time (S)', ghostSP: 'SP ghost (Z)', ghostPH: 'PH ghost (X)', rec: 'recording mode' } as any)[k])}</label>)}
           <button onClick={() => s.set({ sources: true })}>{t('Model & Sources')}</button></div>}
@@ -293,7 +306,7 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←  or  [ / ]', 'next / previous step'], ['R', 'reset step'], ['P', 'classroom presenter mode'], ['B', 'state-space and modal inspector'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], [', / .', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['L', 'loop playback on/off'], ['K', 'language EN / FA'], ['?', 'keyboard shortcuts'], ['Esc', 'leave tunnel / close']];
+  const rows = [['Space', 'play / pause'], ['→ / ←  or  [ / ]', 'next / previous step'], ['R', 'reset step'], ['P', 'classroom presenter mode'], ['B', 'state-space and modal inspector'], ['E / Shift+E', 'equation / A-card'], ['V', 'body axes and velocity vector'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], [', / .', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['L', 'loop playback on/off'], ['K', 'language EN / FA'], ['?', 'keyboard shortcuts'], ['Esc', 'leave tunnel / close']];
   return <div className="card help prose" role="dialog" aria-label={t('keyboard shortcuts')}><div className="panel-h">{t('keyboard shortcuts')}</div><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 
@@ -317,7 +330,8 @@ function MobileTransport() {
       {s.mMore && <div className="mrow msecondary" role="toolbar" aria-label={t('more controls')}>
         <button className="step" title={t('next step (→)')} aria-label={t('next step (→)')} onClick={() => key('ArrowRight')}>⏭</button>
         {(['1', '2', '3', '4'] as const).map((k) => <button key={k} className={ANGLE_CAMS[+k - 1] === s.cam && !s.multiAngle ? 'on' : ''} aria-pressed={ANGLE_CAMS[+k - 1] === s.cam} title={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} aria-label={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} onClick={() => key(k)}>{k}</button>)}
-        <button onClick={() => key('v')}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button>
+        <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room', playing: false })}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button>
+        <button className={s.vectors ? 'on' : ''} aria-pressed={s.vectors} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>
         {!lat && <button onClick={() => key('t')}>{t(s.scene === 'tunnel' ? 'free-flight' : 'tunnel')}</button>}
         <button className={s.sas ? 'on' : ''} aria-pressed={s.sas} onClick={() => key('c')}>{t(s.sas ? 'SAS on' : 'SAS off')}</button>
         <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
