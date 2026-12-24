@@ -169,7 +169,7 @@ pnpm dev            # http://localhost:5173 — pick a lesson from the menu
 
 | `pnpm test:e2e` | Playwright smoke test against `pnpm preview` (needs Chrome): every lesson loads and steps through, the sandbox refuses an impossible condition, the language toggle works, no console errors |
 
-Useful keys in the app: `→` / `←` or `[` / `]` next / previous step, `Space` play / pause, `R` reset, `P` classroom presenter mode (`?present=1`), `B` state-space board, `V` enter the tunnel, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `L` loop, `M` visual motion, `1`–`4` cameras, `K` English ↔ Persian, `?` all shortcuts. Click or drag a time-history plot to scrub `t`. Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox, the language and presenter mode are part of it too.
+Useful keys in the app: `→` / `←` or `[` / `]` next / previous step, `Space` play / pause, `R` reset, `P` classroom presenter mode (`?present=1`), `B` state-space board, `V` body axes and velocity vector, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `L` loop, `M` visual motion, `1`–`4` cameras, `K` English ↔ Persian, `?` all shortcuts. Click or drag a time-history plot to scrub `t`. The instructor kit is [`docs/instructor-kit/README.md`](docs/instructor-kit/README.md). Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox, the language and presenter mode are part of it too.
 
 ### CI and deployment
 
@@ -787,7 +787,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | ![planned](https://img.shields.io/badge/validation%20CI-planned-lightgrey?style=flat-square) | **Validation dashboard vs NASA Simulink** | a generated page comparing trim, A₄ entries and eigenvalues with NASA `trimgtm`/`linmodel`, re-checked in CI with a status badge |
 | ![planned](https://img.shields.io/badge/technical%20report-planned-lightgrey?style=flat-square) | **Technical report (PDF, LaTeX)** | model derivation, validation results and teaching design |
 | ![planned](https://img.shields.io/badge/Colab-planned-lightgrey?style=flat-square) | **Colab notebook** | reproduces the linear model and eigenvalues from the public NASA tables in Python |
-| ![planned](https://img.shields.io/badge/instructor%20kit-planned-lightgrey?style=flat-square) | **Instructor kit** | one exercise sheet + solutions per lesson |
+| ![built](https://img.shields.io/badge/instructor%20kit-built-2F8C8C?style=flat-square) | **Instructor kit** | [`docs/instructor-kit/README.md`](docs/instructor-kit/README.md): lecture setup, engine numbers, and one exercise + solution outline per lesson |
 | ![planned](https://img.shields.io/badge/DOI-planned-lightgrey?style=flat-square) | **Zenodo DOI** | an archived, citable release |
 
 **Built after the MVP (chunks 1–4):** lateral-directional modes (Dutch roll, roll, spiral), LQR, a Kalman-filter lesson, a sandbox mode, rear and top camera views, and a bilingual English / Persian UI. The project stays **GTM-only**.
