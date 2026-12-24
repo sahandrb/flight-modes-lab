@@ -7,7 +7,18 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+### Changed
+- The app runs in free flight only. Longitudinal lessons use the Earth-frame view (pitch θ, altitude Δh, trim-altitude line, flight-path trail, velocity vector at γ). Lateral lessons stay in their free-flight view. The wind-tunnel room, sting, gimbal, smoke streamlines, and the tunnel / free-flight toggle are gone. Orbit (`view=orbit`) pauses playback so the camera can move around the aircraft.
+
 ### Added
+- Toggleable 3-D body-axis triad and velocity vector (`V`) with a live α / β legend. Display only; visual-motion magnification does not change the engine.
+- Classroom instructor kit in `docs/instructor-kit/README.md`.
+- S-plane teaching grid (ζ = 0.2, 0.4, 0.707, 0.9 and ωn arcs) and MIL-F-8785C Class III / Category B flying-qualities Level badges.
+- Snapshot & compare overlay with Δζ, Δωn and Δpeak, plus instructor notes for all 12 lessons (EN + FA).
+- One-click CSV run export (trim, A, B, time histories) and slide-ready SVG export of the s-plane or a time-history plot.
+- Classroom / projector presenter mode (`?present=1`, header toggle, `P`) with larger high-contrast type, flight/plots focus views, lecture shortcuts (`[ ]`, `L` loop, `?` cheat-sheet) and English / Persian labels.
+- Board-style state-space and modal inspector (`B`): live 4×4 `A`, `B` and closed-loop `A − BK`, derivative tooltips, eigenvalue table at 5.5 % and Froude full scale, and pole ↔ eigenvector highlighting.
+- Time-history scrubber: click or drag a plot to set `t`, pause playback and update the 3-D attitude, surfaces and read-outs.
 - Project README with honest status, the real NASA AirSTAR GTM T2 (credited NASA photos), the rebuilt Blender
   digital twin, wind-tunnel concept renders and animations, the six lesson designs, and the 5.5 %-scale explanation.
 - Phase documents M0–M10 in `docs/phases/`, each with goal, method, key equations, deliverables and definition of done.

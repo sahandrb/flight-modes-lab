@@ -38,9 +38,9 @@ describe('i18n (fa)', () => {
         for (const m of src.matchAll(/\bb\('[^']*', '[^']*', '([^']*)'\)/g)) keys.add(m[1]); // dock titles
         for (const m of src.matchAll(/\bb\('([a-zA-Z][^']*)', /g)) keys.add(m[1]); // dock word labels
         for (const m of src.matchAll(/\['[^']+', '([^']+)'\][,\]]/g)) keys.add(m[1]); // help rows
-        for (const m of src.matchAll(/(?:smoke|axes|fullScale|ghostSP|ghostPH|rec|rear|top|side|chase): '([^']+)'/g)) keys.add(m[1]);
-        for (const m of src.matchAll(/'((?:ENTER TUNNEL|FREE-FLIGHT VIEW|TUNNEL CAM)[^']*)'/g)) keys.add(m[1]);
-        for (const k of ['Scenario', 'Controller', 'Disturbance', 'Camera', 'Display', 'enter tunnel', 'leave tunnel', 'free-flight', 'tunnel', 'SAS on', 'SAS off']) keys.add(k);
+        for (const m of src.matchAll(/(?:axes|fullScale|ghostSP|ghostPH|rec|rear|top|side|chase): '([^']+)'/g)) keys.add(m[1]);
+        for (const m of src.matchAll(/'((?:ORBIT|FREE-FLIGHT VIEW)[^']*)'/g)) keys.add(m[1]);
+        for (const k of ['Scenario', 'Controller', 'Disturbance', 'Camera', 'Display', 'orbit', 'leave orbit', 'flight', 'SAS on', 'SAS off']) keys.add(k);
       }
     }
     for (const k of ['V (TAS)', 'altitude', 'CG', 'amplitude', 'duration', 'width', 'run time', 'open loop', 'open loop (SAS not designable)', 'pitch SAS (Ackermann, ζ_SP 0.7, lesson 5); lateral open loop', 'LQR, Bryson weights of lessons 9–10 (lon + lat)']) keys.add(k);

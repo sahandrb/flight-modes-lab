@@ -5,11 +5,12 @@ import { LESSONS } from './lessons';
 import { loadLab, getLab, params } from './engine';
 import { SceneCanvas } from '../scene/Scene';
 import { SPlane, EigBars, TimePlots, Readouts, EquationCard, ACard, ElevatorInspector, ControllerDiagram, useTick } from './widgets';
+import { sampleAt } from './playback';
 import { Sources } from './Sources';
 import { CG_STEPS } from '../core/lab';
 import { NavMenu } from './NavMenu';
 import { useStageFolds } from './stageFolds';
-import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card } from './latWidgets';
+import { LatSPlane, LatEigBars, LatPlots, LatReadouts, LatTrimCard, Example1Card, latSample } from './latWidgets';
 import { CtlSPlane, LqrCard, KfCard, KfPanel } from './ctlWidgets';
 import { SANDBOX_N, encodeSb, decodeSb } from './sandbox';
 import { SbForm, SbStatus, SbPanel } from './sbWidgets';
@@ -18,6 +19,9 @@ import { useMobile } from './useMobile';
 import { nextVisGain } from '../scene/visualMotion';
 import { ANGLE_CAMS, angleSegment } from './multiAngle';
 import { BriefPanel, BriefContent } from './BriefPanel';
+import { BoardInspector } from './boardInspector';
+import { CompareBar } from './CompareBar';
+import { InstructorNotes } from './InstructorNotes';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -31,26 +35,41 @@ function recompute() {
   setTimeout(() => {
     const data = st.compute({ lab: getLab(), sas: s.sas, cgIndex: s.cgIndex, lqrS: s.lqrS, sb: s.sb });
     clock.t = 0;
-    useUI.getState().set({ data, computing: false, scene: data.viewHint === 'free' ? 'free' : 'tunnel', showEq: !!data.showEquation, ...(data.lat?.camHint ? { cam: data.lat.camHint } : !data.lat && ['rear', 'top'].includes(useUI.getState().cam) ? { cam: 'side' as const } : {}) });
+    useUI.getState().set({ data, computing: false, showEq: !!data.showEquation, ...(data.lat?.camHint ? { cam: data.lat.camHint } : {}) });
     writeHash();
   }, 0);
+}
+function presentFromUrl() {
+  const search = new URLSearchParams(location.search);
+  const hashQ = new URLSearchParams((location.hash.split('?')[1] ?? ''));
+  return search.get('present') === '1' || hashQ.get('present') === '1';
+}
+function writePresentSearch(on: boolean) {
+  const u = new URL(location.href);
+  if (on) u.searchParams.set('present', '1'); else u.searchParams.delete('present');
+  const next = u.pathname + u.search + u.hash;
+  if (location.pathname + location.search + location.hash !== next) history.replaceState(null, '', next);
 }
 function writeHash() {
   const s = useUI.getState();
   const lq = s.lang === 'fa' ? '&lang=fa' : '';
+  const pq = s.present ? '&present=1' : '';
+  writePresentSearch(s.present);
   if (s.sources) return;
-  if (s.menu) { const hm = s.lang === 'fa' ? '#/?lang=fa' : ''; if (location.hash !== hm && (location.hash || hm)) history.replaceState(null, '', hm || location.pathname + location.search); return; }
-  const h = `#/l/${s.lesson + 1}/s/${s.step + 1}?view=${s.view}&scene=${s.scene}&cam=${s.cam}&fs=${+s.fullScale}&ctl=${+s.sas}&cg=${CG_STEPS[s.cgIndex]}${LESSONS[s.lesson].n === SANDBOX_N ? '&' + encodeSb(s.sb).replace(/(^|&)cg=/, '$1sbcg=') : ''}${lq}`;
-  if (location.hash !== h) history.replaceState(null, '', h);
+  if (s.menu) { const bits = [s.lang === 'fa' ? 'lang=fa' : '', s.present ? 'present=1' : ''].filter(Boolean); const hm = bits.length ? '#/?' + bits.join('&') : ''; if (location.hash !== hm && (location.hash || hm)) history.replaceState(null, '', (hm || location.pathname) + location.search); return; }
+  const h = `#/l/${s.lesson + 1}/s/${s.step + 1}?view=${s.view}&cam=${s.cam}&fs=${+s.fullScale}&ctl=${+s.sas}&cg=${CG_STEPS[s.cgIndex]}${LESSONS[s.lesson].n === SANDBOX_N ? '&' + encodeSb(s.sb).replace(/(^|&)cg=/, '$1sbcg=') : ''}${lq}${pq}`;
+  if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
 }
 function readHash() {
-  const lm = location.hash.match(/[?&]lang=(fa|en)/); useUI.getState().set({ lang: lm?.[1] === 'fa' ? 'fa' : 'en' });
+  const lm = location.hash.match(/[?&]lang=(fa|en)/); const present = presentFromUrl(); useUI.getState().set({ lang: lm?.[1] === 'fa' ? 'fa' : 'en', present, ...(present ? { board: true } : {}) });
   const m = location.hash.match(/^#\/l\/(\d+)\/s\/(\d+)(?:\?(.*))?/);
   if (location.hash.startsWith('#/sources')) { useUI.getState().set({ sources: true, menu: false }); return false; }
   if (!m) return false;
   const q = new URLSearchParams(m[3] ?? '');
   const cg = Number(q.get('cg')); const ci = CG_STEPS.findIndex((c) => Math.abs(c - cg) < 1e-6);
-  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: (q.get('view') as any) === 'tunnel' ? 'tunnel' : 'room', scene: q.get('scene') === 'free' ? 'free' : 'tunnel', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1', lqrS: null, sb: decodeSb(sbParams(q)) });
+  const presentOn = present || q.get('present') === '1';
+  const viewQ = q.get('view');
+  useUI.getState().set({ menu: false, lesson: Math.min(LESSONS.length - 1, +m[1] - 1), step: +m[2] - 1, view: viewQ === 'orbit' || viewQ === 'tunnel' ? 'orbit' : 'room', cam: (['chase', 'rear', 'top'].includes(q.get('cam') ?? '') ? q.get('cam') : 'side') as any, fullScale: q.get('fs') === '1', sas: q.get('ctl') === '1', cgIndex: ci >= 0 ? ci : 0, rec: q.get('rec') === '1', lqrS: null, sb: decodeSb(sbParams(q)), present: presentOn, ...(presentOn ? { board: true } : {}) });
   return true;
 }
 
@@ -63,32 +82,49 @@ function go(lesson: number, step: number) {
   recompute();
 }
 
+function inField(e: KeyboardEvent) {
+  const el = e.target as HTMLElement | null;
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+}
+function stepBy(dir: -1 | 1) {
+  const s = useUI.getState(); const L = LESSONS[s.lesson];
+  if (dir > 0) {
+    const st = L.steps[s.step];
+    if (st.title === 'CG aft' && s.cgIndex < CG_STEPS.length - 1) { s.set({ cgIndex: s.cgIndex + 1 }); recompute(); }
+    else if (s.step < L.steps.length - 1) go(s.lesson, s.step + 1);
+    else if (s.lesson < LESSONS.length - 1) go(s.lesson + 1, 0);
+  } else if (s.step > 0) go(s.lesson, s.step - 1);
+  else if (s.lesson > 0) go(s.lesson - 1, LESSONS[s.lesson - 1].steps.length - 1);
+}
+function togglePresent() {
+  const s = useUI.getState();
+  const on = !s.present;
+  s.set({ present: on, board: on ? true : s.board, help: false, focusView: on ? s.focusView : 'split' });
+}
 function onKey(e: KeyboardEvent) {
   const s = useUI.getState(); const set = s.set;
-  if ((e.target as HTMLElement)?.tagName === 'INPUT' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const L = LESSONS[s.lesson];
+  if (inField(e) && ['ArrowLeft', 'ArrowRight', '[', ']', ' '].includes(e.key)) return;
   const k = e.key;
   if (s.menu) {
     if (k === 'k' || k === 'K') { set({ lang: s.lang === 'fa' ? 'en' : 'fa' }); writeHash(); return; }
-    if (k === 'ArrowRight' || k === 'ArrowDown') set({ lesson: (s.lesson + 1) % LESSONS.length });
-    else if (k === 'ArrowLeft' || k === 'ArrowUp') set({ lesson: (s.lesson + LESSONS.length - 1) % LESSONS.length });
+    if (k === 'p' || k === 'P') { togglePresent(); writeHash(); return; }
+    if (k === '?') { set({ help: !s.help }); return; }
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === ']') set({ lesson: (s.lesson + 1) % LESSONS.length });
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === '[') set({ lesson: (s.lesson + LESSONS.length - 1) % LESSONS.length });
     else if (k === 'Enter') go(s.lesson, 0);
     return;
   }
   if (k === ' ') { e.preventDefault(); const pb = s.data?.playback; if (pb && clock.t >= pb.t[pb.t.length - 1]) clock.t = 0; set({ playing: !s.playing, ...(s.playing ? { multiAngle: false } : {}) }); }
-  else if (k === 'ArrowRight') {
-    const st = L.steps[s.step];
-    if (st.title === 'CG aft' && s.cgIndex < CG_STEPS.length - 1) { set({ cgIndex: s.cgIndex + 1 }); recompute(); }
-    else if (s.step < L.steps.length - 1) go(s.lesson, s.step + 1);
-  } else if (k === 'ArrowLeft') { if (s.step > 0) go(s.lesson, s.step - 1); }
+  else if (k === 'ArrowRight' || k === ']' || k === 'PageDown') stepBy(1);
+  else if (k === 'ArrowLeft' || k === '[' || k === 'PageUp') stepBy(-1);
   else if (k === 'Home') go(s.lesson, 0);
   else if (k === 'r' || k === 'R') { clock.t = 0; set({ playing: false, multiAngle: false }); }
-  else if (k === 'l' || k === 'L') set({ menu: true, sources: false });
+  else if (k === 'l' || k === 'L') set({ loop: !s.loop });
+  else if (k === 'o' || k === 'O') set({ loop: !s.loop });
   else if (k === 'E' && e.shiftKey) set({ showACard: !s.showACard });
   else if (k === 'e') set({ showEq: !s.showEq });
-  else if (k === 'v' || k === 'V') set({ view: s.view === 'room' ? 'tunnel' : 'room', playing: false });
-  else if (k === 'Escape') set({ view: 'room', inspector: false, showACard: false, help: false });
-  else if (k === 't' || k === 'T') set({ scene: s.scene === 'tunnel' ? 'free' : 'tunnel', multiAngle: false });
+  else if (k === 'v' || k === 'V') set({ vectors: !s.vectors });
+  else if (k === 'Escape') set({ view: 'room', inspector: false, showACard: false, help: false, board: s.present ? s.board : false, highlight: null });
   else if (k === '1') set({ cam: 'side', view: 'room', multiAngle: false });
   else if (k === '2') set({ cam: 'chase', view: 'room', multiAngle: false });
   else if (k === '3') set({ cam: 'top', view: 'room', multiAngle: false });
@@ -98,14 +134,15 @@ function onKey(e: KeyboardEvent) {
   else if (k === 'g' || k === 'G') { if (s.lesson === 5) { clock.t = 0; set({ playing: true }); } }
   else if (k === 'd' || k === 'D') set({ drawer: !s.drawer });
   else if (k === 'i' || k === 'I') set({ inspector: !s.inspector });
-  else if (k === '[') set({ rateIdx: Math.max(0, s.rateIdx - 1) });
-  else if (k === ']') set({ rateIdx: Math.min(RATES.length - 1, s.rateIdx + 1) });
+  else if (k === ',' || k === '-') set({ rateIdx: Math.max(0, s.rateIdx - 1) });
+  else if (k === '.' || k === '=' || k === '+') set({ rateIdx: Math.min(RATES.length - 1, s.rateIdx + 1) });
   else if (k === 'm' || k === 'M') set({ visGain: nextVisGain(s.visGain) });
-  else if (k === 'o' || k === 'O') set({ loop: !s.loop });
   else if (k === 's' || k === 'S') set({ fullScale: !s.fullScale });
   else if (k === 'z' || k === 'Z') set({ ghostSP: !s.ghostSP });
   else if (k === 'x' || k === 'X') set({ ghostPH: !s.ghostPH });
   else if (k === 'f' || k === 'F') set({ focus: !s.focus });
+  else if (k === 'b' || k === 'B') set({ board: !s.board, focusView: 'split' });
+  else if (k === 'p' || k === 'P') togglePresent();
   else if (k === '?') set({ help: !s.help });
   else if (k === 'k' || k === 'K') set({ lang: s.lang === 'fa' ? 'en' : 'fa' });
   writeHash();
@@ -124,6 +161,13 @@ function TopBar() {
         {!s.menu && !s.sources && <span className="badge">×{eff.toFixed(eff < 1 ? 2 : 0)} {s.playing ? '▶' : '⏸'}</span>}
         {s.fullScale && <span className="badge">{t('≈ full-scale time (Froude ×{0})', (Math.sqrt(1 / 0.055)).toFixed(3))}</span>}
         <span className="model">{t('GTM 5.5 % dynamically scaled model')}</span>
+        {!s.menu && !s.sources && <button className={'presentbtn' + (s.present ? ' on' : '')} aria-pressed={s.present} title={t('classroom presenter mode (P)')} aria-label={t('classroom presenter mode (P)')} onClick={() => { togglePresent(); writeHash(); }}>{t('present')}</button>}
+        {!s.menu && !s.sources && s.present && <>
+          <button className={'presentbtn' + (s.focusView === 'flight' ? ' on' : '')} aria-pressed={s.focusView === 'flight'} title={t('focus the 3-D flight view')} onClick={() => s.set({ focusView: s.focusView === 'flight' ? 'split' : 'flight' })}>{t('flight')}</button>
+          <button className={'presentbtn' + (s.focusView === 'plots' ? ' on' : '')} aria-pressed={s.focusView === 'plots'} title={t('focus the plots and s-plane')} onClick={() => s.set({ focusView: s.focusView === 'plots' ? 'split' : 'plots' })}>{t('plots')}</button>
+        </>}
+        {!s.menu && !s.sources && <button className={'presentbtn' + (s.board && s.focusView === 'split' ? ' on' : '')} aria-pressed={s.board} title={t('state-space and modal inspector (B)')} aria-label={t('state-space and modal inspector (B)')} onClick={() => s.set({ board: !s.board, focusView: 'split' })}>{t('board')}</button>}
+        {!s.menu && !s.sources && <button className={'presentbtn' + (s.vectors ? ' on' : '')} aria-pressed={s.vectors} title={t('body axes and velocity vector (V)')} aria-label={t('body axes and velocity vector (V)')} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>}
         <button className="langbtn" title={t('language: English / فارسی (K)')} aria-label={t('language: English / فارسی (K)')} onClick={() => { s.set({ lang: s.lang === 'fa' ? 'en' : 'fa' }); writeHash(); }}>{s.lang === 'fa' ? 'EN' : 'فا'}</button>
       </div>
     </div>
@@ -166,6 +210,16 @@ function MobileTop() {
   return <div ref={foldRef} className="mtop"><Overlays part="top" /></div>;
 }
 
+function VectorLegend({ d }: { d: NonNullable<ReturnType<typeof useUI.getState>['data']> }) {
+  useTick(15);
+  if (d.lat) {
+    const s = latSample(d.lat.trace, clock.t);
+    return <div className="vecpill" role="status" dir="ltr">α {s.alpha.toFixed(1)}° · β {s.beta.toFixed(1)}°</div>;
+  }
+  const s = sampleAt(d.playback, clock.t);
+  return <div className="vecpill" role="status" dir="ltr">α {s.alpha.toFixed(1)}° · β 0.0°</div>;
+}
+
 function Monitor() {
   const s = useUI(); useTick(15);
   const mobile = useMobile();
@@ -173,17 +227,18 @@ function Monitor() {
   const d = s.data; if (!d) return null;
   const mm = Math.floor(clock.t / 60), ss = (clock.t % 60).toFixed(2).padStart(5, '0');
   return (
-    <div ref={foldRef} className={`monitor ${s.view === 'tunnel' ? 'full' : ''} ${s.focus ? 'dim' : ''}`}>
+    <div ref={foldRef} className={`monitor ${s.view === 'orbit' || s.focusView === 'flight' ? 'full' : ''} ${s.focus ? 'dim' : ''} ${s.focusView === 'plots' ? 'plots-focus' : ''}`}>
       <SceneCanvas />
-      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'tunnel' ? 'ENTER TUNNEL (paused, orbit)' : (s.scene === 'free' && !d.lat && s.cam === 'side' && !s.multiAngle) ? 'FREE-FLIGHT VIEW (Earth frame)' : ({ side: 'CAM 1 · SIDE', chase: 'CAM 2 · FRONT 3/4', top: 'CAM 3 · TOP', rear: d.lat ? 'CAM 4 · REAR VIEW' : 'CAM 4 · REAR 3/4' } as const)[s.cam])}</div>
-      {!d.lat && s.scene === 'tunnel' && s.smoke && <div className="smokelbl prose">{t('schematic flow, not CFD')} <span className="muted">{t('(potential-flow surrogate, lift deflection ×3)')}</span></div>}
+      <div className="tc">T+ {String(mm).padStart(2, '0')}:{ss} · {t(s.view === 'orbit' ? 'ORBIT (paused)' : (!d.lat && s.cam === 'side' && !s.multiAngle) ? 'FREE-FLIGHT VIEW (Earth frame)' : ({ side: 'CAM 1 · SIDE', chase: 'CAM 2 · FRONT 3/4', top: 'CAM 3 · TOP', rear: d.lat ? 'CAM 4 · REAR VIEW' : 'CAM 4 · REAR 3/4' } as const)[s.cam])}</div>
       {d.lat && <div className="gimbal prose">{t('free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale')}</div>}
-      {!d.lat && s.scene === 'tunnel' && <div className="gimbal prose">{t('pitch gimbal at CG ({0} % MAC) · freestream horizontal', d.point.cond.cgPctMac.toFixed(2))}</div>}
+      {!d.lat && <div className="gimbal prose">{t('free-flight view · Earth frame · pitch θ and altitude Δh · aircraft size not to scale')}</div>}
+      {!d.lat && <div className="scalelbl">Δh · path <span className="ratio">1:60</span> · not to scale</div>}
       {!mobile && <Overlays />}
       {s.visGain > 1
         ? <div className="visbadge prose" role="note">{t('visual motion ×{0} — numbers are true', s.lang === 'fa' ? '۰۱۲۳۴۵۶۷۸۹'[s.visGain] : s.visGain)}</div>
         : <div className="visbadge one prose" role="note">{t('1:1 true scale')}</div>}
       {s.multiAngle && (() => { const i = ANGLE_CAMS.indexOf(s.cam); const seg = angleSegment(d.playback.t[d.playback.t.length - 1]); const fa = s.lang === 'fa'; const n = (v: number) => fa ? String(v).replace(/\d/g, (c) => ANGLE_FA[+c]) : String(v); return <div className="anglebadge prose" role="status">{t('ANGLE {0}/4 · {1} (0–{2} s)', n(i + 1), t(ANGLE_NAMES[Math.max(0, i)]), n(seg))}</div>; })()}
+      {s.vectors && <VectorLegend d={d} />}
       {!s.rec && !(d.sandbox && !d.sandbox.ok) && <div className="debug">trim ‖ẋ‖∞ {d.point.trim.residual.toExponential(1)} (SI)</div>}
       {s.computing && <div className="computing">{t('computing (engine)…')}</div>}
     </div>
@@ -195,7 +250,7 @@ function toggleMultiAngle() {
   const s = useUI.getState();
   if (s.multiAngle) { s.set({ multiAngle: false, playing: false }); return; }
   clock.t = 0;
-  s.set({ multiAngle: true, playing: true, cam: 'side', scene: 'tunnel', view: 'room' });
+  s.set({ multiAngle: true, playing: true, cam: 'side', view: 'room' });
 }
 
 const ANGLE_NAMES = ['SIDE', 'FRONT 3/4', 'TOP', 'REAR 3/4'] as const;
@@ -207,12 +262,12 @@ function Dock() {
   return (
     <div className="dock">
       {b('⏮', 'ArrowLeft', 'previous step (←)')}{b(s.playing ? '⏸' : '▶', ' ', 'play / pause (Space)')}<button className={"ma" + (s.multiAngle ? " on" : "")} aria-pressed={s.multiAngle} title={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} aria-label={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} onClick={toggleMultiAngle}>{t('360° 3s')}</button>{b('⏭', 'ArrowRight', 'next step (→)')}{b('⟲', 'r', 'reset step (R)')}
-      {b('−', '[', 'slower ([)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', ']', 'faster (])')}
-      {b('1', '1', 'side camera')}{b('2', '2', 'front 3/4 camera')}{b('3', '3', 'top camera')}{b('4', '4', s.data?.lat ? 'rear view' : 'rear 3/4 camera')}{b(s.view === 'room' ? 'enter tunnel' : 'leave tunnel', 'v', 'V')}
-      {b(s.scene === 'tunnel' ? 'free-flight' : 'tunnel', 't', 'T')}{b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b('?', '?', 'shortcuts')}
+      {b('−', ',', 'slower (,)')}<span className="rate">×{RATES[s.rateIdx]}</span>{b('+', '.', 'faster (.)')}
+      {b('1', '1', 'side camera')}{b('2', '2', 'front 3/4 camera')}{b('3', '3', 'top camera')}{b('4', '4', s.data?.lat ? 'rear view' : 'rear 3/4 camera')}<button title={t('orbit the free-flight view')} aria-label={t('orbit the free-flight view')} onClick={() => s.set({ view: s.view === 'room' ? 'orbit' : 'room', playing: false })}>{t(s.view === 'room' ? 'orbit' : 'leave orbit')}</button><button className={s.vectors ? 'on' : ''} aria-pressed={s.vectors} title={t('body axes and velocity vector (V)')} aria-label={t('body axes and velocity vector (V)')} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>
+      {b(s.sas ? 'SAS on' : 'SAS off', 'c', 'C')}{b('drawer', 'd', 'D')}{b(s.board ? 'board ▾' : 'board', 'b', 'state-space and modal inspector (B)')}{b('?', '?', 'shortcuts')}
       <span className="docksep" aria-hidden="true" />
       <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>{t('motion')} ×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
-      <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} title={t('loop playback: restart from t = 0 at the end (O)')} aria-label={t('loop playback: restart from t = 0 at the end (O)')} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
+      <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} title={t('loop playback: restart from t = 0 at the end (L)')} aria-label={t('loop playback: restart from t = 0 at the end (L)')} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
     </div>
   );
 }
@@ -229,9 +284,9 @@ function Drawer({ force = false }: { force?: boolean }) {
           <label> {t('CG step:')} <input type="range" min={0} max={CG_STEPS.length - 1} value={s.cgIndex} onChange={(e) => { s.set({ cgIndex: +e.target.value }); recompute(); }} /> {CG_STEPS[s.cgIndex]} {t('% MAC (used in lesson 2, step 4)')}</label></div>}
         {s.drawerTab === 'Controller' && d && <div className="prose">{t('SAS {0} (C). Target ζ_SP = 0.7, ωn_SP = open-loop value, phugoid kept.', s.sas ? 'ON' : 'OFF')} {d.sasDesign ? <span dir="ltr">K = [{d.sasDesign.K.map((k) => k.toPrecision(3)).join(', ')}]</span> : t('K shown in lessons 5–6.')} {t('K_r = 0 (r = 0 in the MVP).')}</div>}
         {s.drawerTab === 'Disturbance' && <div className="prose">{t('1 − cos vertical gust, W_g = 1.0 m/s up, L_g = 20 m (lesson 6; G replays it). Enters only through the air-relative velocity.')}</div>}
-        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side', multiAngle: false })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase', multiAngle: false })}>{t('Front 3/4 (2)')}</button> <button onClick={() => s.set({ cam: 'top', multiAngle: false })}>{t('Top (3)')}</button> <button onClick={() => s.set({ cam: 'rear', multiAngle: false })}>{t(s.data?.lat ? 'Rear (4)' : 'Rear 3/4 (4)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'tunnel' : 'room' })}>{t('enter tunnel (V)')}</button></div>}
+        {s.drawerTab === 'Camera' && <div><button onClick={() => s.set({ cam: 'side', multiAngle: false, view: 'room' })}>{t('Side (1)')}</button> <button onClick={() => s.set({ cam: 'chase', multiAngle: false, view: 'room' })}>{t('Front 3/4 (2)')}</button> <button onClick={() => s.set({ cam: 'top', multiAngle: false, view: 'room' })}>{t('Top (3)')}</button> <button onClick={() => s.set({ cam: 'rear', multiAngle: false, view: 'room' })}>{t(s.data?.lat ? 'Rear (4)' : 'Rear 3/4 (4)')}</button> <button onClick={() => s.set({ view: s.view === 'room' ? 'orbit' : 'room', playing: false })}>{t(s.view === 'room' ? 'orbit' : 'leave orbit')}</button></div>}
         {s.drawerTab === 'Display' && <div>
-          {(['smoke', 'axes', 'fullScale', 'ghostSP', 'ghostPH', 'rec'] as const).map((k) => <label key={k} className="chk"><input type="checkbox" checked={s[k]} onChange={() => s.set({ [k]: !s[k] } as any)} /> {t(({ smoke: 'smoke lines', axes: 'body axes + α arc', fullScale: 'full-scale time (S)', ghostSP: 'SP ghost (Z)', ghostPH: 'PH ghost (X)', rec: 'recording mode' } as any)[k])}</label>)}
+          {(['axes', 'fullScale', 'ghostSP', 'ghostPH', 'rec'] as const).map((k) => <label key={k} className="chk"><input type="checkbox" checked={s[k]} onChange={() => s.set({ [k]: !s[k] } as any)} /> {t(({ axes: 'body axes', fullScale: 'full-scale time (S)', ghostSP: 'SP ghost (Z)', ghostPH: 'PH ghost (X)', rec: 'recording mode' } as any)[k])}</label>)}
           <button onClick={() => s.set({ sources: true })}>{t('Model & Sources')}</button></div>}
       </div>
     </div>
@@ -251,8 +306,8 @@ function Menu() {
 }
 
 function Help() {
-  const rows = [['Space', 'play / pause'], ['→ / ←', 'next / previous step'], ['R', 'reset step'], ['L', 'lesson menu'], ['E / Shift+E', 'equation / A-card'], ['V', 'enter tunnel (orbit, paused)'], ['T', 'tunnel ↔ free-flight'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], ['[ / ]', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['O', 'loop playback on/off'], ['K', 'language EN / FA'], ['Esc', 'leave tunnel / close']];
-  return <div className="card help prose"><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
+  const rows = [['Space', 'play / pause'], ['→ / ←  or  [ / ]', 'next / previous step'], ['R', 'reset step'], ['P', 'classroom presenter mode'], ['B', 'state-space and modal inspector'], ['E / Shift+E', 'equation / A-card'], ['V', 'body axes and velocity vector'], ['1 / 2', 'side / chase camera'], ['3 / 4', 'top / rear view (lateral lessons)'], ['C', 'SAS on/off'], ['G', 'replay gust (lesson 6)'], ['D', 'drawer'], ['I', 'elevator inspector'], [', / .', 'slower / faster'], ['S', 'full-scale time'], ['Z / X', 'SP / PH ghost'], ['M', 'visual motion ×1 / ×3 / ×5'], ['A', 'multi-angle 3 s replay'], ['L', 'loop playback on/off'], ['K', 'language EN / FA'], ['?', 'keyboard shortcuts'], ['Esc', 'leave orbit / close']];
+  return <div className="card help prose" role="dialog" aria-label={t('keyboard shortcuts')}><div className="panel-h">{t('keyboard shortcuts')}</div><table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td>{t(v)}</td></tr>)}</tbody></table></div>;
 }
 
 
@@ -268,15 +323,15 @@ function MobileTransport() {
         <button className="play" title={t('play / pause (Space)')} aria-label={t('play / pause (Space)')} onClick={() => key(' ')}>{s.playing && !s.multiAngle ? '⏸' : '▶'}</button>
         <button className={'ma' + (s.multiAngle ? ' on' : '')} aria-pressed={s.multiAngle} title={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} aria-label={t('multi-angle replay: 3 s from each camera 1 → 2 → 3 → 4, repeating (A)')} onClick={toggleMultiAngle}>{t('360° 3s')}</button>
         <button title={t('reset step (R)')} aria-label={t('reset step (R)')} onClick={() => key('r')}>⟲</button>
-        <span className="spd"><button title={t('slower ([)')} aria-label={t('slower ([)')} onClick={() => key('[')}>−</button><span className="rate">×{RATES[s.rateIdx]}</span><button title={t('faster (])')} aria-label={t('faster (])')} onClick={() => key(']')}>+</button></span>
+        <span className="spd"><button title={t('slower (,)')} aria-label={t('slower (,)')} onClick={() => key(',')}>−</button><span className="rate">×{RATES[s.rateIdx]}</span><button title={t('faster (.)')} aria-label={t('faster (.)')} onClick={() => key('.')}>+</button></span>
         <button className="visgain" title={t('visual motion magnification ×1 / ×3 / ×5 (M) — display only, numbers stay true')} aria-label={t('visual motion magnification ×{0} (M) — display only, numbers stay true', s.visGain)} onClick={() => s.set({ visGain: nextVisGain(s.visGain) })}>×{s.lang === 'fa' ? '۱۳۵'[Math.max(0, [1, 3, 5].indexOf(s.visGain))] : s.visGain}</button>
         <button className={'more' + (s.mMore ? ' on' : '')} aria-expanded={s.mMore} title={t('more controls')} aria-label={t('more controls')} onClick={() => s.set({ mMore: !s.mMore })}>⋯</button>
       </div>
       {s.mMore && <div className="mrow msecondary" role="toolbar" aria-label={t('more controls')}>
         <button className="step" title={t('next step (→)')} aria-label={t('next step (→)')} onClick={() => key('ArrowRight')}>⏭</button>
         {(['1', '2', '3', '4'] as const).map((k) => <button key={k} className={ANGLE_CAMS[+k - 1] === s.cam && !s.multiAngle ? 'on' : ''} aria-pressed={ANGLE_CAMS[+k - 1] === s.cam} title={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} aria-label={t(({ '1': 'side camera', '2': 'front 3/4 camera', '3': 'top camera', '4': lat ? 'rear view' : 'rear 3/4 camera' } as const)[k])} onClick={() => key(k)}>{k}</button>)}
-        <button onClick={() => key('v')}>{t(s.view === 'room' ? 'enter tunnel' : 'leave tunnel')}</button>
-        {!lat && <button onClick={() => key('t')}>{t(s.scene === 'tunnel' ? 'free-flight' : 'tunnel')}</button>}
+        <button onClick={() => s.set({ view: s.view === 'room' ? 'orbit' : 'room', playing: false })}>{t(s.view === 'room' ? 'orbit' : 'leave orbit')}</button>
+        <button className={s.vectors ? 'on' : ''} aria-pressed={s.vectors} onClick={() => s.set({ vectors: !s.vectors })}>{t('vectors')}</button>
         <button className={s.sas ? 'on' : ''} aria-pressed={s.sas} onClick={() => key('c')}>{t(s.sas ? 'SAS on' : 'SAS off')}</button>
         <button className={s.loop ? 'on' : ''} aria-pressed={s.loop} onClick={() => s.set({ loop: !s.loop })}>{t('loop')}</button>
         <button title={t('shortcuts')} aria-label={t('shortcuts')} onClick={() => key('?')}>?</button>
@@ -303,6 +358,7 @@ function MobileBottom() {
       <div className="mtabbody" role="tabpanel" id="mtabpanel" aria-labelledby={'mtab-' + active}>
         {active === 'splane' && <RightPanels part="splane" />}
         {active === 'plots' && <RightPanels part="plots" />}
+        {s.board && s.data && <BoardInspector d={s.data} />}
         {active === 'controls' && <div className="mcontrols"><Overlays part="controls" /><Drawer force /></div>}
         {active === 'brief' && <div className="mbrief"><Overlays part="brief" /><BriefContent /></div>}
       </div>
@@ -313,9 +369,12 @@ function MobileBottom() {
 function RightPanels({ part = 'all' }: { part?: 'all' | 'splane' | 'plots' }) {
   const s = useUI(); if (!s.data) return null;
   const d = s.data!;
-  const sp = d.sandbox ? null : d.kf ? null : d.ctl ? <CtlSPlane d={d} /> : d.lat ? <><LatSPlane d={d} /><LatEigBars d={d} /></> : <><SPlane d={d} /><EigBars d={d} /></>;
-  const pl = d.sandbox ? <SbPanel d={d} /> : d.kf ? <KfPanel d={d} /> : d.lat ? <LatPlots d={d} /> : <TimePlots d={d} />;
-  return <div className={`right ${s.focus ? 'focus' : ''}`}>{part === 'all' ? <>{sp}{pl}</> : part === 'splane' ? (d.sandbox ? <SbPanel d={d} polesOnly /> : sp) : (d.sandbox ? <SbPanel d={d} plotsOnly /> : pl)}</div>;
+  const w = s.present && s.focusView === 'plots' ? 1760 : s.present ? 700 : 640;
+  const compact = s.present;
+  const spH = compact && s.focusView === 'plots' ? 250 : compact ? 300 : 330;
+  const sp = d.sandbox ? null : d.kf ? null : d.ctl ? <CtlSPlane d={d} w={w} h={spH} /> : d.lat ? <><LatSPlane d={d} w={w} h={spH} /><LatEigBars d={d} w={w} /></> : <><SPlane d={d} w={w} h={spH} /><EigBars d={d} w={w} /></>;
+  const pl = d.sandbox ? <SbPanel d={d} w={w} /> : d.kf ? <KfPanel d={d} w={w} /> : d.lat ? <LatPlots d={d} w={w} compact={compact} /> : <TimePlots d={d} w={w} compact={compact} />;
+  return <div className={`right ${s.focus ? 'focus' : ''} ${s.focusView === 'plots' ? 'spot' : ''}`}>{part === 'all' ? <>{sp}{pl}</> : part === 'splane' ? (d.sandbox ? <SbPanel d={d} polesOnly /> : sp) : (d.sandbox ? <SbPanel d={d} plotsOnly /> : pl)}</div>;
 }
 
 export function App() {
@@ -323,7 +382,7 @@ export function App() {
   const s = useUI();
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    loadLab().then(() => { setReady(true); if (readHash() && !useUI.getState().sources) recompute(); });
+    loadLab().then(() => { setReady(true); useUI.getState().set({ present: presentFromUrl() }); if (readHash() && !useUI.getState().sources) recompute(); else if (presentFromUrl()) useUI.getState().set({ present: true, board: true }); });
     window.addEventListener('keydown', onKey);
     const onHash = () => { if (getLab() && readHash() && !useUI.getState().sources) recompute(); };
     window.addEventListener('hashchange', onHash);
@@ -337,7 +396,7 @@ export function App() {
   const lessonOn = ready && !s.sources && !s.menu && !!s.data;
   return (
     <div className="viewport">
-      <div className={`stage lang-${s.lang}${mobile ? ' mobile' : ''}${mobile && lessonOn ? ' mlesson' : ''}`} style={mobile ? undefined : { transform: `scale(${scale})` }}>
+      <div className={`stage lang-${s.lang}${mobile ? ' mobile' : ''}${mobile && lessonOn ? ' mlesson' : ''}${s.present ? ' present' : ''}${s.present ? ' focus-' + s.focusView : ''}`} style={mobile ? undefined : { transform: `scale(${scale})` }}>
         <TopBar />
         {!ready && <div className="computing">{t('loading NASA tables…')}</div>}
         {ready && s.sources && <Sources onClose={() => s.set({ sources: false, menu: !s.data })} />}
@@ -345,11 +404,13 @@ export function App() {
         {lessonOn && mobile && <MobileTop />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {mobile ? <><MobileTransport /><MobileBottom /></> : <>{s.view === 'room' && <RightPanels />}<Drawer /><Dock /></>}
+          {mobile ? <><MobileTransport /><MobileBottom /></> : <>{s.view === 'room' && s.focusView !== 'flight' && <RightPanels />}<Drawer /><CompareBar /><Dock /></>}
+          {s.board && s.data && s.focusView === 'split' && <BoardInspector d={s.data} />}
+          <InstructorNotes />
           {s.help && <Help />}
         </>}
       </div>
-      {ready && !s.sources && !s.menu && s.data && !mobile && <BriefPanel key={s.lesson} />}
+      {ready && !s.sources && !s.menu && s.data && !mobile && !s.present && <BriefPanel key={s.lesson} />}
     </div>
   );
 }

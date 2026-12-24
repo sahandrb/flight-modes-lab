@@ -1,12 +1,14 @@
 // MIT — 2-D engineering widgets: s-plane, eigenvector bars, time plots, cards, gauges, controller diagram.
 import { t, tLabel } from './i18n';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import type { Mode } from '../core/linear';
 import type { Playback, StepData } from './lessons';
 import { useUI, clock } from './store';
-import { sampleAt } from './playback';
+import { sampleAt, timeFromPlotX } from './playback';
 import { FROUDE_K, R2D } from '../core/units';
+import { FqBadge, GridMarks, SPlaneToggles } from './splaneGrid';
+import { snapSeries } from './snapshot';
 
 export const SP = '#E08A3C', PH = '#4ECDC4', CTL = '#E8EDF2';
 
@@ -20,6 +22,10 @@ export const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) 
 // ---------------- s-plane ----------------
 export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: number }) {
   const fs = useUI((s) => s.fullScale);
+  const highlight = useUI((s) => s.highlight);
+  const present = useUI((s) => s.present);
+  const gridOn = useUI((s) => s.grid || s.fq);
+  const snap = useUI((s) => s.snapshot);
   const [hover, setHover] = useState<Mode | null>(null);
   const [zoom, setZoom] = useState<'SP' | 'PH'>('SP');
   const all = [...d.poles, ...(d.polesCl ?? []), ...(d.poleTrail?.flatMap((t) => t.modes) ?? [])];
@@ -29,10 +35,15 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   const ticks = niceTicks(R);
   const pole = (m: Mode, kind: 'ol' | 'cl', key: string) => {
     const c = kind === 'cl' ? CTL : m.name === 'SP' ? SP : PH;
+    const hid = m.name + (kind === 'cl' ? '-CL' : '');
+    const on = highlight === hid || highlight === m.name || highlight === m.name + '-CL';
+    const r = present ? 11 : 8, sw = on ? 4 : present ? 3.2 : 2.5;
     return [1, -1].map((sg) => (
-      <g key={key + sg} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)} style={{ cursor: 'default' }}>
-        {kind === 'ol' ? <circle cx={X(m.re)} cy={Y(sg * m.im)} r={8} fill="none" stroke={c} strokeWidth={2.5} /> :
-          <g stroke={c} strokeWidth={2.5}><line x1={X(m.re) - 7} y1={Y(sg * m.im) - 7} x2={X(m.re) + 7} y2={Y(sg * m.im) + 7} /><line x1={X(m.re) - 7} y1={Y(sg * m.im) + 7} x2={X(m.re) + 7} y2={Y(sg * m.im) - 7} /></g>}
+      <g key={key + sg} onMouseEnter={() => { setHover(m); useUI.getState().set({ highlight: hid }); }} onMouseLeave={() => { setHover(null); useUI.getState().set({ highlight: null }); }}
+        onClick={(e) => { e.stopPropagation(); useUI.getState().set({ highlight: hid }); }} style={{ cursor: 'pointer' }}>
+        {on && <circle cx={X(m.re)} cy={Y(sg * m.im)} r={r + 6} fill="none" stroke="#E8EDF2" strokeWidth={1.5} opacity={0.9} />}
+        {kind === 'ol' ? <circle cx={X(m.re)} cy={Y(sg * m.im)} r={r} fill="none" stroke={c} strokeWidth={sw} /> :
+          <g stroke={c} strokeWidth={sw}><line x1={X(m.re) - 7} y1={Y(sg * m.im) - 7} x2={X(m.re) + 7} y2={Y(sg * m.im) + 7} /><line x1={X(m.re) - 7} y1={Y(sg * m.im) + 7} x2={X(m.re) + 7} y2={Y(sg * m.im) - 7} /></g>}
         {sg > 0 && (() => {
           // keep labels inside the plot: flip to the left near the right edge; closed-loop labels go below the marker
           const right = X(m.re) > w - 130, lx = right ? X(m.re) - 12 : X(m.re) + 12, ly = kind === 'cl' ? Y(m.im) + 26 : Y(m.im) - 10;
@@ -43,15 +54,18 @@ export function SPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: n
   };
   return (
     <div className="panel">
-      <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span></div>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
-        {[0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+      <div className="panel-h">{t('s-plane')} <span className="muted">· {t(zoom + ' zoom')} {t('(click to switch)')}</span> <SPlaneToggles /></div>
+      <FqBadge d={d} />
+      <svg className="splane" data-export="splane" width={w} height={h} viewBox={`0 0 ${w} ${h}`} onClick={() => setZoom(zoom === 'SP' ? 'PH' : 'SP')}>
+        {!gridOn && [0.3, 0.5, 0.7].map((z) => { const th = Math.acos(z), L = R * 1.5; return <g key={z}><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(L * Math.sin(th))} stroke="#2E353E" /><line x1={x0} y1={y0} x2={X(-L * z)} y2={Y(-L * Math.sin(th))} stroke="#2E353E" /><text x={X(-R * 1.18 * z)} y={Math.max(16, Y(R * 1.18 * Math.sin(th)) + 4)} textAnchor="middle" className="svgsmall" fill="#6E7884">ζ {z}</text></g>; })}
+        <GridMarks R={R} X={X} Y={Y} x0={x0} y0={y0} w={w} />
         <line x1={30} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text>
           {Y(t) > 14 && <><line x1={x0 - 4} y1={Y(t)} x2={x0 + 4} y2={Y(t)} stroke="#6E7884" /><text x={x0 + 8} y={Y(t) + 5} className="svgsmall">{t}</text></>}</g>)}
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {d.poleTrail && d.poleTrail.map((t, i) => t.modes.map((m) => <circle key={`tr${i}${m.name}`} cx={X(m.re)} cy={Y(m.im)} r={3} fill={m.name === 'SP' ? SP : PH} opacity={0.5} />))}
         {d.poleTrail && <text x={40} y={h - 12} className="svgsmall">{t('dots: CG {0} % MAC', d.poleTrail.map((t) => t.cg.toFixed(1)).join(' → '))}</text>}
+        {snap?.poles.filter((m) => m.name === 'SP' || m.name === 'PH').map((m) => [1, -1].map((sg) => <circle key={'snap' + m.name + sg} cx={X(m.re)} cy={Y(sg * m.im)} r={7} fill="none" stroke="#6E7884" strokeWidth={1.5} opacity={0.55} />))}
         {d.poles.map((m) => pole(m, 'ol', 'o' + m.name))}
         {d.polesCl?.map((m) => pole(m, 'cl', 'c' + m.name))}
       </svg>
@@ -66,6 +80,7 @@ function niceTicks(R: number) {
 
 // ---------------- eigenvector bars ----------------
 export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
+  const highlight = useUI((s) => s.highlight);
   const V0 = d.point.trim.V, c = d.point.eom.veh.cbar;
   const rows = d.poles.map((m) => {
     // display normalisation (MIT 16.61): x̂ = (ΔV/V0, α, q c/(2V0), θ), divided by the θ component
@@ -83,7 +98,8 @@ export function EigBars({ d, w = 640 }: { d: StepData; w?: number }) {
         {rows.map(({ m, mag, ph }) => {
           const mx = Math.max(...mag, 1e-9);
           return (
-            <svg key={m.name} width={w / 2 - 8} height={150} viewBox={`0 0 ${w / 2 - 8} 150`}>
+            <svg key={m.name} className={highlight && highlight !== m.name && highlight !== m.name + '-CL' ? 'dimmed' : highlight ? 'hot' : ''} width={w / 2 - 8} height={150} viewBox={`0 0 ${w / 2 - 8} 150`}
+              onMouseEnter={() => useUI.getState().set({ highlight: m.name })} onMouseLeave={() => useUI.getState().set({ highlight: null })}>
               <text x={6} y={18} className="svgtxt" fill={m.name === 'SP' ? SP : PH}>{m.name}</text>
               {mag.map((v, i) => {
                 const x = 30 + i * ((w / 2 - 50) / 4), bh = (v / mx) * 90;
@@ -110,15 +126,29 @@ export interface SatBand { t: ArrayLike<number>; m: ArrayLike<number>; label: st
 export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[]; tMax: number; w: number; h: number; title: string; unit: string; sat?: SatBand[] }) {
   useTick(20);
   const fs = useUI((s) => s.fullScale);
+  const present = useUI((s) => s.present);
   const k = fs ? FROUDE_K : 1;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drag = useRef(false);
   const ys: number[] = []; series.forEach((s) => { for (let i = 0; i < s.t.length && s.t[i] <= tMax; i++) ys.push(s.y[i]); });
   let lo = Math.min(...ys, 0), hi = Math.max(...ys, 0); if (hi - lo < 1e-6) { hi += 1; lo -= 1; } const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
   const L = 62, Rr = 10, T = 26, B = 28, X = (t: number) => L + (t / tMax) * (w - L - Rr), Y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
   const path = (s: Series) => { let d = '', step = Math.max(1, Math.floor(s.t.length / 900)); for (let i = 0; i < s.t.length; i += step) { if (s.t[i] > tMax) break; d += (d ? 'L' : 'M') + X(s.t[i]).toFixed(1) + ',' + Y(s.y[i]).toFixed(1); } return d; };
   const tc = Math.min(clock.t, tMax);
   const tt = niceTicks(tMax * 1.0001); const yt = [lo + pad, 0, hi - pad];
+  const scrub = (clientX: number) => {
+    const el = svgRef.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = ((clientX - r.left) / Math.max(1, r.width)) * w;
+    clock.t = timeFromPlotX(x, w, tMax, L, Rr);
+    useUI.getState().set({ playing: false, multiAngle: false });
+  };
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="plot">
+    <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="plot scrub"
+      onPointerDown={(e) => { drag.current = true; (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); scrub(e.clientX); }}
+      onPointerMove={(e) => { if (drag.current) scrub(e.clientX); }}
+      onPointerUp={() => { drag.current = false; }}
+      onPointerCancel={() => { drag.current = false; }}>
       <text x={L} y={17} className="svgsmall">{title}</text>
       <rect x={L} y={T} width={w - L - Rr} height={h - T - B} fill="#12161C" stroke="#3A424C" />
       {yt.map((v, i) => <g key={i}><line x1={L} x2={w - Rr} y1={Y(v)} y2={Y(v)} stroke="#262C34" /><text x={L - 6} y={Y(v) + 5} textAnchor="end" className="svgsmall">{v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1)}</text></g>)}
@@ -128,15 +158,17 @@ export function Plot({ series, tMax, w, h, title, unit, sat }: { series: Series[
       {sat?.map((b, bi) => satRuns(b, tMax).map(([a, z], i) => <rect key={`${bi}-${i}`} x={X(a)} y={T} width={Math.max(1.5, X(z) - X(a))} height={h - T - B} fill="#E8EDF2" opacity={0.10} />))}
       {sat?.some((b) => satRuns(b, tMax).length) && <text x={w - Rr} y={17} textAnchor="end" className="svgsmall" fill="#E8EDF2">{t('shaded: {0} at limit (pos./rate)', sat.filter((b) => satRuns(b, tMax).length).map((b) => b.label).join(', '))}</text>}
       {series.map((s, i) => <path key={i} d={path(s)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash} opacity={s.opacity ?? 1} />)}
-      <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#E8EDF2" strokeWidth={1} />
+      <line x1={X(tc)} x2={X(tc)} y1={T} y2={h - B} stroke="#E8EDF2" strokeWidth={present ? 2.4 : 1.6} />
+      <polygon points={`${X(tc) - 5},${T} ${X(tc) + 5},${T} ${X(tc)},${T + 8}`} fill="#E8EDF2" />
       <g>{legendX(series.filter((s) => s.label).map((s) => ({ ...s, label: legendLabel(s.label) }))).map(([s, x], i) => <g key={i} transform={`translate(${L + 8 + x},${T + 16})`}><line x1={0} x2={22} y1={-5} y2={-5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} /><text x={27} y={0} className="svgsmall">{s.label}</text></g>)}</g>
     </svg>
   );
 }
 
-export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
+export function TimePlots({ d, w = 640, compact = false }: { d: StepData; w?: number; compact?: boolean }) {
   const pb = d.playback, a0 = d.point.trim.alphaDeg, th0 = d.point.trim.thetaDeg, V0 = d.point.trim.V, de0 = d.point.trim.de;
   const ghosts = useUI((s) => s.ghostSP || s.ghostPH);
+  const snap = useUI((s) => s.snapshot);
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
   const T = pb.t[pb.t.length - 1];
   const s1: Series[] = [{ t: pb.t, y: rel(pb.alpha, a0), color: CTL, label: 'Δα [deg]' }, { t: pb.t, y: pb.q, color: '#9AA5B1', label: 'q [deg/s]', width: 1.5 }, { t: pb.t, y: rel(pb.de, de0), color: CTL, dash: '6 4', label: 'Δδe [deg]', width: 1.5 }];
@@ -146,11 +178,14 @@ export function TimePlots({ d, w = 640 }: { d: StepData; w?: number }) {
     s1.push({ t: pb.t, y: rel(pb.ghosts.sp.alpha, a0), color: SP, dash: '2 3', label: 'SP part' }, { t: pb.t, y: rel(pb.ghosts.ph.alpha, a0), color: PH, dash: '8 4', label: 'PH part' });
     s2.push({ t: pb.t, y: rel(pb.ghosts.sp.V, V0), color: SP, dash: '2 3', label: '' }, { t: pb.t, y: rel(pb.ghosts.ph.V, V0), color: PH, dash: '8 4', label: '' });
   }
+  const sa = snapSeries(snap, 'alpha'), sv = snapSeries(snap, 'V');
+  if (sa) s1.unshift({ t: sa.t, y: sa.y, color: '#6E7884', label: t('snapshot'), width: 3, opacity: 0.55 });
+  if (sv) s2.unshift({ t: sv.t, y: sv.y, color: '#6E7884', label: t('snapshot'), width: 3, opacity: 0.55 });
   return (
     <div className="panel">
-      <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(pb.label)}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title={t('short-period window 0–15 s')} unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
-      <Plot series={s2} tMax={T} w={w} h={160} title={t('long window 0–{0} s', T.toFixed(0))} unit="" />
+      <div className="panel-h">{t('time histories')} <span className="muted">· {tLabel(pb.label)} · {t('click or drag to scrub t')}</span></div>
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={compact ? 132 : 175} title={t('short-period window 0–15 s')} unit="" sat={[{ t: pb.t, m: pb.sat, label: 'δe' }]} />
+      <Plot series={s2} tMax={T} w={w} h={compact ? 124 : 160} title={t('long window 0–{0} s', T.toFixed(0))} unit="" />
     </div>
   );
 }
