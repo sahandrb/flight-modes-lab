@@ -8,6 +8,8 @@ and this project will adhere to [Semantic Versioning](https://semver.org/spec/v2
 ## [Unreleased]
 
 ### Added
+- Toggleable 3-D body-axis triad and velocity vector (`V`) with a live α / β legend. Display only; visual-motion magnification does not change the engine.
+- Classroom instructor kit in `docs/instructor-kit/README.md`.
 - S-plane teaching grid (ζ = 0.2, 0.4, 0.707, 0.9 and ωn arcs) and MIL-F-8785C Class III / Category B flying-qualities Level badges.
 - Snapshot & compare overlay with Δζ, Δωn and Δpeak, plus instructor notes for all 12 lessons (EN + FA).
 - One-click CSV run export (trim, A, B, time histories) and slide-ready SVG export of the s-plane or a time-history plot.
