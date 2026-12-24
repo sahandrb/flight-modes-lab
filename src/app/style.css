@@ -5,8 +5,8 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 .topbar{position:absolute;left:0;right:0;top:0;height:64px;display:flex;justify-content:space-between;align-items:center;padding:0 48px;background:#12161b;border-bottom:1px solid var(--line);font-size:22px}
 .tb-r{display:flex;gap:16px;align-items:center}.badge{border:1px solid var(--line);padding:3px 10px;border-radius:4px;background:#1b2028;font-size:20px}
 .model{font-weight:600;letter-spacing:.2px}
-.monitor{position:absolute;left:48px;top:84px;width:1150px;height:880px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0f1216;overflow:hidden;box-sizing:border-box}
-.monitor.full{width:1824px;height:880px}.monitor.dim{filter:brightness(.35) blur(2px)}
+.monitor{position:absolute;left:48px;top:84px;width:1150px;height:840px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0f1216;overflow:hidden;box-sizing:border-box}
+.monitor.full{width:1824px;height:840px}.monitor.dim{filter:brightness(.35) blur(2px)}
 .tc,.smokelbl,.gimbal,.debug{position:absolute;font-size:20px;color:#c3ccd6;background:rgba(16,19,24,.86);padding:3px 10px;border-radius:3px}
 .tc{right:12px;top:10px;font-family:ui-monospace,Consolas,monospace}
 .smokelbl{left:12px;bottom:44px}.gimbal{left:12px;bottom:10px;font-size:19px}.debug{right:12px;bottom:10px;font-size:17px;font-family:ui-monospace,Consolas,monospace;color:#9aa5b1}
@@ -21,13 +21,13 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 .inspector{right:200px;top:50px;width:320px}.ctl{left:14px;top:170px}
 .help{left:50%;top:120px;transform:translateX(-50%);z-index:20}
 .computing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1b2028;padding:8px 16px;border:1px solid var(--line)}
-.right{position:absolute;left:1214px;top:84px;width:660px;height:880px;display:flex;flex-direction:column;gap:8px}
+.right{position:absolute;left:1214px;top:84px;width:660px;height:840px;display:flex;flex-direction:column;gap:8px;overflow:auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 8px;position:relative}
 .panel-h{font-size:20px;font-weight:600;margin:2px 0 2px}.muted{color:var(--mute);font-weight:400}.small{font-size:19px}
 .tip{position:absolute;left:10px;top:34px;background:#1b2028;border:1px solid var(--line);padding:4px 8px;font-size:19px;z-index:5}
 .svgtxt{font-size:20px;font-weight:600}.svgsmall{font-size:17px;fill:#9aa5b1}
 .eigrow{display:flex;gap:8px}
-.dock{position:absolute;left:623px;transform:translateX(-50%);bottom:48px;height:44px;display:flex;gap:6px;align-items:center;background:rgba(16,19,24,.9);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:36px;min-height:44px;height:auto;max-width:calc(100% - 48px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(16,19,24,.9);padding:4px 10px;border-radius:6px;border:1px solid var(--line);z-index:14}
 .dock button,.drawer button,.sources .close{font:inherit;font-size:19px;background:#1b2028;border:1px solid var(--line2);border-radius:4px;padding:2px 10px;cursor:pointer;color:var(--ink)}
 .rate{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 .drawer{position:absolute;left:48px;right:48px;bottom:100px;height:150px;background:#12161b;border:1px solid var(--line);border-radius:6px;padding:8px 14px;z-index:8}
@@ -276,3 +276,44 @@ html,body,#root{margin:0;height:100%;background:#0a0c0f;overflow:hidden;font-fam
 /* phone: keep the scene captions from colliding — the lateral caption moves to the top-right corner */
 .stage.mobile .gimbal{display:none}
 .stage.mobile .debug{font-size:9px;padding:1px 5px;right:6px;bottom:4px}
+
+/* classroom / projector presenter mode */
+.presentbtn{font:inherit;font-size:18px;padding:2px 10px;border:1px solid var(--line2);background:#14181f;border-radius:3px;color:var(--ink);cursor:pointer}
+.presentbtn.on{background:#e8edf2;color:#0f1216;border-color:#e8edf2}
+.stage.present{font-size:23px}
+.stage.present .topbar{height:auto;min-height:72px;font-size:24px;background:#0c1014;flex-wrap:wrap;padding:8px 28px;gap:8px}
+.stage.present .panel-h,.stage.present .svgtxt{font-size:24px}
+.stage.present .svgsmall{font-size:20px;fill:#c5ced6}
+.stage.present .readouts{font-size:24px;min-width:200px}
+.stage.present .dock{min-height:52px}
+.stage.present .dock button{font-size:21px;padding:4px 12px}
+.stage.present .debug,.stage.present .smokelbl .muted{display:none}
+.stage.present .monitor,.stage.present .monitor.full{top:108px;height:800px}
+.stage.present .right{top:108px;width:700px;height:800px}
+.stage.present.focus-tunnel .monitor{width:1824px}
+.stage.present.focus-plots .monitor{display:none}
+.stage.present.focus-plots .right{left:48px;width:1824px;height:860px}
+.stage.present .help{font-size:22px;padding:16px 22px}
+.monitor.plots-focus{display:none}
+.plot.scrub{cursor:ew-resize;touch-action:none}
+.eigrow svg.dimmed{opacity:.28}.eigrow svg.hot{outline:1px solid rgba(232,237,242,.45)}
+.board{position:absolute;left:48px;width:1150px;right:auto;bottom:142px;max-height:400px;overflow:auto;background:#10141a;border:1px solid var(--line2);border-radius:6px;padding:10px 14px;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.stage.present.focus-plots .board{left:48px;width:auto;right:48px}
+.stage.present.focus-tunnel .board{width:1824px}
+.board.present{max-height:420px;font-size:20px;bottom:148px}
+.board-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.board-x{margin-inline-start:auto;font:inherit;font-size:16px;padding:2px 10px;background:#1b2028;border:1px solid var(--line2);border-radius:4px;color:var(--ink);cursor:pointer}
+.board-body{display:flex;flex-wrap:wrap;gap:14px}
+.board-mat table,.board-modes table{border-collapse:collapse;font-variant-numeric:tabular-nums;direction:ltr}
+.board-mat th,.board-mat td,.board-modes th,.board-modes td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.board-mat th:first-child,.board-modes th:first-child,.board-modes td:first-child{text-align:left}
+.board-cell{cursor:help}
+.board-cell:hover,.board-cell:focus{background:#1b2430;outline:none}
+.board-tip{margin-top:6px;max-width:420px;font-size:16px;color:#d5dde6}
+.board-modes{flex:1 1 100%}
+.board-modes tr.on{background:#243140}
+.board-modes tbody tr{cursor:pointer}
+.lang-fa .board-h,.lang-fa .board-tip{direction:rtl;text-align:right}
+.lang-fa .board-mat table,.lang-fa .board-modes table{direction:ltr}
+.stage.mobile .board{position:relative;left:auto;right:auto;bottom:auto;max-height:none;margin:6px 8px;font-size:13px}
+.stage.mobile .presentbtn{font-size:13px;min-height:30px}

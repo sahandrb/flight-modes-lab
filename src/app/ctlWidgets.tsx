@@ -13,6 +13,10 @@ import { R_SIG, KT, SIG_W, L_W, KF_DT } from '../core/kf';
 
 export const EST = '#A3B865', SASC = '#9AA5B1', MEAS = '#56606B';
 const olColor = (kind: 'lon' | 'lat', p: Pole) => kind === 'lon' ? (Math.abs(p.im) > 2 ? SP : PH) : Math.abs(p.im) > 1e-6 ? DR : RL;
+function poleId(kind: 'lon' | 'lat', p: Pole, loop: 'ol' | 'sas' | 'lqr') {
+  const name = kind === 'lon' ? (Math.abs(p.im) > 2 ? 'SP' : 'PH') : Math.abs(p.im) > 1e-6 ? 'DR' : (p.re < -0.4 ? 'ROLL' : 'SPIRAL');
+  return loop === 'ol' ? name : name + '-CL';
+}
 
 export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepData; w?: number; h?: number; olColors?: string[]; title?: string }) {
   const c = d.ctl!;
@@ -34,9 +38,16 @@ export function CtlSPlane({ d, w = 640, h = 360, olColors, title }: { d: StepDat
         <line x1={20} y1={y0} x2={w - 10} y2={y0} stroke="#6E7884" /><line x1={x0} y1={10} x2={x0} y2={h - 10} stroke="#6E7884" />
         {ticks.map((t) => <g key={t}><line x1={X(-t)} y1={y0 - 4} x2={X(-t)} y2={y0 + 4} stroke="#6E7884" /><text x={X(-t)} y={y0 + 20} textAnchor="middle" className="svgsmall">{-t}</text></g>)}
         <text x={24} y={y0 - 8} className="svgsmall">Re λ [1/s]</text>
-        {c.ol.map((p, i) => inR(p) && <circle key={'o' + i} cx={X(p.re)} cy={Y(p.im)} r={8} fill="none" stroke={olColors?.[i] ?? olColor(c.kind, p)} strokeWidth={2.5} />)}
-        {c.sas?.filter(inR).map((p, i) => <g key={'s' + i} stroke={SASC} strokeWidth={2.5}><line x1={X(p.re) - 7} y1={Y(p.im) - 7} x2={X(p.re) + 7} y2={Y(p.im) + 7} /><line x1={X(p.re) - 7} y1={Y(p.im) + 7} x2={X(p.re) + 7} y2={Y(p.im) - 7} /></g>)}
-        {c.poles.filter(inR).map((p, i) => <rect key={'l' + i} x={X(p.re) - 6} y={Y(p.im) - 6} width={12} height={12} fill={CTL} />)}
+        {c.ol.map((p, i) => inR(p) && <circle key={'o' + i} cx={X(p.re)} cy={Y(p.im)} r={8} fill="none" stroke={olColors?.[i] ?? olColor(c.kind, p)} strokeWidth={2.5}
+          style={{ cursor: 'pointer' }} onMouseEnter={() => useUI.getState().set({ highlight: poleId(c.kind, p, 'ol') })} onMouseLeave={() => useUI.getState().set({ highlight: null })}
+          onClick={(e) => { e.stopPropagation(); useUI.getState().set({ highlight: poleId(c.kind, p, 'ol') }); }} />)}
+        {c.sas?.filter(inR).map((p, i) => <g key={'s' + i} stroke={SASC} strokeWidth={2.5} style={{ cursor: 'pointer' }}
+          onMouseEnter={() => useUI.getState().set({ highlight: poleId(c.kind, p, 'sas') })} onMouseLeave={() => useUI.getState().set({ highlight: null })}
+          onClick={(e) => { e.stopPropagation(); useUI.getState().set({ highlight: poleId(c.kind, p, 'sas') }); }}>
+          <line x1={X(p.re) - 7} y1={Y(p.im) - 7} x2={X(p.re) + 7} y2={Y(p.im) + 7} /><line x1={X(p.re) - 7} y1={Y(p.im) + 7} x2={X(p.re) + 7} y2={Y(p.im) - 7} /></g>)}
+        {c.poles.filter(inR).map((p, i) => <rect key={'l' + i} x={X(p.re) - 6} y={Y(p.im) - 6} width={12} height={12} fill={CTL} style={{ cursor: 'pointer' }}
+          onMouseEnter={() => useUI.getState().set({ highlight: poleId(c.kind, p, 'lqr') })} onMouseLeave={() => useUI.getState().set({ highlight: null })}
+          onClick={(e) => { e.stopPropagation(); useUI.getState().set({ highlight: poleId(c.kind, p, 'lqr') }); }} />)}
         {off.length > 0 && <text x={30} y={22} className="svgsmall" fill={CTL}>{tl(off.length > 1 ? '◀ {0} closed-loop poles off-scale at {1}' : '◀ {0} closed-loop pole off-scale at {1}', off.length, off.map((p) => fmt(p.re, 0)).join(', '))}</text>}
         <g transform={`translate(30, ${h - 14})`} className="svgsmall">
           <circle cx={6} cy={-5} r={6} fill="none" stroke="#6E7884" strokeWidth={2} /><text x={18} y={0}>{tl('open loop')}</text>
