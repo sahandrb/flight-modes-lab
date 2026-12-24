@@ -56,7 +56,7 @@ flight-modes-lab/
 ├─ src/core/            eom · interp · linear · trim · sim · lat · ctl · kf · actuators · lab · units · vehicle   (MIT, no DOM)
 ├─ src/app/             App · store · engine · lessons · sandbox · playback · widgets · lat/ctl/sb widgets · i18n/ · Sources
 ├─ src/assets/fonts/    vazirmatn/ (Persian UI, SIL OFL 1.1)
-├─ src/scene/           Scene.tsx (three.js / r3f) · flow.ts (schematic smoke)
+├─ src/scene/           Scene.tsx (three.js / r3f free-flight view)
 ├─ public/models/       gtm_t2.glb + ATTRIBUTION.md
 ├─ validation/          gtm_ref.py · gtm_lat.py · gtm_ctl.py (independent Python references) · compare*.py · COMPARISON*.md
 ├─ tests/               engine · lessons · lateral · ctl · sandbox · i18n · validation export (Vitest, 39 tests)

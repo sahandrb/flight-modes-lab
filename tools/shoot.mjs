@@ -3,13 +3,13 @@ import { chromium } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:4173/';
 const shots = (process.argv[3] ? JSON.parse(process.argv[3]) : [
   ['01-menu', '', 0],
-  ['02-L1-trim', '#/l/1/s/1?view=room&scene=tunnel&cam=side', 0],
-  ['03-L2-splane', '#/l/2/s/2?view=room&scene=tunnel&cam=side', 2.0],
-  ['04-L3-pure-sp', '#/l/3/s/2?view=room&scene=tunnel&cam=side', 0.6],
-  ['05-L3-phugoid-free', '#/l/3/s/3?view=room&scene=free&cam=side', 12],
-  ['06-L4-modal', '#/l/4/s/3?view=room&scene=tunnel&cam=side', 1.5],
-  ['07-L5-sas-on', '#/l/5/s/4?view=room&scene=tunnel&cam=side&ctl=1', 1.5],
-  ['08-L6-gust-chase', '#/l/6/s/2?view=room&scene=tunnel&cam=chase&ctl=0', 1.2],
+  ['02-L1-trim', '#/l/1/s/1?view=room&cam=side', 0],
+  ['03-L2-splane', '#/l/2/s/2?view=room&cam=side', 2.0],
+  ['04-L3-pure-sp', '#/l/3/s/2?view=room&cam=side', 0.6],
+  ['05-L3-phugoid-free', '#/l/3/s/3?view=room&cam=side', 12],
+  ['06-L4-modal', '#/l/4/s/3?view=room&cam=side', 1.5],
+  ['07-L5-sas-on', '#/l/5/s/4?view=room&cam=side&ctl=1', 1.5],
+  ['08-L6-gust-chase', '#/l/6/s/2?view=room&cam=chase&ctl=0', 1.2],
 ]);
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });

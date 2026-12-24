@@ -7,7 +7,7 @@ Live demo: <https://sahandrb.github.io/flight-modes-lab/>
 ## Lecture-hall setup
 
 1. Open the lesson deep link, for example `#/l/2/s/2`, or start in presenter mode with `?present=1`.
-2. Press `P` for projector type, then **tunnel** or **plots** to spotlight one view. Keep the dock visible for play and reset.
+2. Press `P` for projector type, then **flight** or **plots** to spotlight one view. Keep the dock visible for play and reset.
 3. Use a clicker that sends `←` / `→`, or the lecture keys `[` / `]`. `Space` plays and pauses, `R` resets, `V` toggles the body-axis and velocity overlay.
 4. Press `B` for the live `A`, `B` and modal table. Turn on **grid** and **FQ** on the s-plane when you teach damping and flying qualities.
 5. For homework, use **export CSV**. For slides or an exam figure, use **export s-plane SVG** or **export plot SVG**.
