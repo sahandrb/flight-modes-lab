@@ -178,6 +178,23 @@ export const FA_UI: Record<string, string> = {
   'Hover a matrix entry for the stability or control derivative. Click a modal row or a pole to highlight the matching eigenvector.': 'برای دیدن مشتق پایداری یا کنترل، نشانگر را روی درایهٔ ماتریس ببرید. روی ردیف مود یا یک قطب کلیک کنید تا بردار ویژهٔ متناظر برجسته شود.',
   'click or drag to scrub t': `برای پیمایش ${m('t')} کلیک یا بکشید`,
   'keyboard shortcuts': 'میان‌برهای صفحه‌کلید',
+  'grid': 'شبکه',
+  'FQ': 'کیفیت پرواز',
+  'teaching grid: ζ rays and ωn arcs': `شبکهٔ آموزشی: پرتوهای ${m('ζ')} و کمان‌های ${m('ωn')}`,
+  'MIL-F-8785C Class III / Category B flying qualities': `کیفیت پرواز ${m('MIL-F-8785C')} کلاس III / ردهٔ B`,
+  'textbook Class III / Category B · Froude full-scale ωn': `مرجع کتابی کلاس III / ردهٔ B · ${m('ωn')} مقیاس کامل فرود`,
+  'Level 1': 'سطح ۱', 'Level 2': 'سطح ۲', 'Level 3': 'سطح ۳', 'below Level 3': 'پایین‌تر از سطح ۳',
+  'snapshot': 'عکس فوری',
+  'clear snapshot': 'پاک کردن عکس فوری',
+  'export CSV': 'خروجی CSV',
+  'export s-plane SVG': 'خروجی SVG صفحهٔ s',
+  'export plot SVG': 'خروجی SVG نمودار',
+  'Instructor notes': 'یادداشت استاد',
+  'Talking points': 'نکته‌های گفتار',
+  'Ask the class before Play': 'پیش از پخش از کلاس بپرسید',
+  'reveal answer': 'نمایش پاسخ',
+  'Takeaways': 'جمع‌بندی',
+  'Common misconceptions': 'کج‌فهمی‌های رایج',
 };
 
 /** sandbox guard-rail messages: [pattern on the English message, Persian template with $1… for captured numbers] */

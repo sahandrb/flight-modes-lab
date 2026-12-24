@@ -19,6 +19,8 @@ import { nextVisGain } from '../scene/visualMotion';
 import { ANGLE_CAMS, angleSegment } from './multiAngle';
 import { BriefPanel, BriefContent } from './BriefPanel';
 import { BoardInspector } from './boardInspector';
+import { CompareBar } from './CompareBar';
+import { InstructorNotes } from './InstructorNotes';
 
 function useStageScale() {
   const [s, set] = useState(1);
@@ -389,8 +391,9 @@ export function App() {
         {lessonOn && mobile && <MobileTop />}
         {ready && !s.sources && !s.menu && s.data && <>
           <Monitor />
-          {mobile ? <><MobileTransport /><MobileBottom /></> : <>{s.view === 'room' && s.focusView !== 'tunnel' && <RightPanels />}<Drawer /><Dock /></>}
+          {mobile ? <><MobileTransport /><MobileBottom /></> : <>{s.view === 'room' && s.focusView !== 'tunnel' && <RightPanels />}<Drawer /><CompareBar /><Dock /></>}
           {s.board && s.data && s.focusView === 'split' && <BoardInspector d={s.data} />}
+          <InstructorNotes />
           {s.help && <Help />}
         </>}
       </div>
