@@ -89,7 +89,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
 // 6) Lessons dropdown and collapsible in-stage panels
 {
   const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-  await pg.goto(base + '#/l/11/s/1?view=room&scene=free&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.goto(base + '#/l/11/s/1?view=room&cam=side&fs=0&ctl=0&cg=21.99');
   await pg.waitForSelector('.kfc .foldbtn', { timeout: 90000 });
   await pg.click('.navbtn');
   const items = await pg.$$eval('.navlist button', (b) => b.length);
@@ -101,7 +101,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.click('.navlist button >> text=Model & Sources');
   await pg.waitForTimeout(800);
   check(pg.url().includes('#/sources') && (await pg.$('.sources')) !== null, 'Lessons menu opens Model & Sources');
-  await pg.goto(base + '#/l/11/s/1?view=room&scene=free&cam=side'); await pg.reload();
+  await pg.goto(base + '#/l/11/s/1?view=room&cam=side'); await pg.reload();
   await pg.waitForSelector('.kfc .foldbtn', { timeout: 90000 });
   check(!(await pg.$eval('.kfc', (e) => e.classList.contains('folded'))), 'desktop: Sensor model panel starts expanded');
   await pg.click('.kfc .foldbtn');
@@ -117,7 +117,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
 // 7) Lesson brief panel: appears on lesson open, minimises (button / Esc), reopens; signature visible
 {
   const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-  await pg.goto(base + '#/l/1/s/1?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.goto(base + '#/l/1/s/1?view=room&cam=side&fs=0&ctl=0&cg=21.99');
   await pg.evaluate(() => { sessionStorage.setItem('fml.keepbrief', '1'); localStorage.clear(); }); await pg.reload();
   await pg.waitForSelector('.brief', { timeout: 90000 });
   const box = await pg.$eval('.brief', (e) => { const r = e.getBoundingClientRect(); return [r.width / innerWidth, r.height / innerHeight]; });
@@ -130,7 +130,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   check(!!(await pg.$('.brief')), 'lesson brief reopens from the button');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   check(!(await pg.$('.brief')) && !!(await pg.$('.briefbtn')), 'Esc minimises the lesson brief');
-  await pg.goto(base + '#/l/2/s/1?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99'); await pg.reload();
+  await pg.goto(base + '#/l/2/s/1?view=room&cam=side&fs=0&ctl=0&cg=21.99'); await pg.reload();
   await pg.waitForSelector('.brief, .briefbtn', { timeout: 90000 });
   check(!!(await pg.$('.brief')), 'another lesson opens its own brief (state is per lesson)');
   const sig = await pg.$$eval('.tb-l .byline', (els) => els.map((e) => e.textContent));
@@ -145,7 +145,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   pg.on('pageerror', (e) => errs.push('pageerror (present): ' + String(e)));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (present): ' + m.text()); });
-  await pg.goto(base + '?present=1#/l/2/s/2?view=room&scene=tunnel&cam=side&fs=0&ctl=0&cg=21.99');
+  await pg.goto(base + '?present=1#/l/2/s/2?view=room&cam=side&fs=0&ctl=0&cg=21.99');
   await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
   const presentOn = await pg.evaluate(() => window.__fml.useUI.getState().present);
   check(presentOn && (await pg.$('.stage.present')) !== null, '?present=1 opens classroom presenter mode');
@@ -160,11 +160,11 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.keyboard.press('?'); await pg.waitForTimeout(150);
   check((await pg.$('.help')) !== null, '? opens the keyboard shortcut overlay');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
-  await pg.getByTitle(/focus the 3-D tunnel|تمرکز روی تونل/).click();
-  check(await pg.evaluate(() => window.__fml.useUI.getState().focusView === 'tunnel'), 'focus view can spotlight the tunnel');
+  await pg.getByTitle(/focus the 3-D flight view|تمرکز روی نمای پرواز/).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().focusView === 'flight'), 'focus view can spotlight the free-flight scene');
   await pg.getByTitle(/focus the plots and s-plane|تمرکز روی نمودارها/).click();
   check(await pg.evaluate(() => window.__fml.useUI.getState().focusView === 'plots'), 'focus view can spotlight the plots');
-  await pg.goto(base + '#/l/3/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.goto(base + '#/l/3/s/2?view=room&cam=side'); await pg.reload();
   await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
   await pg.keyboard.press('b'); await pg.waitForTimeout(200);
   check((await pg.$('.board')) !== null, 'B opens the board inspector');
@@ -192,7 +192,7 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   pg.on('pageerror', (e) => errs.push('pageerror (wave2): ' + String(e)));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (wave2): ' + m.text()); });
-  await pg.goto(base + '#/l/2/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.goto(base + '#/l/2/s/2?view=room&cam=side'); await pg.reload();
   await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
   await pg.getByTitle(/teaching grid/).click();
   check(await pg.evaluate(() => window.__fml.useUI.getState().grid), 'teaching grid toggles on');
@@ -218,12 +218,12 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.close();
 }
 
-// 10) 3-D body-axis and velocity overlay
+// 10) free-flight only: no tunnel toggle, cameras, orbit, ghosts, and the vector overlay
 {
   const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   pg.on('pageerror', (e) => errs.push('pageerror (vectors): ' + String(e)));
   pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (vectors): ' + m.text()); });
-  await pg.goto(base + '#/l/3/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.goto(base + '#/l/3/s/2?view=room&cam=side'); await pg.reload();
   await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
   check(await pg.evaluate(() => window.__fml.useUI.getState().vectors) === false, 'vector overlay starts off');
   await pg.keyboard.press('v'); await pg.waitForTimeout(200);
@@ -231,6 +231,26 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   check((await pg.locator('.vecpill').count()) === 1 && /α/.test((await pg.locator('.vecpill').textContent()) ?? ''), 'live α/β legend pill is shown');
   await pg.keyboard.press('v'); await pg.waitForTimeout(150);
   check(await pg.evaluate(() => window.__fml.useUI.getState().vectors) === false && (await pg.locator('.vecpill').count()) === 0, 'V turns the overlay off');
+  const uiText = (await pg.locator('.stage').innerText()) ?? '';
+  check(!/enter tunnel|leave tunnel|smoke lines|تونل|خطوط دود/i.test(uiText), 'no tunnel or smoke controls remain in the lesson UI');
+  check((await pg.getByRole('button', { name: /^(tunnel|free-flight|تونل|پرواز آزاد)$/ }).count()) === 0, 'tunnel / free-flight toggle is gone');
+  check(/FREE-FLIGHT VIEW/.test((await pg.locator('.tc').textContent()) ?? ''), 'longitudinal lesson opens in the free-flight view');
+  await pg.keyboard.press('2'); await pg.waitForTimeout(200);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().cam === 'chase'), 'camera 2 selects the front 3/4 view');
+  await pg.keyboard.press('3'); await pg.waitForTimeout(150);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().cam === 'top'), 'camera 3 selects the top view');
+  await pg.keyboard.press('4'); await pg.waitForTimeout(150);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().cam === 'rear'), 'camera 4 selects the rear 3/4 view');
+  await pg.keyboard.press('1'); await pg.waitForTimeout(150);
+  await pg.getByRole('button', { name: 'orbit the free-flight view' }).click();
+  check(await pg.evaluate(() => window.__fml.useUI.getState().view === 'orbit' && window.__fml.useUI.getState().playing === false), 'orbit pauses free flight');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().view === 'room'), 'Esc leaves orbit');
+  await pg.goto(base + '#/l/4/s/3?view=room&cam=side'); await pg.reload();
+  await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  check(await pg.evaluate(() => window.__fml.useUI.getState().ghostSP && window.__fml.useUI.getState().data?.ghostsAvailable), 'modal ghosts are available on the free-flight lesson');
+  await pg.keyboard.press('z'); await pg.waitForTimeout(100);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().ghostSP === false), 'Z toggles the SP ghost');
   await pg.close();
 }
 
