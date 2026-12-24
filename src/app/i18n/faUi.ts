@@ -195,6 +195,10 @@ export const FA_UI: Record<string, string> = {
   'reveal answer': 'نمایش پاسخ',
   'Takeaways': 'جمع‌بندی',
   'Common misconceptions': 'کج‌فهمی‌های رایج',
+  'vectors': 'بردارها',
+  'body axes and velocity vector (V)': `محورهای بدنی و بردار سرعت (${m('V')})`,
+  'body axes and velocity vector': 'محورهای بدنی و بردار سرعت',
+  'enter or leave the tunnel': 'ورود به تونل یا خروج از آن',
 };
 
 /** sandbox guard-rail messages: [pattern on the English message, Persian template with $1… for captured numbers] */

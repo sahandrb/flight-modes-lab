@@ -27,6 +27,7 @@ export interface UIState {
   board: boolean; // board-style state-space & modal inspector
   highlight: string | null; // cross-highlight: SP, PH, DR, ROLL, SPIRAL, or CL variants
   grid: boolean; fq: boolean; notes: boolean; snapshot: Snapshot | null;
+  vectors: boolean; // 3-D body-axis triad and velocity vector (display only)
   set: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>((set) => ({
@@ -34,7 +35,7 @@ export const useUI = create<UIState>((set) => ({
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
   ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, loop: false, multiAngle: false, mTab: 'splane', mMore: false, data: null, computing: false, lang: 'en',
   present: false, focusView: 'split', board: false, highlight: null,
-  grid: false, fq: false, notes: false, snapshot: null,
+  grid: false, fq: false, notes: false, snapshot: null, vectors: false,
   set: (p) => set(p),
 }));
 

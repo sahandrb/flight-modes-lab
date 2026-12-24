@@ -138,6 +138,34 @@ function BodyAxes() {
   );
 }
 
+/** Teaching overlay: body triad at the CG. glTF axes: +X aft, +Y up, +Z left wing, so xb = −X, yb = −Z, zb = −Y. */
+function TeachTriad() {
+  return (
+    <group>
+      <Line points={[[0, 0, 0], [-1.7, 0, 0]]} color="#E8EDF2" lineWidth={2.2} />
+      <Line points={[[-1.55, 0.06, 0], [-1.7, 0, 0], [-1.55, -0.06, 0]]} color="#E8EDF2" lineWidth={2.2} />
+      <Line points={[[0, 0, 0], [0, 0, -1.15]]} color="#7FA3C8" lineWidth={2.2} />
+      <Line points={[[0.06, 0, -1.02], [0, 0, -1.15], [-0.06, 0, -1.02]]} color="#7FA3C8" lineWidth={2.2} />
+      <Line points={[[0, 0, 0], [0, -0.85, 0]]} color="#C9A13B" lineWidth={2.2} />
+      <Line points={[[0.06, -0.72, 0], [0, -0.85, 0], [-0.06, -0.72, 0]]} color="#C9A13B" lineWidth={2.2} />
+      <Html position={[-1.82, 0.08, 0]} center className="lbl3d">x<sub>b</sub></Html>
+      <Html position={[0.08, 0.06, -1.22]} center className="lbl3d">y<sub>b</sub></Html>
+      <Html position={[0.1, -0.95, 0]} center className="lbl3d">z<sub>b</sub></Html>
+    </group>
+  );
+}
+
+/** Freestream / velocity arrow in the tunnel: horizontal, independent of body pitch, so α is the angle to x_b. */
+function TeachVelocity() {
+  return (
+    <group>
+      <Line points={[[0.15, 0, 0.18], [-1.85, 0, 0.18]]} color="#4ECDC4" lineWidth={2.4} />
+      <Line points={[[-1.68, 0.07, 0.18], [-1.85, 0, 0.18], [-1.68, -0.07, 0.18]]} color="#4ECDC4" lineWidth={2.4} />
+      <Html position={[-1.95, 0.12, 0.18]} center className="lbl3d">V</Html>
+    </group>
+  );
+}
+
 function Player() {
   // advances the clock; one place for time
   const data = useUI((s) => s.data);
@@ -196,10 +224,12 @@ function TunnelScene() {
       <group ref={pitch}>
         <Aircraft deRef={deRef} hlRef={hlRef} onElevatorClick={() => useUI.getState().set({ inspector: true })} />
         {ui.axes && <BodyAxes />}
+        {ui.vectors && <TeachTriad />}
       </group>
       {showGhosts && ui.ghostSP && <group ref={ghostSP}><Aircraft deRef={zero} tint={SP} /></group>}
       {showGhosts && ui.ghostPH && <group ref={ghostPH}><Aircraft deRef={zero} tint={PH} /></group>}
       {ui.axes && <AlphaArc alphaRef={aRef} />}
+      {ui.vectors && <TeachVelocity />}
     </>
   );
 }
@@ -208,6 +238,7 @@ function FreeScene() {
   const ac = useRef<THREE.Group>(null), vel = useRef<THREE.Group>(null);
   const deRef = useRef(0), hlRef = useRef(0);
   const data = useUI((st) => st.data);
+  const vectors = useUI((st) => st.vectors);
   // vertical scale chosen so the whole Δh history fits (shown on screen); the horizontal compression is set by the
   // trail each frame (at most 1:60, zoomed out so the full path since t = 0 fits right of the aircraft) and labelled
   const scaleLbl = useRef<HTMLSpanElement>(null);
@@ -244,8 +275,8 @@ function FreeScene() {
       ))}
       <Html position={[-3.3, -2.1, -0.5]} className="lbl3d small">Δh in metres (vertical axis) · horizontal distance compressed <span ref={scaleLbl}>1:60</span> · aircraft size not to scale</Html>
       <Trail SY={SY} scaleLbl={scaleLbl} />
-      <group ref={ac} scale={0.55}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
-      <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color="#E8EDF2" lineWidth={1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
+      <group ref={ac} scale={0.55}><Aircraft deRef={deRef} hlRef={hlRef} />{vectors && <TeachTriad />}</group>
+      <group ref={vel}><Line points={[[0, 0, 0], [-1.3, 0, 0]]} color={vectors ? '#4ECDC4' : '#E8EDF2'} lineWidth={vectors ? 2.4 : 1.5} /><Html position={[-1.45, 0.05, 0]} className="lbl3d small">V (at γ)</Html></group>
     </>
   );
 }
@@ -321,6 +352,7 @@ function LatScene() {
   const deRef = useRef(0), hlRef = useRef(0);
   const track = useMemo(() => new THREE.BufferGeometry(), []);
   const cam = useUI((s) => s.cam);
+  const vectors = useUI((s) => s.vectors);
   useFrame(() => {
     const d = useUI.getState().data; if (!d?.lat) return;
     const tr = d.lat.trace, s = latSample(tr, clock.t), t0 = d.lat.point.trim;
@@ -347,7 +379,7 @@ function LatScene() {
       {cam === 'top' && <><primitive object={new THREE.Line(track, new THREE.LineBasicMaterial({ color: DRC }))} />
         <Html position={[0.8, -0.6, 1.2]} className="lbl3d small">ground track (distances 1:40)</Html></>}
       {cam === 'top' && <group ref={wind}><Line points={[[-1.75, 0.3, 0], [-1.15, 0.3, 0]]} color="#E8EDF2" lineWidth={2.5} /><Line points={[[-1.25, 0.3, 0.05], [-1.15, 0.3, 0], [-1.25, 0.3, -0.05]]} color="#E8EDF2" lineWidth={2.5} /><Html position={[-1.75, 0.3, 0.12]} className="lbl3d small">relative wind (β)</Html></group>}
-      <group ref={ac} scale={0.62}><Aircraft deRef={deRef} hlRef={hlRef} /></group>
+      <group ref={ac} scale={0.62}><Aircraft deRef={deRef} hlRef={hlRef} />{vectors && <TeachTriad />}</group>
     </>
   );
 }
