@@ -169,7 +169,7 @@ pnpm dev            # http://localhost:5173 — pick a lesson from the menu
 
 | `pnpm test:e2e` | Playwright smoke test against `pnpm preview` (needs Chrome): every lesson loads and steps through, the sandbox refuses an impossible condition, the language toggle works, no console errors |
 
-Useful keys in the app: `→` / `←` next / previous step, `Space` play / pause, `V` enter the tunnel, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `K` English ↔ Persian, `?` all shortcuts. Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox and the language are part of it too.
+Useful keys in the app: `→` / `←` or `[` / `]` next / previous step, `Space` play / pause, `R` reset, `P` classroom presenter mode (`?present=1`), `B` state-space board, `V` enter the tunnel, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `L` loop, `M` visual motion, `1`–`4` cameras, `K` English ↔ Persian, `?` all shortcuts. Click or drag a time-history plot to scrub `t`. Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox, the language and presenter mode are part of it too.
 
 ### CI and deployment
 
