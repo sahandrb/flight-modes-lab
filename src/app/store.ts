@@ -21,12 +21,17 @@ export interface UIState {
   mTab: 'splane' | 'plots' | 'controls' | 'brief'; mMore: boolean; // phone layout: active bottom tab, expanded secondary controls
   data: StepData | null; computing: boolean;
   lang: 'en' | 'fa';
+  present: boolean; // classroom / projector presenter mode
+  focusView: 'split' | 'tunnel' | 'plots'; // presenter spotlight
+  board: boolean; // board-style state-space & modal inspector
+  highlight: string | null; // cross-highlight: SP, PH, DR, ROLL, SPIRAL, or CL variants
   set: (p: Partial<UIState>) => void;
 }
 export const useUI = create<UIState>((set) => ({
   lesson: 0, step: 0, menu: true, sources: false, view: 'room', scene: 'tunnel', cam: 'side', sas: false, cgIndex: 0, fullScale: false, lqrS: null, sb: SB_DEFAULT,
   showEq: false, showACard: false, drawer: false, drawerTab: 'Scenario', inspector: false, help: false, focus: false,
   ghostSP: true, ghostPH: true, smoke: true, axes: true, rec: false, playing: false, rateIdx: 2, visGain: 3, loop: false, multiAngle: false, mTab: 'splane', mMore: false, data: null, computing: false, lang: 'en',
+  present: false, focusView: 'split', board: false, highlight: null,
   set: (p) => set(p),
 }));
 

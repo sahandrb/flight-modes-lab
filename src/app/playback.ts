@@ -6,6 +6,13 @@ export function idxAt(t: Float64Array, tt: number): [number, number] {
   let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= tt) lo = m; else hi = m; }
   return [lo, (tt - t[lo]) / (t[lo + 1] - t[lo])];
 }
+/** Map a pointer x in SVG user units to a model time on a Plot (same L/R margins as widgets.Plot). */
+export function timeFromPlotX(x: number, w: number, tMax: number, L = 62, Rr = 10): number {
+  const span = Math.max(1e-9, w - L - Rr);
+  const u = (x - L) / span;
+  return Math.max(0, Math.min(tMax, u * tMax));
+}
+
 export function sampleAt(pb: Playback, tt: number): Sample {
   const [i, f] = idxAt(pb.t, tt), j = Math.min(i + 1, pb.t.length - 1);
   const L = (a: ArrayLike<number>) => a[i] + (a[j] - a[i]) * f;

@@ -22,6 +22,8 @@ export function latSample(tr: LatTrace, t: number) {
 
 export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?: number }) {
   const fs = useUI((s) => s.fullScale);
+  const highlight = useUI((s) => s.highlight);
+  const present = useUI((s) => s.present);
   const [hover, setHover] = useState<LatMode | null>(null);
   const [zoom, setZoom] = useState<'all' | 'slow'>('all');
   const ms = d.lat!.point.modes;
@@ -40,11 +42,14 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
         <text x={34} y={y0 - 8} className="svgsmall">Re λ [1/s]</text><text x={x0 - 8} y={22} textAnchor="end" className="svgsmall">Im λ [rad/s]</text>
         {ms.map((m) => {
           const c = colorOf(m), off = m.re < -R * 1.05;
-          const marks = m.name === 'DR' ? [1, -1].map((sg) => <circle key={sg} cx={X(m.re)} cy={Y(sg * m.im)} r={8} fill="none" stroke={c} strokeWidth={2.5} />)
-            : [<rect key="r" x={X(m.re) - 7} y={y0 - 7} width={14} height={14} fill={m.name === 'ROLL' ? c : '#14181F'} stroke={c} strokeWidth={2.5} />];
+          const on = highlight === m.name || highlight === m.name + '-CL';
+          const sw = on ? 4 : present ? 3.2 : 2.5, rr = present ? 11 : 8;
+          const marks = m.name === 'DR' ? [1, -1].map((sg) => <g key={sg}>{on && <circle cx={X(m.re)} cy={Y(sg * m.im)} r={rr + 6} fill="none" stroke="#E8EDF2" strokeWidth={1.5} />}<circle cx={X(m.re)} cy={Y(sg * m.im)} r={rr} fill="none" stroke={c} strokeWidth={sw} /></g>)
+            : [<g key="r">{on && <rect x={X(m.re) - 12} y={y0 - 12} width={24} height={24} fill="none" stroke="#E8EDF2" strokeWidth={1.5} />}<rect x={X(m.re) - 7} y={y0 - 7} width={14} height={14} fill={m.name === 'ROLL' ? c : '#14181F'} stroke={c} strokeWidth={sw} /></g>];
           const lx = X(m.re), right = lx > w - 150, ly = m.name === 'DR' ? Y(m.im) - 12 : m.name === 'ROLL' ? y0 - 16 : y0 + 34;
           const name = m.name === 'DR' ? 'Dutch roll' : m.name === 'ROLL' ? 'roll subsidence' : 'spiral';
-          return <g key={m.name} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)}>{marks}
+          return <g key={m.name} style={{ cursor: 'pointer' }} onMouseEnter={() => { setHover(m); useUI.getState().set({ highlight: m.name }); }} onMouseLeave={() => { setHover(null); useUI.getState().set({ highlight: null }); }}
+            onClick={(e) => { e.stopPropagation(); useUI.getState().set({ highlight: m.name }); }}>{marks}
             <text x={right ? lx - 12 : lx + 12} y={ly} textAnchor={right ? 'end' : 'start'} className="svgtxt" fill={c}>{name}{off ? ' ←' : ''}</text></g>;
         })}
       </svg>
@@ -57,6 +62,7 @@ export function LatSPlane({ d, w = 640, h = 330 }: { d: StepData; w?: number; h?
 
 /** Eigenvector magnitudes with p̂ = p b/2V, r̂ = r b/2V (non-dimensional), each mode normalised to its largest entry. */
 export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
+  const highlight = useUI((s) => s.highlight);
   const L = d.lat!.point, V = L.trim.V, b = 2.0875; // b = 6.8488 ft (NASA AC_baseparams_T2.m)
   const k = [1, b / (2 * V), b / (2 * V), 1];
   const labels = ['β', 'p̂', 'r̂', 'φ'];
@@ -72,7 +78,8 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
       <div className="panel-h">{tl('eigenvector shape')} <span className="muted">· |x̂|, x̂ = (β, p̂, r̂, φ), p̂ = pb/2V</span></div>
       <svg width={w} height={150} viewBox={`0 0 ${w} 150`}>
         {rows.map((r, n) => (
-          <g key={r.m.name} transform={`translate(${n * cw},0)`}>
+          <g key={r.m.name} transform={`translate(${n * cw},0)`} opacity={highlight && highlight !== r.m.name && highlight !== r.m.name + '-CL' ? 0.28 : 1}
+            onMouseEnter={() => useUI.getState().set({ highlight: r.m.name })} onMouseLeave={() => useUI.getState().set({ highlight: null })}>
             <text x={6} y={16} className="svgtxt" fill={colorOf(r.m)}>{r.m.name === 'DR' ? 'Dutch roll' : r.m.name === 'ROLL' ? 'roll' : 'spiral'}</text>
             {r.mag.map((v, i) => {
               const x = 14 + i * (cw - 24) / 4, bh = v * 84;
@@ -90,7 +97,7 @@ export function LatEigBars({ d, w = 640 }: { d: StepData; w?: number }) {
   );
 }
 
-export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
+export function LatPlots({ d, w = 640, compact = false }: { d: StepData; w?: number; compact?: boolean }) {
   const tr = d.lat!.trace, T = tr.t[tr.t.length - 1], t0 = d.lat!.point.trim;
   const rel = (y: ArrayLike<number>, b: number) => Float64Array.from(y as any, (v: number) => v - b);
   const s1: Series[] = [{ t: tr.t, y: tr.beta, color: CTL, label: 'β [°]' }, { t: tr.t, y: tr.r, color: DR, label: 'r [°/s]', width: 1.5 }, { t: tr.t, y: tr.p, color: '#9AA5B1', label: 'p [°/s]', width: 1.5 },
@@ -100,9 +107,9 @@ export function LatPlots({ d, w = 640 }: { d: StepData; w?: number }) {
   if (c) { s1.unshift({ t: c.t, y: c.beta, color: '#56606B', label: `β, ${cl}`, width: 3 }, { t: c.t, y: c.r, color: '#3E4650', label: `r, ${cl}`, width: 3 }); s2.unshift({ t: c.t, y: c.phi, color: '#56606B', label: `φ, ${cl}`, width: 3 }); }
   return (
     <div className="panel">
-      <div className="panel-h">{tl('time histories')} <span className="muted">· {tLabel(d.lat!.label)}</span></div>
-      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={175} title={tl('fast window 0–15 s')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
-      <Plot series={s2} tMax={T} w={w} h={160} title={tl('long window 0–{0} s', T.toFixed(0))} unit="" />
+      <div className="panel-h">{tl('time histories')} <span className="muted">· {tLabel(d.lat!.label)} · {tl('click or drag to scrub t')}</span></div>
+      <Plot series={s1} tMax={Math.min(15, T)} w={w} h={compact ? 132 : 175} title={tl('fast window 0–15 s')} unit="" sat={[{ t: tr.t, m: tr.satA, label: 'δa' }, { t: tr.t, m: tr.satR, label: 'δr' }]} />
+      <Plot series={s2} tMax={T} w={w} h={compact ? 124 : 160} title={tl('long window 0–{0} s', T.toFixed(0))} unit="" />
     </div>
   );
 }
