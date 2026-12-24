@@ -2,7 +2,7 @@
 
 # Flight Modes Lab
 
-**An interactive 6-DOF wind-tunnel simulator for seeing — not just solving — the flight modes, flight control and state estimation of a transport aircraft.**
+**An interactive 6-DOF free-flight simulator for seeing — not just solving — the flight modes, flight control and state estimation of a transport aircraft.**
 
 *Short period · Phugoid · Dutch roll · Roll and spiral · LQR · Kalman filter · Sandbox — on the NASA Generic Transport Model (AirSTAR T2, 5.5 % dynamically scaled). English / فارسی.*
 
@@ -17,16 +17,16 @@
 
 <br/>
 
-<img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, stability augmentation with the SAS on. The GTM model sits on its pitch gimbal in the tunnel with schematic smoke lines; the right-hand panels show the s-plane with open- and closed-loop poles, eigenvector bars and time histories."/>
+<img src="docs/screenshots/07-L5-sas-on.png" width="880" alt="App screenshot: Lesson 5, stability augmentation with the SAS on. The GTM flies in the free-flight view; the right-hand panels show the s-plane with open- and closed-loop poles, eigenvector bars and time histories."/>
 
-<sub><b>App screenshot</b> (headless capture of the running app, Lesson 5, SAS on). Numbers are computed by the engine; the 45 m/s trim, modes and SAS gain are <b>validated against NASA GTM_DesignSim in MATLAB R2025b</b> (see Validation status). Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>.</sub>
+<sub><b>App screenshot</b> (headless capture of the running app, Lesson 5, SAS on). Numbers are computed by the engine; the 45 m/s trim, modes and SAS gain are <b>validated against NASA GTM_DesignSim in MATLAB R2025b</b> (see Validation status). The 3-D view is free flight in the Earth frame.</sub>
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> **Honest status (12 December 2026):** the simulator **exists and runs** — a TypeScript 6-DOF engine, full (longitudinal + lateral) trim and linearisation, **11 guided lessons** (longitudinal modes, lateral-directional modes, stability augmentation, LQR, Kalman filter) plus a **free-mode sandbox**, a 3-D tunnel scene and an **English / Persian UI** (phases M0 and M2–M10 and the follow-up chunks 1–4, see the [roadmap](#-roadmap)). CI and the GitHub Pages deploy have both run successfully; the **live demo** is at <https://sahandrb.github.io/flight-modes-lab/>.
+> **Honest status (12 December 2026):** the simulator **exists and runs** — a TypeScript 6-DOF engine, full (longitudinal + lateral) trim and linearisation, **11 guided lessons** (longitudinal modes, lateral-directional modes, stability augmentation, LQR, Kalman filter) plus a **free-mode sandbox**, a 3-D free-flight scene and an **English / Persian UI** (phases M0 and M2–M10 and the follow-up chunks 1–4, see the [roadmap](#-roadmap)). CI and the GitHub Pages deploy have both run successfully; the **live demo** is at <https://sahandrb.github.io/flight-modes-lab/>.
 > **MATLAB check done (phase M1, 12 December 2026):** at both lesson points (45 and 33.5 m/s) the full trim and the longitudinal and lateral modes are **validated against NASA GTM_DesignSim in MATLAB R2025b**, and so are the default LQR and SAS gains at 45 m/s (NASA `trimgtm` / `linmodel`; 35 of 35 checks within tolerance, 0 failures). A first run found a 33.5 m/s mismatch that came from the app's old longitudinal-only trim; the lessons' full-trim model matches. Nonlinear time histories, the Example-1 replay, the Chakraborty comparison, non-default LQR weights and the Kalman filter were not part of the MATLAB run and stay **unvalidated**.
 > Images are labelled: **app screenshot** = captured from the running app; **design preview** = concept render or mock-up made *before* the app existed (its numbers are not the app's).
 
@@ -38,7 +38,7 @@ Every aerospace student meets the short-period and phugoid modes as two pairs of
 
 - a **nonlinear 6-DOF engine** (12 states, RK4 at 200 Hz) built on NASA's public GTM aerodynamic database,
 - **trim and numerical linearisation** to the familiar 4 × 4 longitudinal model $\dot{x} = Ax + Bu$, $x = [V,\ \alpha,\ q,\ \theta]^\mathsf{T}$, $u = \delta_e$,
-- a **virtual wind tunnel** where the model pitches on a gimbal at its CG and thin smoke lines respond to α and gusts, plus rear and top views for the lateral modes,
+- a **free-flight 3-D view** in the Earth frame: longitudinal lessons show pitch θ, altitude Δh, the trim-altitude line, the flight-path trail and the velocity vector at γ; lateral lessons use rear and top views,
 - **eleven 2–5 minute lessons** (longitudinal, lateral-directional, control and estimation) and a **sandbox**, each lesson opening with a *Predict* question and closing with a one-line takeaway,
 - numbers that come **from the engine, never typed in** — and that are meant to be checked against NASA's own Simulink trim/linearisation (MATLAB R2025b vs NASA GTM_DesignSim: **35 of 35 checks passed**).
 
@@ -51,7 +51,7 @@ It is designed for two audiences at once: **students and professors** who want r
 - [Validation status](#-validation-status)
 - [The real aircraft](#-the-real-aircraft-nasa-airstar-gtm-t2)
 - [Our digital twin](#-our-digital-twin)
-- [Virtual wind tunnel](#-virtual-wind-tunnel)
+- [Free-flight 3-D view](#-free-flight-3-d-view)
 - [5.5 % scale vs full scale](#-55--scale-vs-full-scale)
 - [The lessons](#-the-lessons)
 - [Lateral modes, control, estimation, sandbox and Persian UI (chunks 1–4)](#-lateral-modes-control-estimation-sandbox-and-persian-ui-chunks-14)
@@ -69,7 +69,7 @@ What exists today (all of it runs in the browser, no server):
 - **Engine** (`src/core`, MIT): flat-Earth 6-DOF rigid-body equations of motion, 12 states, RK4 at 200 Hz; GTM T2 aero tables, engine thrust model, NASA default mass / inertia / CG and an 800 ft atmosphere (adapter in the NASA zone `data/gtm-nasa/`).
 - **Analysis**: level-flight Newton trim — now the **full trim** (β = 0, NASA `trimgtm` defaults, aileron / rudder / bank solved too) — numerical linearisation (12 × 12 central differences, then the 4 × 4 longitudinal model $x=[V,\alpha,q,\theta]$, $u=\delta_e$ and the 4 × 4 lateral model $x=[\beta,p,r,\phi]$, $u=[\delta_a,\delta_r]$), modal decomposition, pure-mode initial conditions, Ackermann pitch SAS ($A\to A-BK$), a 1−cos vertical gust, **LQR** (longitudinal and lateral) and a **Kalman filter**.
 - **Actuator limits in every run**: NASA servo rate limit 300 °/s, aileron ±20°, rudder ±30°; elevator **±30°** by project decision — NASA's elevator servo mask allows only −30…+20° (flagged under [limitations](#-the-app)); saturation is shaded on the plots.
-- **Eleven lessons** and a **sandbox** computed live from the engine, a **3-D wind-tunnel scene** (model on a pitch gimbal at the CG, nose to the left, schematic smoke) and a **free-flight view** for the phugoid and the lateral modes.
+- **Eleven lessons** and a **sandbox** computed live from the engine, and a **3-D free-flight scene** (nose to the left). Longitudinal lessons show pitch, altitude and the flight path; lateral lessons use rear and top views.
 - **Widgets**: s-plane with ζ rays, eigenvector bars, time plots, equation card, elevator inspector, controller diagram, LQR weight sliders, Kalman-filter cards, presenter dock, drawer, keyboard shortcuts (`?`), URL state.
 - **English / Persian UI**: English by default, Persian via `K` or the EN/فا button, language kept in the URL (`lang=fa`).
 
@@ -79,7 +79,7 @@ What exists today (all of it runs in the browser, no server):
 > - The longitudinal lessons hold the lateral states at their full-trim values in their nonlinear runs; engine spool lag is not modelled (throttle is held at trim); the servo lag (5 Hz) is off in lessons 1–11 and optional in the sandbox; sensor noise is not fed to the SAS/LQR.
 > - The Kalman filter separates the inertial angle of attack from the vertical gust only weakly with the chosen sensors; this is shown, not hidden.
 > - The Persian UI keeps plot titles, legends, axis labels, 3-D labels and the Model & Sources page in English; the translations have not had an independent technical review.
-> - The engine runs on the main thread (no Web Worker yet); the smoke is a schematic surrogate, not CFD.
+> - The engine runs on the main thread (no Web Worker yet). The 3-D aircraft is drawn smaller than the altitude scale so the flight path stays readable.
 >
 > Full list: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
@@ -94,7 +94,7 @@ Captured headlessly from the built app at 1920 × 1080 by [`tools/shoot.mjs`](to
 </tr>
 <tr>
 <td><sub><b>App screenshot</b> — lesson menu.</sub></td>
-<td><sub><b>App screenshot</b> — Lesson 1, the trimmed model in the tunnel.</sub></td>
+<td><sub><b>App screenshot</b> — Lesson 1, the aircraft at trim in free flight.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/03-L2-splane.png" alt="App screenshot: Lesson 2, the s-plane with short-period and phugoid poles"/></td>
@@ -169,7 +169,7 @@ pnpm dev            # http://localhost:5173 — pick a lesson from the menu
 
 | `pnpm test:e2e` | Playwright smoke test against `pnpm preview` (needs Chrome): every lesson loads and steps through, the sandbox refuses an impossible condition, the language toggle works, no console errors |
 
-Useful keys in the app: `→` / `←` or `[` / `]` next / previous step, `Space` play / pause, `R` reset, `P` classroom presenter mode (`?present=1`), `B` state-space board, `V` body axes and velocity vector, `T` tunnel ↔ free flight, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `L` loop, `M` visual motion, `1`–`4` cameras, `K` English ↔ Persian, `?` all shortcuts. Click or drag a time-history plot to scrub `t`. The instructor kit is [`docs/instructor-kit/README.md`](docs/instructor-kit/README.md). Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox, the language and presenter mode are part of it too.
+Useful keys in the app: `→` / `←` or `[` / `]` next / previous step, `Space` play / pause, `R` reset, `P` classroom presenter mode (`?present=1`), `B` state-space board, `V` body axes and velocity vector, `C` SAS on/off, `G` gust (Lesson 6), `S` full-scale time, `Z` / `X` modal ghosts, `D` drawer, `L` loop, `M` visual motion, `1`–`4` cameras, `K` English ↔ Persian, `?` all shortcuts. Click or drag a time-history plot to scrub `t`. The instructor kit is [`docs/instructor-kit/README.md`](docs/instructor-kit/README.md). Every view has a shareable URL hash (`#/l/5/s/4?ctl=1`); the sandbox, the language and presenter mode are part of it too.
 
 ### CI and deployment
 
@@ -264,7 +264,7 @@ The **Generic Transport Model (GTM)** is a NASA Langley Research Center research
 <td><img src="docs/assets/nasa/airstar-pilot-station.jpg" alt="NASA research pilot flying the AirSTAR model from the mobile control station with synthetic-vision displays"/></td>
 </tr>
 <tr>
-<td><sub>Fluorescent tufts on the wing — real flow visualisation, the idea our schematic smoke lines echo. <b>NASA photo LRC-2013-00799</b>, Lee Pollard.</sub></td>
+<td><sub>Fluorescent tufts on the wing — real flow visualisation on the NASA tunnel model. <b>NASA photo LRC-2013-00799</b>, Lee Pollard.</sub></td>
 <td><sub>Research pilot Dan Murri flies AirSTAR from the mobile station; flight test director Kevin Cunningham looks on. <b>Credit: NASA/Sean Smith</b> (<a href="https://archive.org/details/466197main_IOTW-airstar">NASA image, 2010</a>).</sub></td>
 </tr>
 </table>
@@ -291,7 +291,7 @@ No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **
 | Mean aerodynamic chord $\bar c$ | 0.9153 ft (0.2790 m) | NASA `AC_baseparams_T2.m` |
 | Engine position | $x=-51.9,\ y=\pm14.2,\ z=-7.71$ in | NASA `AC_baseparams_T2.m` |
 | Fuselage length | ≈ 102 in | 0.055 × full-scale class length; Cunningham et al. 2011 give 8.5 ft |
-| Origin / pivot | the CG (21.99 % MAC) — the tunnel pitch-gimbal axis | NASA `AC_baseparams_T2.m` |
+| Origin / pivot | the CG (21.99 % MAC) | NASA `AC_baseparams_T2.m` |
 
 <table>
 <tr>
@@ -329,48 +329,13 @@ No accurate, freely licensed 3D model of the GTM existed, so the aircraft was **
 
 ---
 
-## 🌬 Virtual wind tunnel
+## 🛫 Free-flight 3-D view
 
-The scene is a calm, lab-like **low-speed test section** (4.42 × 6.63 m, i.e. 14.5 × 21.75 ft) with the model on a **ventral sting and pitch gimbal at the CG**, just like the NASA photos above. A smoke rake upstream releases thin white filaments that bend around the model.
+Every lesson flies in free flight. Longitudinal lessons use the Earth frame: the aircraft pitches by **θ**, climbs or sinks by **Δh** about the trim-altitude line, and leaves a flight-path trail. The velocity vector is drawn at the flight-path angle **γ**, so the angle between the body axis and **V** is the angle of attack. Lateral lessons keep the same free-flight attitude, with rear and top cameras for Dutch roll, roll and the spiral.
 
-<p align="center">
-  <img src="docs/assets/anim/tunnel-orbit.gif" width="760" alt="Concept render: the rebuilt NASA GTM T2 model on a ventral sting in a virtual wind tunnel, camera orbiting while thin white schematic smoke lines flow around it"/>
-  <br/><sub><b>Design preview — concept render (Blender), not an app capture.</b> Slow camera arc around the model on its sting, α = 6.6°. Smoke lines are a schematic potential-flow surrogate, <b>not CFD</b>. · <a href="docs/assets/anim/tunnel-orbit.mp4">MP4 version</a></sub>
-</p>
+Four cameras are always available: side, front 3/4, top, and rear 3/4. **Orbit** pauses playback so you can move around the aircraft. Press `V` for the body-axis triad and a brighter velocity vector. The aircraft is drawn smaller than the altitude scale so the path stays readable; the caption says so on screen.
 
-<p align="center">
-  <img src="docs/assets/anim/alpha-sweep.gif" width="880" alt="Animated: angle of attack sweeping from 0 to 12 degrees while the smoke lines rise ahead of the wing and fall behind it"/>
-  <br/><sub>α sweep 0 → 12° at U∞ = 33.5 m/s: upwash ahead of the wing and downwash behind it grow with lift. Every frame re-traces the smoke. <i>Design preview — concept render (Blender).</i></sub>
-</p>
-
-<table>
-<tr>
-<td width="50%"><img src="docs/assets/tunnel/01-tunnel-side-default.jpg" alt="Control-room tunnel camera: side view of the model with annotations"/></td>
-<td width="50%"><img src="docs/assets/tunnel/02-tunnel-3q-view.jpg" alt="Three-quarter tunnel camera view of the model and smoke lines"/></td>
-</tr>
-<tr>
-<td><sub><b>Tunnel camera 1 (side)</b> — default view: α arc, CG / gimbal axis, elevator hinge, body axes.</sub></td>
-<td><sub><b>Tunnel camera 2 (3/4)</b> — several smoke planes, spanwise.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/assets/tunnel/03-inside-tunnel-paused.jpg" alt="Enter-the-tunnel mode: paused, the camera is inside the test section"/></td>
-<td><img src="docs/assets/tunnel/05-control-room-monitor.jpg" alt="Control-room monitor view with the tunnel feed and plots"/></td>
-</tr>
-<tr>
-<td><sub><b>“Enter the tunnel”</b> — time pauses; orbit and zoom around the frozen model and frozen smoke.</sub></td>
-<td><sub><b>Control-room monitor</b> — the default way the app is presented.</sub></td>
-</tr>
-</table>
-
-<details>
-<summary><b>α sweep and wing-tip vortex — static contact sheet</b></summary>
-<p align="center"><img src="docs/assets/tunnel/alpha-sweep.jpg" width="880" alt="Contact sheet: side views at alpha 0, 4, 8 and 12 degrees plus downstream views of the tip vortex roll-up"/></p>
-</details>
-
-> [!NOTE]
-> **The smoke is schematic, not CFD.** It is a *potential-flow surrogate* — a Rankine-type body for the fuselage plus horseshoe vortices for the wing and tail, with circulation set from the GTM $C_L(\alpha)$ table. It gets the qualitative picture right (stagnation and divergence at the nose, upwash/downwash growing with $C_L$, tip-vortex roll-up) but has **no separation, no viscous wake and no tunnel-wall effects**. Every streamline is automatically checked so that none passes through the aircraft surface. The app labels it *“schematic flow, not CFD”* on screen. A CFD-backed variant (pre-computed RANS fields interpolated in α) is a possible phase-2 extension — see [ADR-0002](docs/adr/0002-schematic-flow-not-cfd.md).
-
-**Why a tunnel at all?** In a tunnel the model is held on a gimbal, so it can only rotate in pitch: the picture shows **α** directly, which is exactly what the short period is about. The **phugoid** needs the aircraft to *move* (speed and height), so it is shown in a free-flight view or a trajectory inset instead (see [Lesson 3](#lesson-3--pure-mode-excitation)).
+Earlier Blender concept renders of a tunnel test section remain in `docs/assets/` as design history. They are not the running app.
 
 ---
 
@@ -410,7 +375,7 @@ So **every mode of the model runs about 4.3 × faster** than on the aircraft it 
 The menu has **12 tiles**: lessons 1–6 (longitudinal, this section), lessons 7–8 (lateral-directional), 9–10 (LQR), 11 (Kalman filter) and 12 (sandbox) — see [the chunks 1–4 section](#-lateral-modes-control-estimation-sandbox-and-persian-ui-chunks-14).
 
 Each lesson is **2–5 minutes**, advanced step by step with the → key, and follows the same rhythm:
-**Predict** (a question asked out loud, no typing) → **watch** (tunnel + s-plane + time plots) → **one-line takeaway**.
+**Predict** (a question asked out loud, no typing) → **watch** (free-flight view + s-plane + time plots) → **one-line takeaway**.
 Colours are fixed across the whole app: <img src="https://img.shields.io/badge/-short%20period-EB9234?style=flat-square" alt="short period orange" height="16"/> **short period (SP)** and <img src="https://img.shields.io/badge/-phugoid-3CB8AC?style=flat-square" alt="phugoid teal" height="16"/> **phugoid (PH)**; in the lateral lessons <img src="https://img.shields.io/badge/-Dutch%20roll-7B5E8E?style=flat-square" alt="Dutch roll plum" height="16"/> **Dutch roll** and <img src="https://img.shields.io/badge/-roll%20%2F%20spiral-4C6A88?style=flat-square" alt="roll spiral steel blue" height="16"/> **roll subsidence / spiral**; the Kalman-filter estimate is <img src="https://img.shields.io/badge/-KF%20estimate-6B7F3A?style=flat-square" alt="KF estimate olive" height="16"/> **olive**. All are always paired with a label or marker so the screen still reads in greyscale.
 
 Throughout, the longitudinal model is
@@ -429,12 +394,12 @@ obtained by linearising the full nonlinear 6-DOF model about a trimmed flight co
 ### Lesson 1 — Trim and state space
 
 <p align="center">
-  <img src="docs/screenshots/02-L1-trim.png" width="880" alt="App screenshot: Lesson 1, trim state in the tunnel"/>
-  <br/><sub><b>App screenshot</b> — Lesson 1, trim state in the tunnel. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
+  <img src="docs/screenshots/02-L1-trim.png" width="880" alt="App screenshot: Lesson 1, trim state in free flight"/>
+  <br/><sub><b>App screenshot</b> — Lesson 1, trim state in free flight. Engine numbers; 45 m/s trim and mode values validated against NASA GTM_DesignSim in MATLAB R2025b, time histories not separately validated.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/assets/lessons/01-trim-state-space.jpg" width="620" alt="Lesson 1 design preview: trimmed GTM in the tunnel with the state vector and readouts"/>
+  <img src="docs/assets/lessons/01-trim-state-space.jpg" width="620" alt="Earlier Lesson 1 design preview: trimmed GTM with the state vector and readouts"/>
   <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
 </p>
 
@@ -450,8 +415,8 @@ $$
 
 The engine computes $A$ and $B$ numerically with central differences, $h_i = 10^{-5}(1+|x_i|)$ — the same rule MATLAB's `linmod` uses — so the result can be compared one-to-one with NASA's `linmodel`.
 
-- **Predict.** *If the tunnel speed drops 10 %, does the trim angle of attack go up or down?*
-- **Watch.** Re-trim at $0.9\,V_0$: the model rotates to a higher α, the elevator moves further trailing-edge-up, the smoke tilts with it ($L = \tfrac12\rho V^2 S C_L$ must stay equal to the weight).
+- **Predict.** *If the airspeed drops 10 %, does the trim angle of attack go up or down?*
+- **Watch.** Re-trim at $0.9\,V_0$: the aircraft settles at a higher α and the elevator moves further trailing-edge-up ($L = \tfrac12\rho V^2 S C_L$ must stay equal to the weight).
 - **Takeaway.** *Trim is the operating point; the linear model only lives around it.*
 
 ### Lesson 2 — Eigenvalues and the s-plane
@@ -504,7 +469,7 @@ $$
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/anim/short-period.gif" alt="Animated: the model on its gimbal performs a decaying pitch oscillation while an orange alpha trace is drawn"/></td>
+<td width="50%"><img src="docs/assets/anim/short-period.gif" alt="Earlier design preview: a decaying pitch oscillation while an orange alpha trace is drawn"/></td>
 <td width="50%"><img src="docs/assets/anim/phugoid.gif" alt="Animated: a teal flight path slowly oscillating in height with the aircraft glyph following it"/></td>
 </tr>
 <tr>
@@ -514,7 +479,7 @@ $$
 </table>
 
 - **Predict.** *If we start exactly along the phugoid's eigenvector, will α oscillate much?*
-- **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is shown in the free-flight view (`T`; see the [app screenshot](docs/screenshots/05-L3-phugoid-free.png)), because a gimbal-mounted tunnel model cannot climb.
+- **Watch.** Pure SP (scaled to Δα₀ = 2°), then pure PH (scaled to ΔV₀ = 2 m/s), then an ordinary α-step that excites both. The phugoid is visible in the free-flight view (see the [app screenshot](docs/screenshots/05-L3-phugoid-free.png)): speed and height trade while α stays nearly constant.
 - **Takeaway.** *Start along an eigenvector and only that mode moves.*
 
 ### Lesson 4 — Modal decomposition
@@ -582,7 +547,7 @@ The app places the short-period pair at $\zeta_\text{SP} = 0.7$ with unchanged $
 </p>
 
 <p align="center">
-  <img src="docs/assets/lessons/06-gust.jpg" width="620" alt="Lesson 6 design preview: a vertical 1-cos gust passes and the smoke lines kink"/>
+  <img src="docs/assets/lessons/06-gust.jpg" width="620" alt="Earlier Lesson 6 design preview: a vertical 1-cos gust passes the aircraft"/>
   <br/><sub><b>Design preview</b> (dark mock-up, early illustrative numbers — not the app).</sub>
 </p>
 
@@ -599,7 +564,7 @@ $$
 In the engine the gust enters **only through the air-relative velocity** (no injected force), and the linear $B_g$ column is checked against finite differences of the nonlinear model.
 
 - **Predict.** *Will a short vertical gust wake up the short period, the phugoid, or both?*
-- **Watch.** Press `G`: the gust visibly travels along the smoke lines and kicks them; both modes respond. Then switch the SAS on and replay the same gust — off (light) vs on (dark).
+- **Watch.** Press `G`: α jumps first, then the aircraft pitches and the flight path moves; both modes respond. Then switch the SAS on and replay the same gust — off (light) vs on (dark).
 - **Takeaway.** *A disturbance wakes up the same modes; the controller decides how long they last.*
 
 ---
@@ -684,8 +649,8 @@ The build is split into eleven milestones. Each one is a self-contained engineer
 | **M4** | [Trim + linearisation](docs/phases/M4-trim-linearize.md) | $A_4, B_4$ — matches the Python reference and NASA `trimgtm`/`linmodel` in MATLAB R2025b at 45 and 33.5 m/s | golden tolerances (SP λ within 1 %) once M1 exists | ✅ built (unvalidated) |
 | **M5** | [Modal analysis, SAS, gust](docs/phases/M5-modal-sas-gust.md) | eigen-structure, $A-BK$, 1−cos gust (no worker yet) | fixed-step RK4 at 200 Hz; modal sums from eigenvectors | ✅ built (unvalidated) |
 | **M6** | [s-plane & plots](docs/phases/M6-plots-splane.md) | lab-report-grade 2-D widgets | two accents, units everywhere | ✅ built |
-| **M7** | [3-D tunnel scene](docs/phases/M7-tunnel-scene.md) | gimbal-mounted GTM, elevator driven about its hinge (sign checked in chunk 1: +δe moves the trailing edge down), smoke | calm engineering look | ✅ built (partial visual checks) |
-| **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | control room / enter tunnel / free flight | one key per action, URL state | ✅ built |
+| **M7** | [3-D scene](docs/phases/M7-tunnel-scene.md) | free-flight GTM, elevator driven about its hinge (sign checked in chunk 1: +δe moves the trailing edge down) | calm engineering look | ✅ built; the running app is free flight only |
+| **M8** | [Views, drawer, dock](docs/phases/M8-ui-shell.md) | free-flight cameras, orbit, drawer and dock | one key per action, URL state | ✅ built |
 | **M9** | [Six lessons](docs/phases/M9-lessons.md) | Predict → watch → takeaway | physics claims as tests | ✅ built (unvalidated) |
 | **M10** | [Polish & deploy](docs/phases/M10-deploy.md) | public link, validation report | generated, not typed, results | 🟡 partly built — Pages deploy live; no tagged release |
 
@@ -722,7 +687,7 @@ flowchart TB
   end
 
   subgraph APP["src/app + src/scene · React, Zustand, three.js · main thread"]
-    SCENE["3-D tunnel + free flight"]
+    SCENE["3-D free flight"]
     WIDGETS["s-plane · bars · SVG plots"]
     UI["drawer · dock · lessons"]
   end
@@ -764,10 +729,10 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 | Milestone | Scope | Status |
 |---|---|---|
 | Design & specification | proposal, functional spec, architecture, validation plan, lesson scripts | ✅ done |
-| Visual development | GTM T2 rebuilt in Blender, tunnel concept renders, lesson mock-ups, animations | ✅ done (design previews) |
+| Visual development | GTM T2 rebuilt in Blender, early concept renders, lesson mock-ups, animations | ✅ done (design previews) |
 | M0, M2 | repository and licence zones, aero-data conversion | ✅ built; CI workflow passing on GitHub |
 | M3–M5 | nonlinear engine, trim / linearisation, modes / SAS / gust | ✅ built — 45 and 33.5 m/s trim / modes (and 45 m/s LQR / SAS) validated against NASA GTM_DesignSim in MATLAB R2025b |
-| M6–M9 | plots, 3-D tunnel, UI shell, six longitudinal lessons | ✅ built — app screenshots above |
+| M6–M9 | plots, 3-D free-flight scene, UI shell, six longitudinal lessons | ✅ built — app screenshots above |
 | **M1** | **NASA MATLAB golden run (`trimgtm` / `linmodel`) and comparison** | 🟡 **partly done** — 45 and 33.5 m/s lesson points validated (a first 33.5 m/s mismatch was traced to the old longitudinal-only trim and fixed); NASA example α-sweep (the six flagged mismatches) still to run |
 | M10 | docs, Model & Sources page, screenshots | ✅ done |
 | M10 | public release `v0.1.0` (hosted demo, tag) | ⏳ planned |
