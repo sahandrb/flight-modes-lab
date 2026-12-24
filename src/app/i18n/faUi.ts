@@ -76,7 +76,7 @@ export const FA_UI: Record<string, string> = {
   'Predict:': 'پیش‌بینی:',
   'Answer:': 'پاسخ:',
   // camera labels
-  'ENTER TUNNEL (paused, orbit)': 'داخل تونل (مکث، چرخش دوربین)',
+  'ORBIT (paused)': 'چرخش دوربین (مکث)',
   'CAM 4 · REAR VIEW': 'دوربین ۴ · نمای پشت',
   'CAM 3 · TOP VIEW': 'دوربین ۳ · نمای بالا',
   'CAM 1 · SIDE': 'دوربین ۱ · نمای کنار',
@@ -85,17 +85,15 @@ export const FA_UI: Record<string, string> = {
   'CAM 4 · REAR 3/4': 'دوربین ۴ · نمای سه‌رخ عقب',
   'CAM 2 · CHASE': 'دوربین ۲ · تعقیب',
   'FREE-FLIGHT VIEW (Earth frame)': 'نمای پرواز آزاد (دستگاه زمین)',
-  'TUNNEL CAM 1 · SIDE': 'تونل، دوربین ۱ · نمای کنار',
-  'TUNNEL CAM 2 · CHASE': 'تونل، دوربین ۲ · تعقیب',
   'schematic flow, not CFD': 'جریان شماتیک، نه CFD',
   '(potential-flow surrogate, lift deflection ×3)': `(جانشین جریان پتانسیل، انحراف برآ ${m('×3')})`,
   'free-flight attitude about the CG (pitch relative to trim) · schematic, not to scale': 'وضعیت پرواز آزاد حول مرکز ثقل (پیچ نسبت به تریم) · شماتیک، بدون مقیاس',
-  'pitch gimbal at CG ({0} % MAC) · freestream horizontal': `گیمبال پیچ در مرکز ثقل (${m('{0} % MAC')}) · جریان آزاد افقی`,
+  'free-flight view · Earth frame · pitch θ and altitude Δh · aircraft size not to scale': `نمای پرواز آزاد · دستگاه زمین · پیچ ${m('θ')} و ارتفاع ${m('Δh')} · اندازهٔ هواپیما بدون مقیاس`,
   'throttle [%]': `دریچهٔ گاز ${m('[%]')}`,
   // dock
   'previous step (←)': 'گام قبل (←)', 'play / pause (Space)': 'پخش / مکث (Space)', 'next step (→)': 'گام بعد (→)', 'reset step (R)': 'شروع دوبارهٔ گام (R)',
   'slower ([)': 'کندتر ([)', 'faster (])': 'تندتر (])', 'slower (,)': `کندتر (${m(',')})`, 'faster (.)': `تندتر (${m('.')})`, 'side camera': 'دوربین کنار', 'chase camera': 'دوربین تعقیب', 'top view': 'نمای بالا', 'rear view': 'نمای پشت',
-  'enter tunnel': 'ورود به تونل', 'leave tunnel': 'خروج از تونل', 'free-flight': 'پرواز آزاد', 'tunnel': 'تونل', 'SAS on': 'SAS روشن', 'SAS off': 'SAS خاموش',
+  'orbit': 'چرخش دوربین', 'leave orbit': 'خروج از چرخش', 'flight': 'پرواز', 'SAS on': 'SAS روشن', 'SAS off': 'SAS خاموش',
   'drawer': 'کشو', 'shortcuts': 'میان‌برها', 'language: English / فارسی (K)': 'زبان: English / فارسی (K)',
   // drawer
   'Scenario': 'سناریو', 'Controller': 'کنترل‌گر', 'Disturbance': 'اغتشاش', 'Camera': 'دوربین', 'Display': 'نمایش',
@@ -105,8 +103,8 @@ export const FA_UI: Record<string, string> = {
   'K shown in lessons 5–6.': 'K در درس‌های ۵ و ۶ نشان داده می‌شود.',
   'K_r = 0 (r = 0 in the MVP).': `${m('K_r = 0')} (${m('r = 0')} در این نسخه).`,
   '1 − cos vertical gust, W_g = 1.0 m/s up, L_g = 20 m (lesson 6; G replays it). Enters only through the air-relative velocity.': `تندباد قائم ${m('1 − cos')}، ${m('W_g = 1.0 m/s')} رو به بالا، ${m('L_g = 20 m')} (درس ۶؛ G آن را دوباره پخش می‌کند). فقط از طریق سرعت نسبی هوا وارد می‌شود.`,
-  'Side (1)': 'کنار (1)', 'Chase (2)': 'تعقیب (2)', 'enter tunnel (V)': 'ورود به تونل (V)',
-  'smoke lines': 'خطوط دود', 'body axes + α arc': 'محورهای بدنی + کمان α', 'full-scale time (S)': 'زمان مقیاس کامل (S)', 'SP ghost (Z)': 'شبح SP (Z)', 'PH ghost (X)': 'شبح PH (X)', 'recording mode': 'حالت ضبط',
+  'Side (1)': 'کنار (1)', 'Chase (2)': 'تعقیب (2)',
+  'body axes': 'محورهای بدنی', 'full-scale time (S)': 'زمان مقیاس کامل (S)', 'SP ghost (Z)': 'شبح SP (Z)', 'PH ghost (X)': 'شبح PH (X)', 'recording mode': 'حالت ضبط',
   'Model & Sources': 'مدل و منابع',
   // menu
   'How flight control actually works — flight modes, control and estimation on the NASA GTM data': 'کنترل پرواز واقعاً چطور کار می‌کند — مودهای پرواز، کنترل و تخمین روی دادهٔ GTM ناسا',
@@ -114,9 +112,9 @@ export const FA_UI: Record<string, string> = {
   'Trim, modes and LQR/SAS gains at 45 and 33.5 m/s: validated against NASA GTM_DesignSim in MATLAB R2025b. Kalman filter, Example-1, time histories: unvalidated': 'تریم، مُدها و بهره‌های LQR/SAS در ۴۵ و ۳۳٫۵ متر بر ثانیه: در برابر NASA GTM_DesignSim در MATLAB R2025b اعتبارسنجی شده. فیلتر کالمن، Example-1 و پاسخ‌های زمانی: اعتبارسنجی نشده',
   // help
   'play / pause': 'پخش / مکث', 'next / previous step': 'گام بعد / قبل', 'reset step': 'شروع دوبارهٔ گام', 'lesson menu': 'فهرست درس‌ها', 'equation / A-card': 'معادله / کارت A',
-  'enter tunnel (orbit, paused)': 'ورود به تونل (چرخش دوربین، مکث)', 'tunnel ↔ free-flight': 'تونل ↔ پرواز آزاد', 'side / chase camera': 'دوربین کنار / تعقیب', 'top / rear view (lateral lessons)': 'نمای بالا / پشت (درس‌های جانبی)',
+  'side / chase camera': 'دوربین کنار / تعقیب', 'top / rear view (lateral lessons)': 'نمای بالا / پشت (درس‌های جانبی)',
   'SAS on/off': 'SAS روشن/خاموش', 'replay gust (lesson 6)': 'پخش دوبارهٔ تندباد (درس ۶)', 'elevator inspector': 'بازرس الویتور', 'slower / faster': 'کندتر / تندتر', 'full-scale time': 'زمان مقیاس کامل',
-  'SP / PH ghost': 'شبح SP / PH', 'leave tunnel / close': 'خروج از تونل / بستن', 'language EN / FA': 'زبان EN / FA',
+  'SP / PH ghost': 'شبح SP / PH', 'leave orbit / close': 'خروج از چرخش / بستن', 'language EN / FA': 'زبان EN / FA',
   // panels (plot titles, legends and axes stay in Latin script)
   's-plane': 'صفحهٔ s', 's-plane, lateral': 'صفحهٔ s، جانبی', 'eigenvector shape': 'شکل بردار ویژه', 'time histories': 'تاریخچهٔ زمانی', 'elevator inspector ': 'بازرس الویتور ',
   'inside the controller': 'درون کنترل‌گر', 'estimate vs truth': 'تخمین در برابر حقیقت', '· KF on the linear model, truth = nonlinear 6-DOF': '· فیلتر کالمن روی مدل خطی، حقیقت = مدل غیرخطی ۶ درجه آزادی',
@@ -151,7 +149,7 @@ export const FA_UI: Record<string, string> = {
   'present': 'ارائه',
   'classroom presenter mode (P)': `حالت ارائهٔ کلاسی (${m('P')})`,
   'classroom presenter mode': 'حالت ارائهٔ کلاسی',
-  'focus the 3-D tunnel': 'تمرکز روی تونل سه‌بعدی',
+  'focus the 3-D flight view': 'تمرکز روی نمای پرواز سه‌بعدی',
   'focus the plots and s-plane': 'تمرکز روی نمودارها و صفحهٔ s',
   'board': 'تخته',
   'board ▾': 'تخته ▾',
@@ -198,7 +196,7 @@ export const FA_UI: Record<string, string> = {
   'vectors': 'بردارها',
   'body axes and velocity vector (V)': `محورهای بدنی و بردار سرعت (${m('V')})`,
   'body axes and velocity vector': 'محورهای بدنی و بردار سرعت',
-  'enter or leave the tunnel': 'ورود به تونل یا خروج از آن',
+  'orbit the free-flight view': 'چرخش دوربین در نمای پرواز آزاد',
 };
 
 /** sandbox guard-rail messages: [pattern on the English message, Persian template with $1… for captured numbers] */
