@@ -218,6 +218,22 @@ for (const [name, opts] of [['Pixel 7 portrait', { ...devices['Pixel 7'] }], ['P
   await pg.close();
 }
 
+// 10) 3-D body-axis and velocity overlay
+{
+  const pg = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  pg.on('pageerror', (e) => errs.push('pageerror (vectors): ' + String(e)));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console (vectors): ' + m.text()); });
+  await pg.goto(base + '#/l/3/s/2?view=room&scene=tunnel&cam=side'); await pg.reload();
+  await pg.waitForFunction(() => window.__fml && window.__fml.useUI.getState().data && !window.__fml.useUI.getState().computing, null, { timeout: 90000 });
+  check(await pg.evaluate(() => window.__fml.useUI.getState().vectors) === false, 'vector overlay starts off');
+  await pg.keyboard.press('v'); await pg.waitForTimeout(200);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().vectors) === true, 'V turns the body-axis and velocity overlay on');
+  check((await pg.locator('.vecpill').count()) === 1 && /α/.test((await pg.locator('.vecpill').textContent()) ?? ''), 'live α/β legend pill is shown');
+  await pg.keyboard.press('v'); await pg.waitForTimeout(150);
+  check(await pg.evaluate(() => window.__fml.useUI.getState().vectors) === false && (await pg.locator('.vecpill').count()) === 0, 'V turns the overlay off');
+  await pg.close();
+}
+
 // 5) console
 check(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''}`);
 await browser.close();
