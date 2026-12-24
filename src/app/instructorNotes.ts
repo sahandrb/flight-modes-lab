@@ -12,14 +12,14 @@ const N = (talk: string[], ask: NoteQ[], takeaway: string[], miss: string[]): In
 export const INSTRUCTOR_NOTES: Record<number, { en: InstructorNote; fa: InstructorNote }> = {
   1: {
     en: N(
-      ['Point at the smoke lines and α arc: the model is not moving, but it is flying at trim.', 'Open the board (B) and show that A and B belong to this trim, not to every flight condition.'],
-      [{ q: 'If the tunnel speed drops 10 %, does trim α go up or down?', a: 'Up. Less dynamic pressure needs a higher CL, so α rises and the elevator retrims.' }],
+      ['Point at the aircraft and the trim-altitude line: it is not climbing, but it is flying at trim.', 'Open the board (B) and show that A and B belong to this trim, not to every flight condition.'],
+      [{ q: 'If the airspeed drops 10 %, does trim α go up or down?', a: 'Up. Less dynamic pressure needs a higher CL, so α rises and the elevator retrims.' }],
       ['Trim is the operating point. The linear model only lives near it.'],
       ['Students often say “trim means the aircraft is not flying.” Trim means the derivatives of the states are zero.'],
     ),
     fa: N(
-      ['به خطوط دود و کمان α اشاره کنید: مدل حرکت نمی‌کند، اما در تریم در حال پرواز است.', 'تخته را با B باز کنید و نشان دهید A و B مال همین تریم هستند، نه هر شرایط پروازی.'],
-      [{ q: 'اگر سرعت تونل ۱۰٪ کم شود، α تریم بالا می‌رود یا پایین؟', a: 'بالا. فشار دینامیکی کمتر به CL بیشتر نیاز دارد، پس α زیاد می‌شود و الویتور دوباره تریم می‌کند.' }],
+      ['به هواپیما و خط ارتفاع تریم اشاره کنید: صعود نمی‌کند، اما در تریم در حال پرواز است.', 'تخته را با B باز کنید و نشان دهید A و B مال همین تریم هستند، نه هر شرایط پروازی.'],
+      [{ q: 'اگر سرعت هوا ۱۰٪ کم شود، α تریم بالا می‌رود یا پایین؟', a: 'بالا. فشار دینامیکی کمتر به CL بیشتر نیاز دارد، پس α زیاد می‌شود و الویتور دوباره تریم می‌کند.' }],
       ['تریم نقطهٔ کار است. مدل خطی فقط نزدیک آن زندگی می‌کند.'],
       ['دانشجو اغلب می‌گوید «تریم یعنی هواپیما پرواز نمی‌کند.» تریم یعنی مشتق حالت‌ها صفر است.'],
     ),

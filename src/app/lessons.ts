@@ -23,7 +23,7 @@ export interface Playback {
 export interface StepCtx { lab: Lab; sas: boolean; cgIndex: number; lqrS?: number[] | null; sb?: import("./sandbox").SbState }
 export interface StepData {
   point: LinPoint; poles: Mode[]; polesCl?: Mode[]; poleTrail?: { cg: number; modes: Mode[] }[];
-  sasDesign?: SasDesign; playback: Playback; trimCompare?: LinPoint; showEquation?: boolean; showController?: boolean; viewHint?: 'tunnel' | 'free';
+  sasDesign?: SasDesign; playback: Playback; trimCompare?: LinPoint; showEquation?: boolean; showController?: boolean; viewHint?: 'free';
   ghostsAvailable?: boolean;
   lat?: LatData; // lateral-directional lessons (7–8, 10)
   ctl?: CtlData; // LQR lessons (9–10)
@@ -68,7 +68,7 @@ function linearPlayback(p: LinPoint, t: Float64Array, X: Float64Array[], label: 
     h[k] = h[k - 1] + V[k] * Math.sin(gam) * dt; xN[k] = xN[k - 1] + V[k] * Math.cos(gam) * dt;
   }
   const de = new Float64Array(n).fill(p.trim.de);
-  // smoke-line lift is held at the trim CL for linear playbacks (the linear model has no CL output)
+  // CL is held at the trim value for linear playbacks (the linear model has no CL output)
   return { label, t, alpha, theta, q, V, de, h, xN, wg: new Float64Array(n), deFb: new Float64Array(n), sat: new Uint8Array(n), CL: new Float64Array(n).fill(trimCL(p)) };
 }
 function modalPlayback(p: LinPoint, x0: number[], dur: number, label: string): Playback {
@@ -91,8 +91,8 @@ export const LESSONS: Lesson[] = [
   {
     n: 1, title: 'Trim and state-space', promise: 'Where the aircraft sits before anything moves.', minutes: '≈ 2 min',
     steps: [
-      { title: 'The tunnel at trim', text: 'The model is trimmed on the pitch gimbal: forces and pitching moment balance. State x = [V, α, q, θ], input u = δe.', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
-      { title: 'Predict', text: 'Same model, same CG. Only the tunnel speed changes.', predict: 'If the tunnel speed drops 10 %, does the trim angle of attack go up or down?', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
+      { title: 'The aircraft at trim', text: 'The aircraft is in steady level flight: forces and pitching moment balance. State x = [V, α, q, θ], input u = δe.', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
+      { title: 'Predict', text: 'Same aircraft, same CG. Only the airspeed changes.', predict: 'If the airspeed drops 10 %, does the trim angle of attack go up or down?', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
       { title: 'Re-trim at 0.9 V₀', text: 'Less dynamic pressure needs more lift coefficient: α goes up, and the elevator moves trailing-edge-up to hold the new α.', answer: 'α goes up.', compute: (c) => { const p0 = pt(c), p = pt(c, { V0: 0.9 * LESSON_CONDITION.V0 }); return { point: p, poles: p.modes, playback: staticPlayback(p), trimCompare: p0 }; } },
       { title: 'ẋ = A x + B u', text: 'A and B describe small motions around this trim point.', takeaway: 'Trim is the operating point; the linear model only lives around it.', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p), showEquation: true }; } },
     ],
@@ -116,7 +116,7 @@ export const LESSONS: Lesson[] = [
     steps: [
       { title: 'Predict', text: 'An eigenvector is a shape of motion: fixed ratios between V, α, q and θ.', predict: 'If we start exactly along the phugoid’s eigenvector, will α oscillate much?', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
       { title: 'Pure short period', text: 'x₀ = Re(ε·v_SP), scaled to Δα₀ = 2°. A fast, well-damped motion; V and θ barely move. (Linear model.)', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: modalPlayback(p, c.lab.pureIC(p, 'SP'), 10, 'linear model, pure SP') }; } },
-      { title: 'Pure phugoid', text: 'x₀ = Re(ε·v_PH), scaled to ΔV₀ = 2 m/s. A slow exchange of speed and height, α almost constant. Press T for the free-flight view. (Linear model.)', answer: 'No — α stays almost constant.', compute: (c) => { const p = pt(c); const pb = modalPlayback(p, c.lab.pureIC(p, 'PH'), 100, 'linear model, pure PH'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb, viewHint: 'free' }; } },
+      { title: 'Pure phugoid', text: 'x₀ = Re(ε·v_PH), scaled to ΔV₀ = 2 m/s. A slow exchange of speed and height, α almost constant. Watch the altitude change in the free-flight view. (Linear model.)', answer: 'No — α stays almost constant.', compute: (c) => { const p = pt(c); const pb = modalPlayback(p, c.lab.pureIC(p, 'PH'), 100, 'linear model, pure PH'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb, viewHint: 'free' }; } },
       { title: 'Ordinary α step', text: 'An ordinary Δα₀ = 2° start excites both modes. (Nonlinear 6-DOF.)', takeaway: 'Start along an eigenvector and only that mode moves.', compute: (c) => { const p = pt(c); const pb = fromTrace(c.lab.fromIC(p, [0, 2 * D2R, 0, 0], 70), 'nonlinear 6-DOF'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb }; } },
     ],
   },
@@ -147,7 +147,7 @@ export const LESSONS: Lesson[] = [
     n: 6, title: 'Gust (1 − cos)', promise: 'A disturbance wakes up the same modes.', minutes: '≈ 2.5 min',
     steps: [
       { title: 'Predict', text: `A 1−cos vertical gust, W_g = ${GUST.ampMps} m/s up, L_g = ${GUST.lengthM} m. It enters only through the air-relative velocity. Before the gust arrives the aircraft sits in equilibrium (trim), so this step is a prediction, not a motion.`, predict: 'Will a short vertical gust wake up the short period, the phugoid, or both?', compute: (c) => { const p = pt(c); return { point: p, poles: p.modes, playback: staticPlayback(p) }; } },
-      { title: 'Gust, SAS off', text: 'The smoke lines bend as the gust passes; α jumps first.', compute: (c) => { const p = pt(c); const pb = fromTrace(c.lab.gust(p, GUST, 70), 'nonlinear 6-DOF, SAS off'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb }; } },
+      { title: 'Gust, SAS off', text: 'As the gust passes, α jumps first, then the aircraft pitches and the flight path moves.', compute: (c) => { const p = pt(c); const pb = fromTrace(c.lab.gust(p, GUST, 70), 'nonlinear 6-DOF, SAS off'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb }; } },
       { title: 'Both modes', text: 'The response shows the fast SP wiggle and then the slow phugoid.', answer: 'Both.', compute: (c) => { const p = pt(c); const pb = fromTrace(c.lab.gust(p, GUST, 70), 'nonlinear 6-DOF, SAS off'); pb.autoRate = true; return { point: p, poles: p.modes, playback: pb }; } },
       { title: 'Same gust, SAS on', text: 'C turns the SAS on; the same gust replays. Dim = off, bright = on.', takeaway: 'A disturbance wakes up the same modes; the controller decides how long they last.', compute: (c) => {
         const p = pt(c); const s = sasFor(c, p);
